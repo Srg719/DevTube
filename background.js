@@ -697,9 +697,108 @@
     }
   }
 
+  function extractPlaylistId(rawInput) {
+    const raw = (rawInput || "").trim();
+    if (!raw) return null;
+    const urlMatch = raw.match(/[?&]list=([A-Za-z0-9_-]{10,64})/);
+    if (urlMatch) return urlMatch[1];
+    if (/^(PL|UU|OLAK|RDCLAK)[A-Za-z0-9_-]{8,60}$/.test(raw)) return raw;
+    return null;
+  }
+
+  function extractPlaylistData(html) {
+    if (!html || typeof html !== "string") return { title: "", topics: [] };
+    const m =
+      html.match(/var\s+ytInitialData\s*=\s*(\{[\s\S]*?\});\s*<\/script>/) ||
+      html.match(/window\["ytInitialData"\]\s*=\s*(\{[\s\S]*?\});\s*<\/script>/);
+    if (!m) return { title: "", topics: [] };
+
+    let data;
+    try {
+      data = JSON.parse(m[1]);
+    } catch {
+      return { title: "", topics: [] };
+    }
+
+    const title = String(data?.metadata?.playlistMetadataRenderer?.title || "Imported Playlist").trim();
+    const topics = [];
+    const seen = new Set();
+
+    function pushItem(id, itemTitle, sec) {
+      if (!id || !/^[A-Za-z0-9_-]{11}$/.test(id) || seen.has(id)) return;
+      const cleanTitle = String(itemTitle || "").replace(/\s+/g, " ").trim();
+      if (!cleanTitle) return;
+      seen.add(id);
+      const minutes = sec && sec > 0 ? Math.max(1, Math.round(sec / 60)) : 30;
+      topics.push({
+        id: `pl_${id}`,
+        title: cleanTitle,
+        minutes,
+        url: `https://www.youtube.com/watch?v=${id}`,
+        done: false,
+        notes: [],
+      });
+    }
+
+    function walk(obj) {
+      if (!obj || typeof obj !== "object" || topics.length >= 150) return;
+      if (obj.lockupViewModel && obj.lockupViewModel.contentId) {
+        const v = obj.lockupViewModel;
+        const t = v.metadata?.lockupMetadataViewModel?.title?.content || "";
+        const badges = v.contentImage?.thumbnailViewModel?.overlays?.[0]?.thumbnailBottomOverlayViewModel?.badges || [];
+        const durText = badges[0]?.thumbnailBadgeViewModel?.text || "";
+        pushItem(v.contentId, t, parseDurationSec(durText));
+        return;
+      }
+      if (obj.playlistVideoRenderer && obj.playlistVideoRenderer.videoId) {
+        const v = obj.playlistVideoRenderer;
+        const t = v.title?.runs?.map((r) => r.text).join("") || v.title?.simpleText || "";
+        const sec = Number(v.lengthSeconds) || parseDurationSec(v.lengthText?.simpleText || "");
+        pushItem(v.videoId, t, sec);
+        return;
+      }
+      if (Array.isArray(obj)) {
+        for (const item of obj) walk(item);
+      } else {
+        for (const val of Object.values(obj)) walk(val);
+      }
+    }
+
+    walk(data);
+    return { title, topics };
+  }
+
+  async function handleFetchPlaylist({ input } = {}) {
+    const listId = extractPlaylistId(input);
+    if (!listId) {
+      return { ok: false, error: "Paste a valid YouTube playlist URL (with list=...)" };
+    }
+    const url = `https://www.youtube.com/playlist?list=${encodeURIComponent(listId)}`;
+    const res = await fetch(url, {
+      cache: "no-store",
+      headers: { "Accept-Language": "en-US,en;q=0.9" },
+    });
+    if (!res.ok) {
+      return { ok: false, error: `Could not reach playlist (HTTP ${res.status})` };
+    }
+    const html = await res.text();
+    const { title, topics } = extractPlaylistData(html);
+    if (!topics.length) {
+      return { ok: false, error: "No public videos found in that playlist" };
+    }
+    return { ok: true, playlistId: listId, title, topics };
+  }
+
   if (typeof chrome !== "undefined" && chrome?.runtime?.onMessage) {
     chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       if (!msg?.type) return false;
+
+      if (msg.type === "FETCH_PLAYLIST_ITEMS") {
+        handleFetchPlaylist(msg)
+          .then(sendResponse)
+          .catch((err) => sendResponse({ ok: false, error: err?.message || String(err) }));
+        return true;
+      }
 
       if (msg.type === "START_BULK_SUBSCRIBE") {
         if (bulkSubState.running) {
@@ -790,6 +889,15 @@
 
   // Export parser hook for Node unit tests
   if (typeof globalThis !== "undefined") {
-    globalThis.__devTubeBgTest = { parseAtomFeed, decodeXml, normalizeChannelInput, parseViewCount, extractDiscoveryVideos, handleFetchDiscovery };
+    globalThis.__devTubeBgTest = {
+      parseAtomFeed,
+      decodeXml,
+      normalizeChannelInput,
+      parseViewCount,
+      extractDiscoveryVideos,
+      handleFetchDiscovery,
+      extractPlaylistId,
+      extractPlaylistData,
+    };
   }
 })();

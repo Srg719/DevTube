@@ -171,6 +171,47 @@
     };
   }
 
+  function exportCourseMarkdown(course) {
+    const title = course?.title || "Study Course";
+    const topics = Array.isArray(course?.topics) ? course.topics : [];
+    const lines = [`# ${title}`, ""];
+    if (course?.deadline) lines.push(`- **Target deadline:** ${course.deadline}`);
+    const doneCount = topics.filter((t) => t.done).length;
+    lines.push(`- **Progress:** ${doneCount}/${topics.length}`, "");
+    lines.push("## Syllabus & Notes", "");
+    for (const t of topics) {
+      const check = t.done ? "x" : " ";
+      const link = t.url && t.url.startsWith("https://www.youtube.com/")
+        ? `[${t.title}](${t.url})`
+        : t.title;
+      lines.push(`- [${check}] ${link} _(${t.minutes || 30}m)_`);
+      if (Array.isArray(t.notes) && t.notes.length > 0) {
+        for (const n of t.notes) {
+          const tsUrl = t.url && t.url.startsWith("https://www.youtube.com/") && Number.isFinite(n.timeSec)
+            ? `${t.url}${t.url.includes("?") ? "&" : "?"}t=${Math.floor(n.timeSec)}s`
+            : "";
+          const tsLabel = n.timeLabel || `${Math.floor((n.timeSec || 0) / 60)}:${String(Math.floor((n.timeSec || 0) % 60)).padStart(2, "0")}`;
+          const tsPart = tsUrl ? `[${tsLabel}](${tsUrl})` : `\`${tsLabel}\``;
+          lines.push(`  - ${tsPart} — ${n.text || ""}`);
+        }
+      }
+    }
+    lines.push("");
+    return lines.join("\n");
+  }
+
+  function downloadMarkdown(filename, content) {
+    const blob = new Blob([content], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
   function buildStudyPlanPage(ctx) {
     const {
       state,
@@ -184,6 +225,7 @@
       onSpeedChange,
       onStartSprint,
       onImportQueue,
+      onImportPlaylist,
       onOpenCatalog,
     } = ctx;
 
@@ -465,9 +507,48 @@
       on: { click: () => onImportQueue() },
     });
 
+    const playlistInput = h("input", {
+      type: "text",
+      className: "dt-input dt-study-input",
+      placeholder: "Paste YouTube playlist URL (e.g. MIT, CS50, Karpathy...)",
+    });
+    const playlistStatus = h("span", { className: "dt-study-pl-msg", textContent: "" });
+    const playlistBtn = h("button", {
+      type: "button",
+      className: "dt-btn",
+      textContent: "Import playlist",
+      on: {
+        click: async () => {
+          const raw = playlistInput.value.trim();
+          if (!raw) {
+            playlistStatus.textContent = "Paste a YouTube playlist URL";
+            return;
+          }
+          if (typeof onImportPlaylist !== "function") return;
+          playlistBtn.disabled = true;
+          playlistStatus.textContent = "Fetching playlist lectures...";
+          const res = await onImportPlaylist(raw, dateInput.value || "");
+          playlistBtn.disabled = false;
+          if (!res?.ok) {
+            playlistStatus.textContent = res?.error || "Could not import playlist";
+          } else {
+            playlistInput.value = "";
+            playlistStatus.textContent = `Imported ${res.count} lectures`;
+          }
+        },
+      },
+    });
+
     const composer = h(
       "div",
       { className: "dt-study-composer" },
+      h(
+        "div",
+        { className: "dt-study-playlist-row" },
+        playlistInput,
+        playlistBtn,
+        playlistStatus
+      ),
       h(
         "div",
         { className: "dt-study-composer-row" },
@@ -540,6 +621,19 @@
           },
         });
 
+        const exportMdBtn = h("button", {
+          type: "button",
+          className: "dt-btn",
+          textContent: "Export .md",
+          title: "Download syllabus and timestamped notes as Markdown",
+          on: {
+            click: () => {
+              const slug = (course.title || "study-plan").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "study-plan";
+              downloadMarkdown(`${slug}-notes.md`, exportCourseMarkdown(course));
+            },
+          },
+        });
+
         const deleteCourseBtn = h("button", {
           type: "button",
           className: "dt-btn dt-btn-danger",
@@ -590,23 +684,57 @@
             },
           });
 
+          const notes = Array.isArray(t.notes) ? t.notes : [];
+          const noteBadge = notes.length > 0
+            ? h("span", { className: "dt-study-note-badge", textContent: `${notes.length} note${notes.length === 1 ? "" : "s"}` })
+            : null;
+
+          const noteList = notes.length > 0
+            ? h(
+                "div",
+                { className: "dt-study-notes" },
+                ...notes.map((n) => {
+                  const tsUrl = t.url && t.url.startsWith("https://www.youtube.com/") && Number.isFinite(n.timeSec)
+                    ? `${t.url}${t.url.includes("?") ? "&" : "?"}t=${Math.floor(n.timeSec)}s`
+                    : safeLectureUrl(t.url, t.title);
+                  return h(
+                    "div",
+                    { className: "dt-study-note-item" },
+                    h("a", {
+                      className: "dt-study-note-ts",
+                      href: tsUrl,
+                      target: "_blank",
+                      rel: "noopener noreferrer",
+                      textContent: n.timeLabel || "0:00",
+                    }),
+                    h("span", { className: "dt-study-note-text", textContent: n.text || "" })
+                  );
+                })
+              )
+            : null;
+
           return h(
             "div",
             { className: `dt-study-topic${t.done ? " dt-done" : ""}` },
-            h("div", { className: "dt-study-topic-left" }, cb, h("span", { className: "dt-study-topic-title", textContent: t.title })),
             h(
               "div",
-              { className: "dt-study-topic-right" },
-              h("span", { className: "dt-card-time", textContent: `${t.minutes || 30}m` }),
-              h("a", {
-                className: "dt-cat-btn dt-cat-btn-rss",
-                href: safeLectureUrl(t.url, t.title),
-                target: "_blank",
-                rel: "noopener noreferrer",
-                textContent: t.url ? "Watch" : "Find",
-              }),
-              rmBtn
-            )
+              { className: "dt-study-topic-row" },
+              h("div", { className: "dt-study-topic-left" }, cb, h("span", { className: "dt-study-topic-title", textContent: t.title }), noteBadge),
+              h(
+                "div",
+                { className: "dt-study-topic-right" },
+                h("span", { className: "dt-card-time", textContent: `${t.minutes || 30}m` }),
+                h("a", {
+                  className: "dt-cat-btn dt-cat-btn-rss",
+                  href: safeLectureUrl(t.url, t.title),
+                  target: "_blank",
+                  rel: "noopener noreferrer",
+                  textContent: t.url ? "Watch" : "Find",
+                }),
+                rmBtn
+              )
+            ),
+            noteList
           );
         });
 
@@ -623,7 +751,7 @@
                 h("div", { className: "dt-study-course-title", textContent: course.title }),
                 h("div", { className: "dt-study-course-meta", textContent: `${cs.done}/${cs.total} · ${cs.pct}% · ${metaText}` })
               ),
-              deleteCourseBtn
+              h("div", { className: "dt-study-course-btns" }, exportMdBtn, deleteCourseBtn)
             ),
             h("div", { className: "dt-bulk-track" }, fillEl),
             h("div", { className: "dt-study-topic-list" }, ...topicRows),
@@ -641,6 +769,7 @@
   window.DevTubeStudyPlan = {
     STUDY_TEMPLATES,
     computePlanStats,
+    exportCourseMarkdown,
     buildStudyPlanPage,
   };
 })();

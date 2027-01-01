@@ -376,6 +376,7 @@
     isMix = false,
     durationSec = null,
     whitelistedNames = new Set(),
+    blockedChannels = new Set(),
     activeTracks = null,
     languageFilter = "all",
     minDurationMin = 0,
@@ -385,12 +386,16 @@
     if (isShort) return { decision: "block", reason: "YouTube Short" };
     if (isMix) return { decision: "block", reason: "YouTube Mix / Radio" };
 
+    const normChannel = channel.trim().toLowerCase();
+    if (normChannel && blockedChannels && blockedChannels.has(normChannel)) {
+      return { decision: "block", reason: "Hidden channel" };
+    }
+
     // Language gate runs before whitelist so language preference always wins
     if (languageFilter && languageFilter !== "all" && !matchesLanguageFilter(title, channel, languageFilter)) {
       return { decision: "block", reason: `Language filter (${languageFilter})` };
     }
 
-    const normChannel = channel.trim().toLowerCase();
     const combined = `${title} ${channel}`.trim();
     const combinedLower = combined.toLowerCase();
 

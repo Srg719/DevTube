@@ -1441,13 +1441,200 @@ html.dt-filter-active ytd-browse[page-subtype="home"] ytd-rich-item-renderer:has
   border-top: 1px solid var(--dt-border);
 }
 
+.dt-study-playlist-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--dt-border);
+}
+
+.dt-study-pl-msg {
+  font-family: var(--dt-mono);
+  font-size: 12px;
+  color: var(--dt-text-secondary);
+}
+
+.dt-study-course-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
 .dt-study-topic {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--dt-border);
+}
+
+.dt-study-topic-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--dt-border);
+  width: 100%;
+}
+
+.dt-study-note-badge {
+  font-family: var(--dt-mono);
+  font-size: 11px;
+  color: var(--dt-text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.dt-study-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 26px;
+}
+
+.dt-study-note-item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.dt-study-note-ts {
+  font-family: var(--dt-mono);
+  color: var(--dt-accent);
+  text-decoration: none;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.dt-study-note-ts:hover {
+  text-decoration: underline;
+}
+
+.dt-study-note-text {
+  color: var(--dt-text-secondary);
+}
+
+/* --- Watch-Page Study Companion (#dt-watch-study) --- */
+#dt-watch-study,
+#dt-watch-study * {
+  box-sizing: border-box;
+  font-family: var(--dt-sans);
+}
+
+#dt-watch-study {
+  --dt-bg: #141415;
+  --dt-surface: #19191b;
+  --dt-raised: #232325;
+  --dt-border: rgba(237, 237, 237, 0.12);
+  --dt-border-strong: rgba(237, 237, 237, 0.2);
+  --dt-text: #ededed;
+  --dt-text-secondary: #a1a1a6;
+  --dt-text-muted: #85858b;
+  --dt-accent: #38bdf8;
+  --dt-positive: #4cc38a;
+  --dt-negative: #e5484d;
+  --dt-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dt-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --dt-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 2147483000;
+  width: 340px;
+  max-width: calc(100vw - 40px);
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--dt-surface);
+  border: 1px solid var(--dt-border);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.52);
+  color: var(--dt-text);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#dt-watch-study[data-theme="focused"] {
+  --dt-surface: #181614;
+  --dt-raised: #24211d;
+  --dt-text: #efe9de;
+  --dt-text-secondary: #aaa398;
+  --dt-accent: #e5a93c;
+}
+
+.dt-ws-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dt-ws-titles {
+  min-width: 0;
+}
+
+.dt-ws-course {
+  font-family: var(--dt-mono);
+  font-size: 11px;
+  color: var(--dt-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dt-ws-topic {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--dt-text);
+  line-height: 18px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.dt-ws-head-btns {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.dt-ws-done {
+  border-color: rgba(76, 195, 138, 0.4);
+  color: var(--dt-positive);
+}
+
+.dt-ws-note-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dt-ws-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.dt-ws-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dt-ws-chip {
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 4px;
+  border: 1px solid var(--dt-border);
+  background: var(--dt-raised);
+  color: var(--dt-accent);
+  font-family: var(--dt-mono);
+  font-size: 11px;
+  cursor: pointer;
 }
 
 .dt-study-topic-left {
@@ -1777,6 +1964,34 @@ html.dt-filter-active ytd-browse[page-subtype="home"] ytd-rich-item-renderer:has
 
 .dt-yt-card:hover .dt-yt-title {
   color: #ffffff;
+}
+
+.dt-yt-hide-ch {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(15, 15, 15, 0.86);
+  color: #ededed;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transition: opacity 140ms var(--dt-ease), background-color 140ms var(--dt-ease);
+}
+
+.dt-yt-card:hover .dt-yt-hide-ch,
+.dt-yt-hide-ch:focus-visible {
+  opacity: 1;
+}
+
+.dt-yt-hide-ch:hover {
+  background: rgba(229, 72, 77, 0.85);
 }
 
 .dt-yt-channel,

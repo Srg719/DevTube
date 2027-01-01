@@ -342,7 +342,7 @@
 
     // Portable Profile Export / Import (strictly excludes devtubeGeminiKey!)
     document.getElementById("prof-export")?.addEventListener("click", async () => {
-      const data = await storageGet(["devtubeSettings", "devtubeChannels", "devtubeQueue", "devtubeStudyPlans"]);
+      const data = await storageGet(["devtubeSettings", "devtubeChannels", "devtubeQueue", "devtubeStudyPlans", "devtubeBlockedChannels"]);
       const payload = {
         schema: "devtube-profile-v2",
         exportedAt: new Date().toISOString(),
@@ -350,6 +350,7 @@
         channels: data.devtubeChannels || state.channels,
         queue: Array.isArray(data.devtubeQueue) ? data.devtubeQueue : [],
         studyPlans: Array.isArray(data.devtubeStudyPlans) ? data.devtubeStudyPlans : [],
+        blockedChannels: Array.isArray(data.devtubeBlockedChannels) ? data.devtubeBlockedChannels : [],
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -386,6 +387,9 @@
         }
         if (Array.isArray(parsed.studyPlans)) {
           patch.devtubeStudyPlans = parsed.studyPlans.filter((c) => c && typeof c.title === "string");
+        }
+        if (Array.isArray(parsed.blockedChannels)) {
+          patch.devtubeBlockedChannels = parsed.blockedChannels.filter((s) => typeof s === "string");
         }
         // Never allow imported JSON to overwrite devtubeGeminiKey
         await storageSet(patch);
@@ -427,11 +431,20 @@
 
   async function init() {
     renderTabs();
-    const stored = await storageGet(["devtubeSettings", "devtubeChannels", "devtubeGeminiKey"]);
+    const stored = await storageGet(["devtubeSettings", "devtubeChannels", "devtubeGeminiKey", "devtubeBlockedChannels"]);
     if (stored.devtubeSettings) state.settings = { ...DEFAULT_SETTINGS, ...stored.devtubeSettings };
     if (Array.isArray(stored.devtubeChannels) && stored.devtubeChannels.length) {
       state.channels = stored.devtubeChannels;
     }
+    const hiddenEl = document.getElementById("hidden-ch-count");
+    const hiddenList = Array.isArray(stored.devtubeBlockedChannels) ? stored.devtubeBlockedChannels : [];
+    if (hiddenEl) hiddenEl.textContent = `Hidden channels: ${hiddenList.length}`;
+    document.getElementById("hidden-ch-clear")?.addEventListener("click", async () => {
+      await storageSet({ devtubeBlockedChannels: [] });
+      if (hiddenEl) hiddenEl.textContent = "Hidden channels: 0";
+      const msgEl = document.getElementById("ch-msg");
+      if (msgEl) msgEl.textContent = "Cleared hidden channels";
+    });
     const keyInput = document.getElementById("ai-key");
     if (keyInput && stored.devtubeGeminiKey) keyInput.value = stored.devtubeGeminiKey;
 

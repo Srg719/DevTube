@@ -37,6 +37,9 @@
     discoverRetries: 0,
     queue: [],
     studyPlans: [],
+    blockedChannels: new Set(),
+    watchedDiscoveryIds: new Set(),
+    watchStudyDismissedFor: "",
     timer: { mode: "focus", running: false, endAt: 0, remainingSec: FOCUS_SEC },
     updatedAt: 0,
     activeTopic: "All",
@@ -71,6 +74,7 @@
   let feedEls = {};
   let studyRoot = null;
   let studyPomoEl = null;
+  let watchStudyEl = null;
   let lastSpeedVideoId = "";
   let ribbonRoot = null;
   let ribbonEls = {};
@@ -1588,14 +1592,53 @@
     const initial = (v.channelName || "C").trim().slice(0, 1).toUpperCase();
     const metaParts = [v.viewsText, v.published].filter(Boolean).join(" · ");
 
-    return h(
+    const hideBtn = h("button", {
+      type: "button",
+      className: "dt-yt-hide-ch",
+      textContent: "\u00d7",
+      title: `Hide ${v.channelName || "channel"}`,
+      "aria-label": `Hide ${v.channelName || "channel"}`,
+      on: {
+        click: async (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const norm = (v.channelName || "").trim().toLowerCase();
+          if (!norm) return;
+          state.blockedChannels.add(norm);
+          await storageSet({ devtubeBlockedChannels: [...state.blockedChannels] });
+          // Remove matching cards immediately from #dt-discover
+          if (discoverEls.grid) {
+            for (const card of [...discoverEls.grid.children]) {
+              if (card.dataset && card.dataset.ch === norm) card.remove();
+            }
+          }
+          scheduleScan();
+        },
+      },
+    });
+
+    const card = h(
       "a",
-      { className: "dt-yt-card", href: safeWatchUrl(v.url, v.id) },
+      {
+        className: "dt-yt-card",
+        href: safeWatchUrl(v.url, v.id),
+        dataset: { ch: (v.channelName || "").trim().toLowerCase() },
+        on: {
+          click: () => {
+            if (!v.id) return;
+            state.watchedDiscoveryIds.add(v.id);
+            const trimmed = [...state.watchedDiscoveryIds].slice(-500);
+            state.watchedDiscoveryIds = new Set(trimmed);
+            storageSet({ devtubeWatchedDiscoveryIds: trimmed });
+          },
+        },
+      },
       h(
         "div",
         { className: "dt-yt-thumb-wrap" },
         thumbUrl ? h("img", { className: "dt-yt-thumb", src: thumbUrl, alt: "", loading: "lazy" }) : null,
-        v.duration ? h("span", { className: "dt-yt-dur", textContent: v.duration }) : null
+        v.duration ? h("span", { className: "dt-yt-dur", textContent: v.duration }) : null,
+        hideBtn
       ),
       h(
         "div",
@@ -1612,6 +1655,7 @@
         )
       )
     );
+    return card;
   }
 
   function updateDiscoverFooter(message) {
@@ -1819,13 +1863,14 @@
     const added = [];
     if (res?.ok && Array.isArray(res.videos)) {
       for (const v of res.videos) {
-        if (!v?.id || state.discoverSeenIds.has(v.id)) continue;
+        if (!v?.id || state.discoverSeenIds.has(v.id) || state.watchedDiscoveryIds.has(v.id)) continue;
         const check = scoreVideoLocal({
           title: v.title || "",
           channel: v.channelName || "",
           isShort: false,
           isMix: false,
           whitelistedNames: new Set(),
+          blockedChannels: state.blockedChannels,
           activeTracks: tracks,
           languageFilter: state.settings.languageFilter || "all",
           customBlockWords: state.settings.customBlockWords,
@@ -1933,6 +1978,22 @@
         state.studyPlans = [imported, ...state.studyPlans];
         await storageSet({ devtubeStudyPlans: state.studyPlans });
         mountStudyPlan();
+      },
+      onImportPlaylist: async (rawUrl, deadline) => {
+        const res = await sendBg({ type: "FETCH_PLAYLIST_ITEMS", input: rawUrl });
+        if (!res?.ok || !Array.isArray(res.topics) || !res.topics.length) {
+          return { ok: false, error: res?.error || "Could not import playlist" };
+        }
+        const newCourse = {
+          id: `course_pl_${Date.now().toString(36)}`,
+          title: res.title || "Imported Playlist",
+          deadline: deadline || "",
+          topics: res.topics,
+        };
+        state.studyPlans = [newCourse, ...state.studyPlans];
+        await storageSet({ devtubeStudyPlans: state.studyPlans });
+        mountStudyPlan();
+        return { ok: true, count: res.topics.length };
       },
       onOpenCatalog: () => openCatalogModal("Suggested for You"),
     });
@@ -2149,6 +2210,7 @@
         isMix: info.isMix && state.settings.hideMixes,
         durationSec: info.durationSec,
         whitelistedNames: whitelisted,
+        blockedChannels: state.blockedChannels,
         activeTracks: state.settings.tracks,
         languageFilter: state.settings.languageFilter || "all",
         minDurationMin: state.settings.minDurationMin,
@@ -2210,6 +2272,163 @@
     applyAll();
   }
 
+  // --- Watch-Page Study Companion (Mark Done + Timestamped Notes) ---
+  function getCurrentWatchVideoId() {
+    if (!isWatchPage()) return "";
+    const m = (location.search || "").match(/[?&]v=([A-Za-z0-9_-]{6,20})/);
+    return m ? m[1] : "";
+  }
+
+  function findMatchedStudyTopic(videoId) {
+    if (!videoId || !Array.isArray(state.studyPlans)) return null;
+    for (const course of state.studyPlans) {
+      for (const topic of course.topics || []) {
+        if (topic.url && topic.url.includes(`v=${videoId}`)) {
+          return { course, topic };
+        }
+      }
+    }
+    return null;
+  }
+
+  function formatTimestamp(sec) {
+    const s = Math.max(0, Math.floor(sec || 0));
+    const hrs = Math.floor(s / 3600);
+    const mins = Math.floor((s % 3600) / 60);
+    const rem = s % 60;
+    return hrs > 0
+      ? `${hrs}:${String(mins).padStart(2, "0")}:${String(rem).padStart(2, "0")}`
+      : `${String(mins).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
+  }
+
+  function syncWatchStudyCompanion() {
+    const vid = getCurrentWatchVideoId();
+    const match = state.settings.enabled && vid && state.watchStudyDismissedFor !== vid
+      ? findMatchedStudyTopic(vid)
+      : null;
+
+    if (!match || !document.body) {
+      if (watchStudyEl && watchStudyEl.isConnected) watchStudyEl.remove();
+      return;
+    }
+
+    const { course, topic } = match;
+    if (watchStudyEl && watchStudyEl.isConnected) watchStudyEl.remove();
+
+    const noteInput = h("input", {
+      type: "text",
+      className: "dt-input dt-ws-input",
+      placeholder: "Save note at current timestamp",
+    });
+
+    const addNote = async () => {
+      const text = noteInput.value.trim();
+      if (!text) return;
+      const video = document.querySelector("video.html5-main-video");
+      const timeSec = Math.floor(video?.currentTime || 0);
+      const timeLabel = formatTimestamp(timeSec);
+      const nextPlans = state.studyPlans.map((c) =>
+        c.id !== course.id
+          ? c
+          : {
+              ...c,
+              topics: c.topics.map((t) =>
+                t.id !== topic.id
+                  ? t
+                  : { ...t, notes: [...(Array.isArray(t.notes) ? t.notes : []), { timeSec, timeLabel, text }] }
+              ),
+            }
+      );
+      state.studyPlans = nextPlans;
+      await storageSet({ devtubeStudyPlans: nextPlans });
+      syncWatchStudyCompanion();
+    };
+
+    const doneBtn = h("button", {
+      type: "button",
+      className: `dt-btn${topic.done ? " dt-ws-done" : " dt-btn-primary"}`,
+      textContent: topic.done ? "Done \u2713" : "Mark done",
+      on: {
+        click: async () => {
+          const nextPlans = state.studyPlans.map((c) =>
+            c.id !== course.id
+              ? c
+              : {
+                  ...c,
+                  topics: c.topics.map((t) => (t.id === topic.id ? { ...t, done: !t.done } : t)),
+                }
+          );
+          state.studyPlans = nextPlans;
+          await storageSet({ devtubeStudyPlans: nextPlans });
+          syncWatchStudyCompanion();
+        },
+      },
+    });
+
+    const notes = Array.isArray(topic.notes) ? topic.notes.slice(-4) : [];
+    const chips = notes.length > 0
+      ? h(
+          "div",
+          { className: "dt-ws-chips" },
+          ...notes.map((n) =>
+            h("button", {
+              type: "button",
+              className: "dt-ws-chip",
+              title: n.text || "",
+              textContent: `${n.timeLabel || formatTimestamp(n.timeSec)}`,
+              on: {
+                click: () => {
+                  const v = document.querySelector("video.html5-main-video");
+                  if (v && Number.isFinite(n.timeSec)) v.currentTime = n.timeSec;
+                },
+              },
+            })
+          )
+        )
+      : null;
+
+    watchStudyEl = h(
+      "aside",
+      { id: "dt-watch-study", dataset: { theme: getActiveColorTheme() } },
+      h(
+        "div",
+        { className: "dt-ws-head" },
+        h(
+          "div",
+          { className: "dt-ws-titles" },
+          h("div", { className: "dt-ws-course", textContent: course.title }),
+          h("div", { className: "dt-ws-topic", textContent: topic.title })
+        ),
+        h(
+          "div",
+          { className: "dt-ws-head-btns" },
+          doneBtn,
+          h("button", {
+            type: "button",
+            className: "dt-study-rm",
+            textContent: "\u00d7",
+            title: "Hide for this video",
+            on: {
+              click: () => {
+                state.watchStudyDismissedFor = vid;
+                if (watchStudyEl) watchStudyEl.remove();
+              },
+            },
+          })
+        )
+      ),
+      h(
+        "div",
+        { className: "dt-ws-note-row" },
+        noteInput,
+        h("button", { type: "button", className: "dt-btn", textContent: "+ Note", on: { click: addNote } })
+      ),
+      chips
+    );
+
+    document.body.appendChild(watchStudyEl);
+  }
+
   function applyAll() {
     guardShortsUrl();
     applyHtmlClasses();
@@ -2217,6 +2436,7 @@
     renderTimers();
     disableWatchAutoplay();
     applyStudyPlaybackSpeed();
+    syncWatchStudyCompanion();
     if (!state.settings.enabled || !state.settings.filterSuggestions) {
       clearBlockedMarks();
     } else {
@@ -2238,6 +2458,8 @@
       "devtubeChannels",
       "devtubeQueue",
       "devtubeStudyPlans",
+      "devtubeBlockedChannels",
+      "devtubeWatchedDiscoveryIds",
       "devtubeTimer",
       "devtubeSubscribedIds",
       "devtubeSubPromptDismissed",
@@ -2268,6 +2490,12 @@
     if (Array.isArray(stored.devtubeStudyPlans)) {
       state.studyPlans = stored.devtubeStudyPlans;
     }
+    if (Array.isArray(stored.devtubeBlockedChannels)) {
+      state.blockedChannels = new Set(stored.devtubeBlockedChannels);
+    }
+    if (Array.isArray(stored.devtubeWatchedDiscoveryIds)) {
+      state.watchedDiscoveryIds = new Set(stored.devtubeWatchedDiscoveryIds);
+    }
     if (stored.devtubeTimer && typeof stored.devtubeTimer === "object") {
       state.timer = { ...state.timer, ...stored.devtubeTimer };
     }
@@ -2294,7 +2522,7 @@
       }
     }, AUTO_REFRESH_MS);
     window.addEventListener("resize", syncTopClearance);
-    LOG("Loaded v1.8.0 (Language filter, Study Plan syllabus page, auto study speed)");
+    LOG("Loaded v2.0.0 (Playlist importer, watch timestamp notes, channel mute, watched memory)");
   }
 
   // --- Live DOM Channel Subscriber (runs inside single background worker tab) ---
@@ -2389,6 +2617,15 @@
       if (Array.isArray(changes.devtubeStudyPlans?.newValue)) {
         state.studyPlans = changes.devtubeStudyPlans.newValue;
         if (isHomePage() && state.settings.homeMode === "study") mountStudyPlan();
+        if (isWatchPage()) syncWatchStudyCompanion();
+      }
+      if (Array.isArray(changes.devtubeBlockedChannels?.newValue)) {
+        state.blockedChannels = new Set(changes.devtubeBlockedChannels.newValue);
+        clearBlockedMarks();
+        scheduleScan();
+      }
+      if (Array.isArray(changes.devtubeWatchedDiscoveryIds?.newValue)) {
+        state.watchedDiscoveryIds = new Set(changes.devtubeWatchedDiscoveryIds.newValue);
       }
     });
   }
