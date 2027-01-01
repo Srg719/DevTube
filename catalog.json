@@ -1,0 +1,2529 @@
+[
+  {
+    "id": "UCBLr7ISa_YDy5qeATupf26w",
+    "name": "Algorithms Live!",
+    "handle": "@AlgorithmsLive",
+    "topic": "CS & DSA",
+    "pack": "dsa-cp"
+  },
+  {
+    "id": "UCS0N5baNlQWJCUrhCEo8WlA",
+    "name": "Ben Eater",
+    "handle": "@BenEater",
+    "topic": "CS & DSA",
+    "pack": "cs-core"
+  },
+  {
+    "id": "UCZgt6AzoyjslHTC9dz0UoTw",
+    "name": "ByteByteGo",
+    "handle": "@ByteByteGo",
+    "topic": "CS & DSA",
+    "pack": "cs-core"
+  },
+  {
+    "id": "UCHnBsf2rH-K7pn09rb3qvkA",
+    "name": "CMU Database Group",
+    "handle": "@CMUDatabaseGroup",
+    "topic": "CS & DSA",
+    "pack": "cs-core"
+  },
+  {
+    "id": "UCrR5BJxc1vZ0fmn0MOpuXQQ",
+    "name": "CodeNCode",
+    "handle": "@CodeNCode",
+    "topic": "CS & DSA",
+    "pack": "dsa-cp"
+  },
+  {
+    "id": "UC6qj_bPq6tQ6hLwOBpBQ42Q",
+    "name": "CodeVault",
+    "handle": "@CodeVault",
+    "topic": "CS & DSA",
+    "pack": "cs-core"
+  },
+  {
+    "id": "UCpvS3EykHW--l0ogUhMEjEw",
+    "name": "Colin Galen",
+    "handle": "@ColinGalen",
+    "topic": "CS & DSA",
+    "pack": "dsa-cp"
+  },
+  {
+    "id": "UC9-y-6csu5WGm29I7JiwpnA",
+    "name": "Computerphile",
+    "handle": "@Computerphile",
+    "topic": "CS & DSA",
+    "pack": "cs-core"
+  },
+  {
+    "id": "UCGKEMK3s-ZPbjVOIuAV8clQ",
+    "name": "Core Dumped",
+    "handle": "@CoreDumpped",
+    "topic": "CS & DSA",
+    "pack": "cs-core"
+  },
+  {
+    "id": "UCMlGfpWw-RUdWX_JbLCukXg",
+    "name": "CppCon",
+    "handle": "@CppCon",
+    "topic": "CS & DSA",
+    "pack": "cs-core"
+  },
+  {
+    "id": "UCcabW7890RKJzL968QWEykA",
+    "name": "CS50",
+    "handle": "@cs50",
+    "topic": "CS & DSA",
+    "pack": "cs-core"
+  },
+  {
+    "id": "UCBr_Fu6q9iHYQCh13jmpbrg",
+    "name": "Errichto Algorithms",
+    "handle": "@Errichto",
+    "topic": "CS & DSA",
+    "pack": "dsa-cp"
+  },
+  {
+    "id": "UCsBjURrPoezykLs9EqgamOA",
+    "name": "Fireship",
+    "handle": "@Fireship",
+    "topic": "CS & DSA",
+    "pack": "fullstack-devops"
+  },
+  {
+    "id": "UCOf7UPMHBjAavgD0Qw5q5ww",
+    "name": "HackerRank",
+    "handle": "@HackerrankOfficial",
+    "topic": "CS & DSA",
+    "pack": "dsa-cp"
+  },
+  {
+    "id": "UC_ML5xP23TOWKUcc-oAE_Eg",
+    "name": "Hussein Nasser",
+    "handle": "@hnasr",
+    "topic": "CS & DSA",
+    "pack": "cs-core"
+  },
+  {
+    "id": "UCJXZBqxnXfJatj4EfY48yZg",
+    "name": "ICPCNews",
+    "handle": "@ICPCNews",
+    "topic": "CS & DSA",
+    "pack": "dsa-cp"
+  },
+  {
+    "id": "UCwd5VFu4KoJNjkWJZMFJGHQ",
+    "name": "Jacob Sorber",
+    "handle": "@JacobSorber",
+    "topic": "CS & DSA",
+    "pack": "cs-core"
+  },
+  {
+    "id": "UC_iD0xppBwwsrM9DegC5cQQ",
+    "name": "Jon Gjengset",
+    "handle": "@jonhoo",
+    "topic": "CS & DSA",
+    "pack": "cs-core"
+  },
+  {
+    "id": "UC6biysICWOJ-C3P4Tyeggzg",
+    "name": "Low Level",
+    "handle": "@LowLevelTV",
+    "topic": "CS & DSA",
+    "pack": "cs-core"
+  },
+  {
+    "id": "UCEBb1b_L6zDS3xTUrIALZOw",
+    "name": "MIT OpenCourseWare",
+    "handle": "@mitocw",
+    "topic": "CS & DSA",
+    "pack": "cs-core"
+  },
+  {
+    "id": "UClEEsT7DkdVO_fkrBw0OTrA",
+    "name": "mycodeschool",
+    "handle": "@mycodeschool",
+    "topic": "CS & DSA",
+    "pack": "dsa-cp"
+  },
+  {
+    "id": "UC_mYaQAE6-71rjSN6CeCA-g",
+    "name": "NeetCode",
+    "handle": "@NeetCode",
+    "topic": "CS & DSA",
+    "pack": "dsa-cp"
+  },
+  {
+    "id": "UCevUmOfLTUX9MNGJQKsPdIA",
+    "name": "NeetCodeIO",
+    "handle": "@NeetCodeIO",
+    "topic": "CS & DSA",
+    "pack": "dsa-cp"
+  },
+  {
+    "id": "UCdSZKaL2R4y-ZX5W57sf2rQ",
+    "name": "Priyansh Agarwal",
+    "handle": "@PriyanshAgarwal",
+    "topic": "CS & DSA",
+    "pack": "dsa-cp"
+  },
+  {
+    "id": "UCXbCohpE9IoVQUD2Ifg1d1g",
+    "name": "SecondThread",
+    "handle": "@SecondThread",
+    "topic": "CS & DSA",
+    "pack": "dsa-cp"
+  },
+  {
+    "id": "UCJskGeByzRRSvmOyZOz61ig",
+    "name": "take U forward",
+    "handle": "@takeUforward",
+    "topic": "CS & DSA",
+    "pack": "dsa-cp"
+  },
+  {
+    "id": "UCQ-W1KE9EYfdxhL6S4twUNw",
+    "name": "The Cherno",
+    "handle": "@TheCherno",
+    "topic": "CS & DSA",
+    "pack": "cs-core"
+  },
+  {
+    "id": "UC_xBkUq2z-rbp2mbZal-0cw",
+    "name": "Vivek Gupta",
+    "handle": "@vivekgupta3484",
+    "topic": "CS & DSA",
+    "pack": "dsa-cp"
+  },
+  {
+    "id": "UCKuDLsO0Wwef53qdHPjbU2Q",
+    "name": "William Lin (tmwilliamlin168)",
+    "handle": "@tmwilliamlin168",
+    "topic": "CS & DSA",
+    "pack": "dsa-cp"
+  },
+  {
+    "id": "UCD8yeTczadqdARzQUp29PJw",
+    "name": "WilliamFiset",
+    "handle": "@WilliamFiset-videos",
+    "topic": "CS & DSA",
+    "pack": "dsa-cp"
+  },
+  {
+    "id": "UCZCFT11CWBi3MHNlGf019nw",
+    "name": "Abdul Bari",
+    "handle": "@abdul_bari",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCUQrC9s7bDqRdjNEc-hU7bA",
+    "name": "Abdul Bari",
+    "handle": "@AbdulBari",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCSkTGQFhEJnXKf8TH1xzwzg",
+    "name": "AlgoExpert",
+    "handle": "@AlgoExpert",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UC46xhU1EH7aywEgvA9syS3w",
+    "name": "anthonywritescode",
+    "handle": "@anthonywritescode",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UC58_wzhvJta3hDSPvRLDAqg",
+    "name": "Anuj Kumar Sharma",
+    "handle": "@AnujBhaiya",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCBwmMxybNva6P_5VmxjzwqA",
+    "name": "Apna College",
+    "handle": "@ApnaCollegeOfficial",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCVhQ2NnY5Rskt6UjCUkJ_DA",
+    "name": "ArjanCodes",
+    "handle": "@ArjanCodes",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UC1LpsuAUaKoMzzJSEt5WImw",
+    "name": "Asianometry",
+    "handle": "@Asianometry",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCmJz2DV1a3yfgrR7GqRtUUA",
+    "name": "Back To Back SWE",
+    "handle": "@BackToBackSWE",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UC-AyjLkoQSxTHN3zlThxg6w",
+    "name": "Bharat Acharya Education",
+    "handle": "@BharatAcharyaEducation",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCKTehwyGCKF-b2wo0RKwrcg",
+    "name": "Bisqwit",
+    "handle": "@Bisqwit",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCdp4_l1vPmpN-gDbUwhaRUQ",
+    "name": "Branch Education",
+    "handle": "@BranchEducation",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UC4SVo0Ue36XCfOyb5Lh1viQ",
+    "name": "Bro Code",
+    "handle": "@BroCodez",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCWSYAntBbdd2SLYUqPIxo0w",
+    "name": "Byte by Byte",
+    "handle": "@ByteByByte",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCtJrTcbTnKq16n4hnJU4I3g",
+    "name": "Byte Scale",
+    "handle": "@ByteScale",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCzCsyvyrq38R6TnztEzOmgg",
+    "name": "ByteMonk",
+    "handle": "@ByteMonk",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCxHAlbZQNFU2LgEtiqd2Maw",
+    "name": "C++ Weekly With Jason Turner",
+    "handle": "@cppweekly",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCf-COwmdNelXvbj-KaMCuLw",
+    "name": "Carnegie Mellon University",
+    "handle": "@cmu",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCbGQAz4nL_P2Em5p8KPDFIA",
+    "name": "Casey Muratori",
+    "handle": "@CaseyMuratori",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCiSIL42pQRpc-8JNiYDFyzQ",
+    "name": "chris biscardi",
+    "handle": "@chrisbiscardi",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCg6gPGh8HU2U01vaFCAsvmQ",
+    "name": "Chris Titus Tech",
+    "handle": "@ChrisTitusTech",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCvqbFHwN-nwalWPjPUKpvTA",
+    "name": "CNCF [Cloud Native Computing Foundation]",
+    "handle": "@CNCF",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCaSCt8s_4nfkRglWCvNSDrg",
+    "name": "CodeAesthetic",
+    "handle": "@CodeAesthetic",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCldyi11QYNXYXiLjVbyw5dA",
+    "name": "CodeHelp - by Babbar",
+    "handle": "@CodeHelp",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCeVMnSShP_Iviwkknt83cww",
+    "name": "CodeWithHarry",
+    "handle": "@CodeWithHarry",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCcxbkpkf7_zhf3YceK8JMQw",
+    "name": "Coding Blocks",
+    "handle": "@CodingBlocks",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCgUxdfi_5-m67UDbrgcAFBg",
+    "name": "Coding Jesus (getcracked.io)",
+    "handle": "@CodingJesus",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCZJlMUYdbtzQ8tVfLvK1KvQ",
+    "name": "Coding Ninjas",
+    "handle": "@CodingNinjasIndia",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCHDr4RtxwA1KqKGwxgdK4Vg",
+    "name": "Computer History Museum",
+    "handle": "@ComputerHistory",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCG8se3wOBcRlkZa_4vBhKgg",
+    "name": "Creel",
+    "handle": "@Creel",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCxX9wt5FWQUAAz4UrysqK9A",
+    "name": "CS Dojo",
+    "handle": "@CSDojo",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCNzszbnvQeFzObW0ghk0Ckw",
+    "name": "Dave's Garage",
+    "handle": "@DavesGarage",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCVls1GmFKf6WlTraIb_IaJg",
+    "name": "DistroTube",
+    "handle": "@DistroTube",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCWQaM7SpSECp9FELz-cHzuQ",
+    "name": "Dreams of Code",
+    "handle": "@dreamsofcode",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UC9v9F5j2dL4wgK0rzcGEbuQ",
+    "name": "educative",
+    "handle": "@Educative",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCwBhBDsqiQflTMLy2epbQVw",
+    "name": "Emergent Garden",
+    "handle": "@EmergentGarden",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCRNo2gqj3GiHlmT_OnqkouA",
+    "name": "ETH Zürich",
+    "handle": "@ETHZurich",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCbiGcwDWZjz05njNPrJU7jA",
+    "name": "ExplainingComputers",
+    "handle": "@ExplainingComputers",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCB0fR8TVs-m6V62dYKGz9gg",
+    "name": "Fraz Wahlah",
+    "handle": "@Fraz",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCJihyK0A38SZ6SdJirEdIOw",
+    "name": "Gate Smashers",
+    "handle": "@GateSmashers",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCRPMAqdtSgd0Ipeef7iFsKw",
+    "name": "Gaurav Sen",
+    "handle": "@gkcs",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UC0RhatS1pyxInC00YKjjBqQ",
+    "name": "GeeksforGeeks",
+    "handle": "@GeeksforGeeksVideos",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCs_tLP3AiwYKwdUHpltJPuA",
+    "name": "GOTO Conferences",
+    "handle": "@GOTO-",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCJublDh2UsiIKsAE1553miw",
+    "name": "Greg Hogg",
+    "handle": "@GregHogg",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCLv7Gzc3VTO6ggFlXY0sOyw",
+    "name": "Harvard University",
+    "handle": "@Harvard",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCkQX1tChV7Z7l1LFF4L9j_g",
+    "name": "InfoQ",
+    "handle": "@InfoQ",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCQALLeQPoZdZC4JNUboVEUg",
+    "name": "Jabrils",
+    "handle": "@Jabrils",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UC-yuWVUplUJZvieEligKBkA",
+    "name": "javidx9",
+    "handle": "@javidx9",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCR-DXc1voovS8nhAvccRZhg",
+    "name": "Jeff Geerling",
+    "handle": "@JeffGeerling",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCM-yUTYGmrNvKOCcAl21g3w",
+    "name": "Jenny's Lectures CS IT",
+    "handle": "@JennyslecturesCSIT",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCbvDQKzAJ5GwCjTrv4FWkxg",
+    "name": "Jordan has no life",
+    "handle": "@jordanhasnolife5163",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCsLo154Krjwhoz8W00N8ItA",
+    "name": "Keep On Coding",
+    "handle": "@KeepOnCoding",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCKvwPt6BifPP54yzH99ff1g",
+    "name": "Kevin Naughton Jr.",
+    "handle": "@KevinNaughtonJr",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCBGOUQHNNtNGcGzVq5rIXjw",
+    "name": "Kunal Kushwaha",
+    "handle": "@KunalKushwaha",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCJXa3_WNNmIpewOtCHf3B0g",
+    "name": "LaurieWired",
+    "handle": "@lauriewired",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCxQKHvKbmSzGMvUrVtJYnUA",
+    "name": "Learn Linux TV",
+    "handle": "@LearnLinuxTV",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCFM3gG5IHfogarxlKcIHCAg",
+    "name": "Learn with Sumit - LWS",
+    "handle": "@LearnwithSumit",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCSp-OaMpsO8K0KkOqyBl7_w",
+    "name": "Let's Get Rusty",
+    "handle": "@letsgetrusty",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UC4w1YQAJMWOz4qtxinq55LQ",
+    "name": "Level1Techs",
+    "handle": "@Level1Techs",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCQHLxxBFrbfdrk1jF0moTpw",
+    "name": "Love Babbar",
+    "handle": "@LoveBabbar",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCFe-pfe0a9bDvWy74Jd7vFg",
+    "name": "Massachusetts Institute of Technology (MIT)",
+    "handle": "@MIT",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UC1fLEeYICmo3O9cUsqIi7HA",
+    "name": "Nick White",
+    "handle": "@NickWhite",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UC7rNzgC2fEBVpb-q_acpsmw",
+    "name": "Pepcoding",
+    "handle": "@Pepcoding",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCs6nmQViDpUw0nuIx9c_WvA",
+    "name": "ProgrammingKnowledge",
+    "handle": "@ProgrammingKnowledge",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UC0KcgONMmF4w-Ydon1zY_og",
+    "name": "Shradha Khapra",
+    "handle": "@ShradhaKhapra",
+    "topic": "CS & DSA",
+    "pack": ""
+  },
+  {
+    "id": "UCYO_jab_esuFRV4b17AJtAw",
+    "name": "3Blue1Brown",
+    "handle": "@3Blue1Brown",
+    "topic": "AI / ML",
+    "pack": "maths-bci"
+  },
+  {
+    "id": "UCNJ1Ymd5yFuUPtn21xtRbbw",
+    "name": "AI Explained",
+    "handle": "@aiexplained-official",
+    "topic": "AI / ML",
+    "pack": "ai-research"
+  },
+  {
+    "id": "UCXUPKJO5MZQN11PqgIvyuvQ",
+    "name": "Andrej Karpathy",
+    "handle": "@AndrejKarpathy",
+    "topic": "AI / ML",
+    "pack": "ai-research"
+  },
+  {
+    "id": "UCNIkB2IeJ-6AmZv7bQ1oBYg",
+    "name": "Arxiv Insights",
+    "handle": "@ArxivInsights",
+    "topic": "AI / ML",
+    "pack": "ai-research"
+  },
+  {
+    "id": "UC8butISFwT-Wl7EV0hUK0BQ",
+    "name": "freeCodeCamp.org",
+    "handle": "@freeCodeCamp",
+    "topic": "AI / ML",
+    "pack": "fullstack-devops"
+  },
+  {
+    "id": "UCP7jMXSY2xbc3KCAE0MHQ-A",
+    "name": "Google DeepMind",
+    "handle": "@GoogleDeepMind",
+    "topic": "AI / ML",
+    "pack": "ai-research"
+  },
+  {
+    "id": "UCHlNU7kIZhRgSbhHvFoy72w",
+    "name": "Hugging Face",
+    "handle": "@HuggingFace",
+    "topic": "AI / ML",
+    "pack": "ai-research"
+  },
+  {
+    "id": "UCgBncpylJ1kiVaPyP-PZauQ",
+    "name": "Luis Serrano Academy",
+    "handle": "@SerranoAcademy",
+    "topic": "AI / ML",
+    "pack": "ai-research"
+  },
+  {
+    "id": "UCMLtBahI5DMrt0NPvDSoIRQ",
+    "name": "Machine Learning Street Talk",
+    "handle": "@MachineLearningStreetTalk",
+    "topic": "AI / ML",
+    "pack": "ai-research"
+  },
+  {
+    "id": "UCXZCJLdBC09xxGZ6gcdrc6A",
+    "name": "OpenAI",
+    "handle": "@OpenAI",
+    "topic": "AI / ML",
+    "pack": "ai-research"
+  },
+  {
+    "id": "UCWXI5YeOsh03QvJ59PMaXFw",
+    "name": "PyTorch Foundation",
+    "handle": "@PyTorch",
+    "topic": "AI / ML",
+    "pack": "ai-research"
+  },
+  {
+    "id": "UC_CzsS7UTjcxJ-xXp1ftxtA",
+    "name": "Sebastian Raschka",
+    "handle": "@SebastianRaschka",
+    "topic": "AI / ML",
+    "pack": "ai-research"
+  },
+  {
+    "id": "UCtYLUTtgS3k1Fg4y5tAhLbw",
+    "name": "StatQuest with Josh Starmer",
+    "handle": "@statquest",
+    "topic": "AI / ML",
+    "pack": "ai-research"
+  },
+  {
+    "id": "UCbfYPyITQ-7l4upoX8nvctg",
+    "name": "Two Minute Papers",
+    "handle": "@TwoMinutePapers",
+    "topic": "AI / ML",
+    "pack": "ai-research"
+  },
+  {
+    "id": "UCtAcpQcYerN8xxZJYTfWBMw",
+    "name": "Umar Jamil",
+    "handle": "@umarjamilai",
+    "topic": "AI / ML",
+    "pack": "ai-research"
+  },
+  {
+    "id": "UCZHmQk67mSJgfCCTn7xBfew",
+    "name": "Yannic Kilcher",
+    "handle": "@YannicKilcher",
+    "topic": "AI / ML",
+    "pack": "ai-research"
+  },
+  {
+    "id": "UCpV_X0VrL8-jg3t6wYGS-1g",
+    "name": "1littlecoder",
+    "handle": "@1littlecoder",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UCsGeXOa4-5qdgyad60VZ6yw",
+    "name": "AI Stories by layka",
+    "handle": "@DiscoverAI",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UCEzrs7gK6Nf6t_tadEprzxQ",
+    "name": "aiwithbrandon",
+    "handle": "@AIWithBrandon",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UCkzW5JSFwvKRjXABI-UTAkQ",
+    "name": "Aladdin Persson",
+    "handle": "@AladdinPersson",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UCj8shE7aIn4Yawwbo2FceCQ",
+    "name": "Aleksa Gordić - The AI Epiphany",
+    "handle": "@TheAIEpiphany",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UC7cs8q-gJRlGwj4A8OmCmXg",
+    "name": "Alex The Analyst",
+    "handle": "@AlexTheAnalyst",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UCrDwWp7EBBv4NwvScIpBDOA",
+    "name": "Anthropic",
+    "handle": "@anthropic-ai",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UCtatfZMf-8EkIwASXM4ts0A",
+    "name": "AssemblyAI",
+    "handle": "@AssemblyAI",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UCgfe2ooZD3VJPB6aJAnuQng",
+    "name": "bycloud",
+    "handle": "@ByCloudAI",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UCCWi3hpnq_Pe03nGxuS7isg",
+    "name": "CampusX",
+    "handle": "@campusx-official",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UC9ieyMPLacBbuTOsR0alldA",
+    "name": "Chris Caswell",
+    "handle": "@GradientDissent",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UC5_6ZD6s8klmMu9TXEB_1IA",
+    "name": "CodeEmporium",
+    "handle": "@CodeEmporium",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UCjNRVMBVI30Sak_p6HRWhIA",
+    "name": "Cognitive Revolution \"How AI Changes Everything\"",
+    "handle": "@CognitiveRevolutionPodcast",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UCMwVTLZIRRUyyVrkjDpn4pA",
+    "name": "Cole Medin",
+    "handle": "@ColeMedin",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UCCezIgC97PvUuR4_gbFUs5g",
+    "name": "Corey Schafer",
+    "handle": "@coreyms",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UClaNrdafSau1lvBuCLYz1Pg",
+    "name": "Data Dissection",
+    "handle": "@DataDissection",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UCV8e2g4IWQqK71bbzGDEI4Q",
+    "name": "Data Professor",
+    "handle": "@DataProfessor",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UCnVzApLJE2ljPZSeQylSEyg",
+    "name": "Data School",
+    "handle": "@dataschool",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UCn8ujwUInbJkBhffxqAPBVQ",
+    "name": "Dave Ebbelaar",
+    "handle": "@daveebbelaar",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UCPGrgwfbkjTIgPoOh2q1BAg",
+    "name": "David Ondrej",
+    "handle": "@DavidOndrej",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UC9OeZkIwhzfv-_Cb7fCikLQ",
+    "name": "DeepLearning.TV",
+    "handle": "@DeepLearningTV",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UCcIXc5mJsHVYTZR1maL5l9w",
+    "name": "DeepLearningAI",
+    "handle": "@Deeplearningai",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UC4UJ26WkceqONNF5S26OiVw",
+    "name": "deeplizard",
+    "handle": "@DeepLizard",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UC3ltXbj9Dsq9Lk13iJtS6YQ",
+    "name": "Eleutherai",
+    "handle": "@EleutherAI",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UCJS9pqu9BzkAMNTmzNMNhvg",
+    "name": "Google Cloud Tech",
+    "handle": "@GoogleCloudTech",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UC7mHKIdjuKTJVamHqR5JTRg",
+    "name": "Gregory Kamradt",
+    "handle": "@GregKamradt",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UCGOKiIVAts7Ji-YDvNonc8w",
+    "name": "Henry AI Labs",
+    "handle": "@HenryAILabs",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UCKWaEZ-_VweaEx1j62do_vQ",
+    "name": "IBM Technology",
+    "handle": "@IBMTechnology",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UC_x36zCEGilGpB1m-V4gmjg",
+    "name": "IndyDevDan",
+    "handle": "@IndyDevDan",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UCktMIWomeuj4pwvBb-OBwMw",
+    "name": "Infinite Codes",
+    "handle": "@InfiniteCodes_",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UCX7Y2qWriXpqocG97SFW2OQ",
+    "name": "Jeremy Howard",
+    "handle": "@howardjeremyp",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UCSNeZleDn9c74yQc-EKnVTA",
+    "name": "Kaggle",
+    "handle": "@kaggle",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UCq6XkhO5SZ66N04IcPbqNcw",
+    "name": "Keith Galli",
+    "handle": "@KeithGalli",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UCiT9RITQ9PW6BhXK0y2jaeg",
+    "name": "Ken Jee",
+    "handle": "@KenJee_ds",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UCNU_lfiiWBdtULKOw6X0Dig",
+    "name": "Krish Naik",
+    "handle": "@krishnaik06",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UCC-lyoTfSrcJzA1ab3APAgw",
+    "name": "LangChain",
+    "handle": "@LangChain",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UCxBcwypKK-W3GHd_RZ9FZrQ",
+    "name": "Latent Space",
+    "handle": "@LatentSpacePod",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UCSHZKyawb77ixDdsGog4iWA",
+    "name": "Lex Fridman",
+    "handle": "@lexfridman",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UCui4jxDaMb53Gdh-AZUTPAg",
+    "name": "Liam Ottley",
+    "handle": "@LiamOttley",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UCeRjipR4_SsCddq9VZ2AeKg",
+    "name": "LlamaIndex",
+    "handle": "@LlamaIndex",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UCLLw7jmFsvfIVaUFsLs8mlQ",
+    "name": "Luke Barousse",
+    "handle": "@LukeBarousse",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UC58v9cLitc8VaCjrcKyAbrw",
+    "name": "Machine Learning with Phil",
+    "handle": "@MachineLearningWithPhil",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UCHkzp52CldSPZqU5T49mOnA",
+    "name": "Mark Kashef",
+    "handle": "@Mark_Kashef",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UCawZsQWqfGSbCI5yjkdVkTA",
+    "name": "Matthew Berman",
+    "handle": "@matthew_berman",
+    "topic": "AI / ML",
+    "pack": ""
+  },
+  {
+    "id": "UCnnQ3ybuyFdzvgv2Ky5jnAA",
+    "name": "Abhishek.Veeramalla",
+    "handle": "@AbhishekVeeramalla",
+    "topic": "WebDev",
+    "pack": "fullstack-devops"
+  },
+  {
+    "id": "UCIftlCAyhF8R1WnsgPPjI6Q",
+    "name": "butt hair connoisseur",
+    "handle": "@t3dotgg",
+    "topic": "WebDev",
+    "pack": "fullstack-devops"
+  },
+  {
+    "id": "UCa4bTXWVuhtMJh6bQXAK38A",
+    "name": "Cloud X Berry",
+    "handle": "@TheCloudXBerry",
+    "topic": "WebDev",
+    "pack": "fullstack-devops"
+  },
+  {
+    "id": "UC8_RSKwbU1OmZWNEoLV1tQg",
+    "name": "Data with Baraa",
+    "handle": "@DataWithBaraa",
+    "topic": "WebDev",
+    "pack": "fullstack-devops"
+  },
+  {
+    "id": "UCY38RvRIxYODO4penyxUwTg",
+    "name": "Dave Gray",
+    "handle": "@DaveGrayTeachesCode",
+    "topic": "WebDev",
+    "pack": "fullstack-devops"
+  },
+  {
+    "id": "UC4MdpjzjPuop_qWNAvR23JA",
+    "name": "DevOps Directive",
+    "handle": "@DevOpsDirective",
+    "topic": "WebDev",
+    "pack": "fullstack-devops"
+  },
+  {
+    "id": "UCJZv4d5rbIKd4QHMPkcABCw",
+    "name": "Kevin Powell",
+    "handle": "@KevinPowell",
+    "topic": "WebDev",
+    "pack": "fullstack-devops"
+  },
+  {
+    "id": "UCSWj8mqQCcrcBlXPi4ThRDQ",
+    "name": "KodeKloud",
+    "handle": "@KodeKloud",
+    "topic": "WebDev",
+    "pack": "fullstack-devops"
+  },
+  {
+    "id": "UCW5YeuERMmlnqo4oq8vwUpg",
+    "name": "Net Ninja",
+    "handle": "@NetNinja",
+    "topic": "WebDev",
+    "pack": "fullstack-devops"
+  },
+  {
+    "id": "UCWv7vMbMWH4-V0ZXdmDpPBA",
+    "name": "Programming with Mosh",
+    "handle": "@programmingwithmosh",
+    "topic": "WebDev",
+    "pack": "fullstack-devops"
+  },
+  {
+    "id": "UCdngmbVKX1Tgre699-XLlUA",
+    "name": "TechWorld with Nana",
+    "handle": "@TechWorldwithNana",
+    "topic": "WebDev",
+    "pack": "fullstack-devops"
+  },
+  {
+    "id": "UC29ju8bIPH5as8OGnQzwJyA",
+    "name": "Traversy Media",
+    "handle": "@TraversyMedia",
+    "topic": "WebDev",
+    "pack": "fullstack-devops"
+  },
+  {
+    "id": "UCFbNIlppjAuEX4znoulh0Cw",
+    "name": "Web Dev Simplified",
+    "handle": "@WebDevSimplified",
+    "topic": "WebDev",
+    "pack": "fullstack-devops"
+  },
+  {
+    "id": "UCSJbGtTlrDami-tDGPUV9-w",
+    "name": "Academind",
+    "handle": "@academind",
+    "topic": "WebDev",
+    "pack": ""
+  },
+  {
+    "id": "UCeLvlbC754U6FyFQbKc0UnQ",
+    "name": "Anton Putra",
+    "handle": "@AntonPutra",
+    "topic": "WebDev",
+    "pack": ""
+  },
+  {
+    "id": "UCwFpzG5MK5Shg_ncAhrgr9g",
+    "name": "Awesome Open Source",
+    "handle": "@AwesomeOpenSource",
+    "topic": "WebDev",
+    "pack": ""
+  },
+  {
+    "id": "UCf6AGqO98eGk11nfazociVQ",
+    "name": "ByteGrad",
+    "handle": "@ByteGrad",
+    "topic": "WebDev",
+    "pack": ""
+  },
+  {
+    "id": "UCNQ6FEtztATuaVhZKCY28Yw",
+    "name": "Chai aur Code",
+    "handle": "@chaiaurcode",
+    "topic": "WebDev",
+    "pack": ""
+  },
+  {
+    "id": "UCZNhwA1B5YqiY1nLzmM0ZRg",
+    "name": "Christian Lempa",
+    "handle": "@ChristianLempa",
+    "topic": "WebDev",
+    "pack": ""
+  },
+  {
+    "id": "UCgv3xMy6kECn0boYP9d2o-g",
+    "name": "Cloudflare",
+    "handle": "@Cloudflare",
+    "topic": "WebDev",
+    "pack": ""
+  },
+  {
+    "id": "UC80PWRj_ZU8Zu0HSMNVwKWw",
+    "name": "Codevolution",
+    "handle": "@Codevolution",
+    "topic": "WebDev",
+    "pack": ""
+  },
+  {
+    "id": "UCLNgu_OupwoeESgtab33CCw",
+    "name": "Coding Garden",
+    "handle": "@CodingGarden",
+    "topic": "WebDev",
+    "pack": ""
+  },
+  {
+    "id": "UC42pOSNg804f1wCcj7qL0mA",
+    "name": "Coding with John",
+    "handle": "@CodingWithJohn",
+    "topic": "WebDev",
+    "pack": ""
+  },
+  {
+    "id": "UCVyRiMvfUNMA1UPlDPzG5Ow",
+    "name": "DesignCourse",
+    "handle": "@DesignCourse",
+    "topic": "WebDev",
+    "pack": ""
+  },
+  {
+    "id": "UClb90NQQcskPUGDIXsQEz5Q",
+    "name": "developedbyed",
+    "handle": "@developedbyed",
+    "topic": "WebDev",
+    "pack": ""
+  },
+  {
+    "id": "UCm6NjoQQrJbb8JfGfUIrLig",
+    "name": "DevMonk | System Design & AI",
+    "handle": "@devmonk.preetam",
+    "topic": "WebDev",
+    "pack": ""
+  },
+  {
+    "id": "UCCBVCTuk6uJrN3iFV_3vurg",
+    "name": "Devoxx",
+    "handle": "@DevoxxForever",
+    "topic": "WebDev",
+    "pack": ""
+  },
+  {
+    "id": "UCO1cgjhGzsSYb1rsB4bFe4Q",
+    "name": "Fun Fun Function",
+    "handle": "@FunFunFunction",
+    "topic": "WebDev",
+    "pack": ""
+  },
+  {
+    "id": "UC7c3Kb6jYCRj4JOHHZTxKsQ",
+    "name": "GitHub",
+    "handle": "@GitHub",
+    "topic": "WebDev",
+    "pack": ""
+  },
+  {
+    "id": "UCYCwgQAMm9sTJv0rgwQLCxw",
+    "name": "Grafana",
+    "handle": "@Grafana",
+    "topic": "WebDev",
+    "pack": ""
+  },
+  {
+    "id": "UCWX0cUR2rZcqKei1Vstww-A",
+    "name": "Harkirat Singh",
+    "handle": "@harkirat1",
+    "topic": "WebDev",
+    "pack": ""
+  },
+  {
+    "id": "UC-AdvAxaagE9W2f0webyNUQ",
+    "name": "HashiCorp, an IBM Company",
+    "handle": "@HashiCorp",
+    "topic": "WebDev",
+    "pack": ""
+  },
+  {
+    "id": "UCmEzz-dPBVrsy4ZluSsYHDg",
+    "name": "Hyperplexed",
+    "handle": "@Hyperplexed",
+    "topic": "WebDev",
+    "pack": ""
+  },
+  {
+    "id": "UC6vRUjYqDuoUsYsku86Lrsw",
+    "name": "Jack Herrington",
+    "handle": "@jherr",
+    "topic": "WebDev",
+    "pack": ""
+  },
+  {
+    "id": "UCLUB_TZcwQUytp6zzgovhyg",
+    "name": "Jim's Garage",
+    "handle": "@JimsGarage",
+    "topic": "WebDev",
+    "pack": ""
+  },
+  {
+    "id": "UCmXmlB4-HJytD7wek0Uo97A",
+    "name": "JS Mastery",
+    "handle": "@javascriptmastery",
+    "topic": "WebDev",
+    "pack": ""
+  },
+  {
+    "id": "UCOxWrX5MIdXIeRNaXC3sqIg",
+    "name": "Lama Dev",
+    "handle": "@LamaDev",
+    "topic": "WebDev",
+    "pack": ""
+  },
+  {
+    "id": "UCswG6FSbgZjbWtdf_hMLaow",
+    "name": "Matt Pocock",
+    "handle": "@mattpocockuk",
+    "topic": "WebDev",
+    "pack": ""
+  },
+  {
+    "id": "UCJUmE61LxhbhudzUugHL2wQ",
+    "name": "Mehul Mohan",
+    "handle": "@mehulmpt",
+    "topic": "WebDev",
+    "pack": ""
+  },
+  {
+    "id": "UCuTd1seoMwq8Zfn9KOvzyCQ",
+    "name": "Nginx",
+    "handle": "@NGINX",
+    "topic": "WebDev",
+    "pack": ""
+  },
+  {
+    "id": "UC8S4rDRZn6Z_StJ-hh7ph8g",
+    "name": "PedroTech",
+    "handle": "@PedroTechnologies",
+    "topic": "WebDev",
+    "pack": ""
+  },
+  {
+    "id": "UCf9T51_FmMlfhiGpoes0yFA",
+    "name": "Piyush Garg",
+    "handle": "@piyushgargdev",
+    "topic": "WebDev",
+    "pack": ""
+  },
+  {
+    "id": "UCqeTj_QAnNlmt7FwzNwHZnA",
+    "name": "Sonny Sangha",
+    "handle": "@SonnySangha",
+    "topic": "WebDev",
+    "pack": ""
+  },
+  {
+    "id": "UCNTVzV1InxHV-YR0fSajqPQ",
+    "name": "Supabase",
+    "handle": "@Supabase",
+    "topic": "WebDev",
+    "pack": ""
+  },
+  {
+    "id": "UCyU5wkjgQYGRB0hIHMwm2Sg",
+    "name": "Syntax",
+    "handle": "@SyntaxFM",
+    "topic": "WebDev",
+    "pack": ""
+  },
+  {
+    "id": "UCy8ntxFEudOCRZYT1f7ya9Q",
+    "name": "13Cubed",
+    "handle": "@13Cubed",
+    "topic": "CybS",
+    "pack": "cyber-lab"
+  },
+  {
+    "id": "UCP7WmQ_U4GB3K51Od9QvM0w",
+    "name": "David Bombal",
+    "handle": "@davidbombal",
+    "topic": "CybS",
+    "pack": "cyber-lab"
+  },
+  {
+    "id": "UC6Om9kAkl32dWlDSNlDS9Iw",
+    "name": "DEFCONConference",
+    "handle": "@DEFCONConference",
+    "topic": "CybS",
+    "pack": "cyber-lab"
+  },
+  {
+    "id": "UCCMi6F5Ac3kQDfffWXQGZDw",
+    "name": "Guided Hacking",
+    "handle": "@GuidedHacking",
+    "topic": "CybS",
+    "pack": "cyber-lab"
+  },
+  {
+    "id": "UC0ZTPkdxlAKf-V33tqXwi3Q",
+    "name": "HackerSploit",
+    "handle": "@HackerSploit",
+    "topic": "CybS",
+    "pack": "cyber-lab"
+  },
+  {
+    "id": "UCPiN9NPjIer8Do9gUFxKv7A",
+    "name": "InsiderPhD",
+    "handle": "@InsiderPhD",
+    "topic": "CybS",
+    "pack": "cyber-lab"
+  },
+  {
+    "id": "UCa6eh7gCkpPo5XXUDfygQQA",
+    "name": "IppSec",
+    "handle": "@ippsec",
+    "topic": "CybS",
+    "pack": "cyber-lab"
+  },
+  {
+    "id": "UCVeW9qkBjo3zosnqUbG7CFw",
+    "name": "John Hammond",
+    "handle": "@_JohnHammond",
+    "topic": "CybS",
+    "pack": "cyber-lab"
+  },
+  {
+    "id": "UClcE-kVhqyiHCcjYwcpfj9w",
+    "name": "LiveOverflow",
+    "handle": "@LiveOverflow",
+    "topic": "CybS",
+    "pack": "cyber-lab"
+  },
+  {
+    "id": "UCCZDt7MuC3Hzs6IH4xODLBw",
+    "name": "NahamSec",
+    "handle": "@NahamSec",
+    "topic": "CybS",
+    "pack": "cyber-lab"
+  },
+  {
+    "id": "UC9x0AN7BWHpCDHSm9NiJFJQ",
+    "name": "NetworkChuck",
+    "handle": "@NetworkChuck",
+    "topic": "CybS",
+    "pack": "cyber-lab"
+  },
+  {
+    "id": "UC--DwaiMV-jtO-6EvmKOnqg",
+    "name": "OALabs",
+    "handle": "@OALabs",
+    "topic": "CybS",
+    "pack": "cyber-lab"
+  },
+  {
+    "id": "UCkefXKtInZ9PLsoGRtml2FQ",
+    "name": "Professor Messer",
+    "handle": "@professormesser",
+    "topic": "CybS",
+    "pack": "cyber-lab"
+  },
+  {
+    "id": "UCBaWwFw7KmCN8YlfX4ERYKg",
+    "name": "pwn.college",
+    "handle": "@pwncollege",
+    "topic": "CybS",
+    "pack": "cyber-lab"
+  },
+  {
+    "id": "UC0ArlFuFYMpEewyRBzdLHiw",
+    "name": "The Cyber Mentors",
+    "handle": "@TCMSecurityAcademy",
+    "topic": "CybS",
+    "pack": "cyber-lab"
+  },
+  {
+    "id": "UChO9OAH57Flz35RRX__E25A",
+    "name": "0xdf",
+    "handle": "@0xdf",
+    "topic": "CybS",
+    "pack": ""
+  },
+  {
+    "id": "UC3PsooDxvFG0aEBe4JVtAbg",
+    "name": "Bitten Tech",
+    "handle": "@BittenTech",
+    "topic": "CybS",
+    "pack": ""
+  },
+  {
+    "id": "UCJ6q9Ie29ajGqKApbLqfBOg",
+    "name": "Black Hat",
+    "handle": "@BlackHatOfficialYT",
+    "topic": "CybS",
+    "pack": ""
+  },
+  {
+    "id": "UCJ2U9Dq9NckqHMbcUupgF0A",
+    "name": "Black Hills Information Security",
+    "handle": "@BlackHillsInformationSecurity",
+    "topic": "CybS",
+    "pack": ""
+  },
+  {
+    "id": "UCo1NHk_bgbAbDBc4JinrXww",
+    "name": "Bugcrowd",
+    "handle": "@Bugcrowd",
+    "topic": "CybS",
+    "pack": ""
+  },
+  {
+    "id": "UCUfO02gdMDXgOJWdv_jiLMg",
+    "name": "codingo",
+    "handle": "@codingo",
+    "topic": "CybS",
+    "pack": ""
+  },
+  {
+    "id": "UCEeuul0q7C8Zs5C8rc4REFQ",
+    "name": "CryptoCat",
+    "handle": "@_CryptoCat",
+    "topic": "CybS",
+    "pack": ""
+  },
+  {
+    "id": "UCgd5-BWtbgOw5Hx2wP3qxzg",
+    "name": "Cyb3rMaddy",
+    "handle": "@Cyb3rMaddy",
+    "topic": "CybS",
+    "pack": ""
+  },
+  {
+    "id": "UCUvkPEm38w6pq8w5QYgtPPw",
+    "name": "CyberFlow",
+    "handle": "@cyberflow10",
+    "topic": "CybS",
+    "pack": ""
+  },
+  {
+    "id": "UCCsREoj8rSRkEvxWqxr74rQ",
+    "name": "Cybernews",
+    "handle": "@CyberNews",
+    "topic": "CybS",
+    "pack": ""
+  },
+  {
+    "id": "UCY-UlEymdA23eo09U9a0FLA",
+    "name": "CYBERWOX",
+    "handle": "@DayCyberwox",
+    "topic": "CybS",
+    "pack": ""
+  },
+  {
+    "id": "UCRgAOWBpaksZ_plUlJNs1ew",
+    "name": "DeadOverflow",
+    "handle": "@deadoverflow",
+    "topic": "CybS",
+    "pack": ""
+  },
+  {
+    "id": "UCqP87_tOqZczGdExeEz0prg",
+    "name": "Eric Parker",
+    "handle": "@EricParker",
+    "topic": "CybS",
+    "pack": ""
+  },
+  {
+    "id": "UCq9IyPMXiwD8yBFHkxmN8zg",
+    "name": "Farah Hawa",
+    "handle": "@FarahHawa",
+    "topic": "CybS",
+    "pack": ""
+  },
+  {
+    "id": "UCAuZmFZd1-5nzmc93zs9g0A",
+    "name": "Graham Cluley",
+    "handle": "@GrahamCluley",
+    "topic": "CybS",
+    "pack": ""
+  },
+  {
+    "id": "UCi67lRCd5qpaHwSXNJisuRQ",
+    "name": "Hack The Box",
+    "handle": "@HackTheBox",
+    "topic": "CybS",
+    "pack": ""
+  },
+  {
+    "id": "UC3s0BtrBJpwNDaflRSoiieQ",
+    "name": "Hak5",
+    "handle": "@Hak5",
+    "topic": "CybS",
+    "pack": ""
+  },
+  {
+    "id": "UCYuizWN2ac4L7CZ-WWHZQKw",
+    "name": "InfoSec Pat",
+    "handle": "@InfoSecPat",
+    "topic": "CybS",
+    "pack": ""
+  },
+  {
+    "id": "UCbjJGeQdtbpBiPsaR1KLpWw",
+    "name": "ITcian Guy",
+    "handle": "@ITcianGuy",
+    "topic": "CybS",
+    "pack": ""
+  },
+  {
+    "id": "UCqGONXW1ORgz5Y4qK-0JdkQ",
+    "name": "Joe Grand",
+    "handle": "@JoeGrand",
+    "topic": "CybS",
+    "pack": ""
+  },
+  {
+    "id": "UC7L59ITupqEbdE_Wq47woVg",
+    "name": "Josh Madakor",
+    "handle": "@JoshMadakor",
+    "topic": "CybS",
+    "pack": ""
+  },
+  {
+    "id": "UC1szFCBUWXY3ESff8dJjjzw",
+    "name": "Loi Liang Yang",
+    "handle": "@LoiLiangYang",
+    "topic": "CybS",
+    "pack": ""
+  },
+  {
+    "id": "UCVFXrUwuWxNlm6UNZtBLJ-A",
+    "name": "MalwareAnalysisForHedgehogs",
+    "handle": "@MalwareAnalysisForHedgehogs",
+    "topic": "CybS",
+    "pack": ""
+  },
+  {
+    "id": "UC7YOGHUfC1Tb6E4pudI9STA",
+    "name": "Mental Outlaw",
+    "handle": "@MentalOutlaw",
+    "topic": "CybS",
+    "pack": ""
+  },
+  {
+    "id": "UCWoH3f-Yx6TxJfO2O_ezJUw",
+    "name": "MyDFIR",
+    "handle": "@MyDFIR",
+    "topic": "CybS",
+    "pack": ""
+  },
+  {
+    "id": "UCA2V8nHpFZ5sJ3OEXREho3A",
+    "name": "Narcisa Perju",
+    "handle": "@CISA",
+    "topic": "CybS",
+    "pack": ""
+  },
+  {
+    "id": "UCkZAHnvdo-NMS8UClAwXeqg",
+    "name": "nbb",
+    "handle": "@xct",
+    "topic": "CybS",
+    "pack": ""
+  },
+  {
+    "id": "UCgTNupxATBfWmfehv21ym-g",
+    "name": "Null Byte",
+    "handle": "@NullByteWHT",
+    "topic": "CybS",
+    "pack": ""
+  },
+  {
+    "id": "UChYZsplz61SeG0olX6cMoAA",
+    "name": "OffSec",
+    "handle": "@OffSecTraining",
+    "topic": "CybS",
+    "pack": ""
+  },
+  {
+    "id": "UCe8j61ABYDuPTdtjItD2veA",
+    "name": "OWASP Foundation",
+    "handle": "@OWASPGLOBAL",
+    "topic": "CybS",
+    "pack": ""
+  },
+  {
+    "id": "UCmXwpkCXmIKjoRLMsq9I3RA",
+    "name": "PinkDraconian",
+    "handle": "@PinkDraconian",
+    "topic": "CybS",
+    "pack": ""
+  },
+  {
+    "id": "UCW6MNdOsqv2E9AjQkv9we7A",
+    "name": "PwnFunction",
+    "handle": "@PwnFunction",
+    "topic": "CybS",
+    "pack": ""
+  },
+  {
+    "id": "UCUO9JAR2cebqF5I7v3zVp1w",
+    "name": "Ringzer0 Training",
+    "handle": "@RingZer0",
+    "topic": "CybS",
+    "pack": ""
+  },
+  {
+    "id": "UCfufpb5WsGzrWlv6aOrkAiA",
+    "name": "rsac 4420",
+    "handle": "@RSAC",
+    "topic": "CybS",
+    "pack": ""
+  },
+  {
+    "id": "UCMDy1HAPNcpl8zVTK1NfMqw",
+    "name": "Security Live",
+    "handle": "@SecurityLive",
+    "topic": "CybS",
+    "pack": ""
+  },
+  {
+    "id": "UCu7_D0o48KbfhpEohoP7YSQ",
+    "name": "Andreas Spiess",
+    "handle": "@AndreasSpiess",
+    "topic": "Robotics",
+    "pack": "robotics"
+  },
+  {
+    "id": "UCx9vSJTSZGFrErfPtut5GNQ",
+    "name": "Articulated Robotics",
+    "handle": "@ArticulatedRobotics",
+    "topic": "Robotics",
+    "pack": "robotics"
+  },
+  {
+    "id": "UC7vVhkEfw4nOGp8TyDk7RcQ",
+    "name": "Boston Dynamics",
+    "handle": "@BostonDynamics",
+    "topic": "Robotics",
+    "pack": "robotics"
+  },
+  {
+    "id": "UCzml9bXoEM0itbcE96CB03w",
+    "name": "DroneBot Workshop",
+    "handle": "@DroneBotWorkshop",
+    "topic": "Robotics",
+    "pack": "robotics"
+  },
+  {
+    "id": "UCjiVhIvGmRZixSzupD0sS9Q",
+    "name": "Electronoobs",
+    "handle": "@Electronoobs",
+    "topic": "Robotics",
+    "pack": "robotics"
+  },
+  {
+    "id": "UCUbDcUPed50Y_7KmfCXKohA",
+    "name": "James Bruton",
+    "handle": "@JamesBruton",
+    "topic": "Robotics",
+    "pack": "robotics"
+  },
+  {
+    "id": "UC4LoD4yNBuLKQwDOV6t-KPw",
+    "name": "Neuromatch",
+    "handle": "@NeuromatchAcademy",
+    "topic": "Robotics",
+    "pack": "maths-bci"
+  },
+  {
+    "id": "UC_RHsfTLVXWnIvL8nnp-jHw",
+    "name": "NeuroTechX",
+    "handle": "@NeurotechX",
+    "topic": "Robotics",
+    "pack": "maths-bci"
+  },
+  {
+    "id": "UC7fEpN1_Xt-807-pDk_pUfw",
+    "name": "OpenBCI",
+    "handle": "@OpenBCI",
+    "topic": "Robotics",
+    "pack": "maths-bci"
+  },
+  {
+    "id": "UCfYfK0tzHZTpNFrc_NDKfTA",
+    "name": "Paul McWhorter",
+    "handle": "@PaulMcWhorter",
+    "topic": "Robotics",
+    "pack": "robotics"
+  },
+  {
+    "id": "UCcgqJ1blFKqbC2bWGY4Opmg",
+    "name": "Skyentific",
+    "handle": "@Skyentific",
+    "topic": "Robotics",
+    "pack": "robotics"
+  },
+  {
+    "id": "UCj1VqrHhDte54oLgPG4xpuQ",
+    "name": "Stuff Made Here",
+    "handle": "@StuffMadeHere",
+    "topic": "Robotics",
+    "pack": "robotics"
+  },
+  {
+    "id": "UCt6Lag-vv25fTX3e11mVY1Q",
+    "name": "The Construct Robotics Institute",
+    "handle": "@TheConstruct",
+    "topic": "Robotics",
+    "pack": "robotics"
+  },
+  {
+    "id": "UCap1P88IhZd3bozi0O0D9tg",
+    "name": "Vitaliy Kleban",
+    "handle": "@OpenRobotics",
+    "topic": "Robotics",
+    "pack": "robotics"
+  },
+  {
+    "id": "UC_7aK9PpYTqt08ERh1MewlQ",
+    "name": "3D Printing Nerd",
+    "handle": "@3DPrintingNerd",
+    "topic": "Robotics",
+    "pack": ""
+  },
+  {
+    "id": "UCX981hh-RI_L1QOwV08osNA",
+    "name": "Aaed Musa",
+    "handle": "@AaedMusa",
+    "topic": "Robotics",
+    "pack": ""
+  },
+  {
+    "id": "UCILl8ozWuxnFYXIe2svjHhg",
+    "name": "BPS.space",
+    "handle": "@BPSspace",
+    "topic": "Robotics",
+    "pack": ""
+  },
+  {
+    "id": "UCxQbYGpbdrh-b2ND-AfIybg",
+    "name": "Maker's Muse",
+    "handle": "@MakersMuse",
+    "topic": "Robotics",
+    "pack": ""
+  },
+  {
+    "id": "UCq2rNse2XX4Rjzmldv9GqrQ",
+    "name": "rctestflight",
+    "handle": "@rctestflight",
+    "topic": "Robotics",
+    "pack": ""
+  },
+  {
+    "id": "UCelRThOKlWMnpjqr5EBq6tg",
+    "name": "Robotics Back-End",
+    "handle": "@RoboticsBackEnd",
+    "topic": "Robotics",
+    "pack": ""
+  },
+  {
+    "id": "UC67gfx2Fg7K2NSHqoENVgwA",
+    "name": "Tom Stanton",
+    "handle": "@TomStantonEngineering",
+    "topic": "Robotics",
+    "pack": ""
+  },
+  {
+    "id": "UCkUD_8b1JoTL2ipOVtxfNKw",
+    "name": "Will Cogley",
+    "handle": "@willcogley",
+    "topic": "Robotics",
+    "pack": ""
+  },
+  {
+    "id": "UCosnWgi3eorc1klEQ8pIgJQ",
+    "name": "Afrotechmods",
+    "handle": "@Afrotechmods",
+    "topic": "EEE",
+    "pack": "eee"
+  },
+  {
+    "id": "UCBkOVp1Cqz4MR0LYR8vKpZg",
+    "name": "ALL ABOUT ELECTRONICS",
+    "handle": "@ALLABOUTELECTRONICS",
+    "topic": "EEE",
+    "pack": "eee"
+  },
+  {
+    "id": "UClKevSwDIU8NTyF2DAK0G0Q",
+    "name": "CircuitBread",
+    "handle": "@CircuitBread",
+    "topic": "EEE",
+    "pack": "eee"
+  },
+  {
+    "id": "UC2DjFE7Xf11URZqWBigcVOQ",
+    "name": "EEVblog",
+    "handle": "@EEVblog",
+    "topic": "EEE",
+    "pack": "eee"
+  },
+  {
+    "id": "UCJ0-OtVpF0wOKEqT2Z1HEtA",
+    "name": "ElectroBOOM",
+    "handle": "@ElectroBOOM",
+    "topic": "EEE",
+    "pack": "eee"
+  },
+  {
+    "id": "UCW1OIyzjxoZPRFWRdYrHoxw",
+    "name": "fedevel",
+    "handle": "@FEDEVEL",
+    "topic": "EEE",
+    "pack": "eee"
+  },
+  {
+    "id": "UC6mIxFTvXkWQVEHPsEdflzQ",
+    "name": "GreatScott!",
+    "handle": "@greatscottlab",
+    "topic": "EEE",
+    "pack": "eee"
+  },
+  {
+    "id": "UCVryWqJ4cSlbTSETBHpBUWw",
+    "name": "Phil’s Lab",
+    "handle": "@PhilsLab",
+    "topic": "EEE",
+    "pack": "eee"
+  },
+  {
+    "id": "UCJQkHVpk3A8bgDmPlJlOJOA",
+    "name": "Robert Feranec",
+    "handle": "@RobertFeranec",
+    "topic": "EEE",
+    "pack": "eee"
+  },
+  {
+    "id": "UCk0fGHsCEzGig-rSzkfCjMw",
+    "name": "The Engineering Mindset",
+    "handle": "@EngineeringMindset",
+    "topic": "EEE",
+    "pack": "eee"
+  },
+  {
+    "id": "UCKxRARSpahF1Mt-2vbPug-g",
+    "name": "The Signal Path",
+    "handle": "@TheSignalPath",
+    "topic": "EEE",
+    "pack": "eee"
+  },
+  {
+    "id": "UCiqd3GLTluk2s_IBt7p_LjA",
+    "name": "w2aew",
+    "handle": "@w2aew",
+    "topic": "EEE",
+    "pack": "eee"
+  },
+  {
+    "id": "UCtM5z2gkrGRuWd0JQMx76qA",
+    "name": "bigclivedotcom",
+    "handle": "@BigCliveDotCom",
+    "topic": "EEE",
+    "pack": ""
+  },
+  {
+    "id": "UChturLXwYxwTOf_5krs0qvA",
+    "name": "element14 presents",
+    "handle": "@element14presents",
+    "topic": "EEE",
+    "pack": ""
+  },
+  {
+    "id": "UCig2OW7TodkyQcgcDBSh6lw",
+    "name": "GUNAPU SANKARA RAO",
+    "handle": "@ElectronicBasics",
+    "topic": "EEE",
+    "pack": ""
+  },
+  {
+    "id": "UCI8iQa1hv7oV_Z8D35vVuSg",
+    "name": "Hardware Unboxed",
+    "handle": "@HardwareUnboxed",
+    "topic": "EEE",
+    "pack": ""
+  },
+  {
+    "id": "UC4RrVM-Xck6VDNCZFWXiZUw",
+    "name": "MicroType Engineering",
+    "handle": "@MicroTypeEngineering",
+    "topic": "EEE",
+    "pack": ""
+  },
+  {
+    "id": "UCOTPsWDzNAosVd6vc3pCPHQ",
+    "name": "mjlorton",
+    "handle": "@mjlorton",
+    "topic": "EEE",
+    "pack": ""
+  },
+  {
+    "id": "UCQYMhOMi_Cdj1CEAU-fv80A",
+    "name": "Neso Academy",
+    "handle": "@NesoAcademy",
+    "topic": "EEE",
+    "pack": ""
+  },
+  {
+    "id": "UCVSHXNNBitaPd5lYz48--yg",
+    "name": "Tech Ingredients",
+    "handle": "@TechIngredients",
+    "topic": "EEE",
+    "pack": ""
+  },
+  {
+    "id": "UCdXHgsCiql_78oT5ydXWvzA",
+    "name": "VoltLog",
+    "handle": "@VoltLog",
+    "topic": "EEE",
+    "pack": ""
+  },
+  {
+    "id": "UCworsKCR-Sx6R6-BnIjS2MA",
+    "name": "Clickspring",
+    "handle": "@Clickspring",
+    "topic": "Mechanics",
+    "pack": "mechanics"
+  },
+  {
+    "id": "UClqhvGmHcvWL9w3R48t9QXQ",
+    "name": "Engineering Explained",
+    "handle": "@EngineeringExplained",
+    "topic": "Mechanics",
+    "pack": "mechanics"
+  },
+  {
+    "id": "UCpM4zrZ9c_apiEj6CApj2yw",
+    "name": "Found And Explained",
+    "handle": "@FoundAndExplained",
+    "topic": "Mechanics",
+    "pack": "mechanics"
+  },
+  {
+    "id": "UC2Q0hhWHSvRdd2NsOB454bw",
+    "name": "GobbledyGeek",
+    "handle": "@Driving4Answers",
+    "topic": "Mechanics",
+    "pack": "mechanics"
+  },
+  {
+    "id": "UC2avWDLN1EI3r1RZ_dlSxCw",
+    "name": "Integza",
+    "handle": "@Integza",
+    "topic": "Mechanics",
+    "pack": "mechanics"
+  },
+  {
+    "id": "UCfzeK2a2LQA9YMV9dxuiLMg",
+    "name": "Mega Builds",
+    "handle": "@MegaBuilds",
+    "topic": "Mechanics",
+    "pack": "mechanics"
+  },
+  {
+    "id": "UCXAS_Ekkq0iFJ9dSUIkcAkw",
+    "name": "The Efficient Engineer",
+    "handle": "@TheEfficientEngineer",
+    "topic": "Mechanics",
+    "pack": "mechanics"
+  },
+  {
+    "id": "UC5NO8MgTQKHAWXp6z8Xl7yQ",
+    "name": "This Old Tony",
+    "handle": "@thisoldtony",
+    "topic": "Mechanics",
+    "pack": "mechanics"
+  },
+  {
+    "id": "UCw3UZn1tcVe7pH3R6C3Gcng",
+    "name": "Abom79",
+    "handle": "@abom79",
+    "topic": "Mechanics",
+    "pack": ""
+  },
+  {
+    "id": "UCh57rwk3ySElDpzgCDLh9KA",
+    "name": "AgentJayZ",
+    "handle": "@AgentJayZ",
+    "topic": "Mechanics",
+    "pack": ""
+  },
+  {
+    "id": "UC7Jf7t6BL4e74O53dL6arSw",
+    "name": "Blondihacks",
+    "handle": "@Blondihacks",
+    "topic": "Mechanics",
+    "pack": ""
+  },
+  {
+    "id": "UCqG32kBhpL8Vjb4WsCUc4dQ",
+    "name": "CAD CAM Tutorials",
+    "handle": "@CADCAMTutorials",
+    "topic": "Mechanics",
+    "pack": ""
+  },
+  {
+    "id": "UCVI8Mfisni3GaobL1e2JOIQ",
+    "name": "Inheritance Machining",
+    "handle": "@InheritanceMachining",
+    "topic": "Mechanics",
+    "pack": ""
+  },
+  {
+    "id": "UC89AgkG34oooZubVt23wzFw",
+    "name": "JLaservideo",
+    "handle": "@JLaservideo",
+    "topic": "Mechanics",
+    "pack": ""
+  },
+  {
+    "id": "UCY8gSLTqvs38bR9X061jFWw",
+    "name": "Stefan Gotteswinter",
+    "handle": "@StefanGotteswinter",
+    "topic": "Mechanics",
+    "pack": ""
+  },
+  {
+    "id": "UCGkP8eCPut_4mW-KEKKnzqw",
+    "name": "allen institute",
+    "handle": "@AllenInstitute",
+    "topic": "Other Engineering",
+    "pack": "maths-bci"
+  },
+  {
+    "id": "UC_SvYP0k05UKiJ_2ndB02IA",
+    "name": "blackpenredpen",
+    "handle": "@blackpenredpen",
+    "topic": "Other Engineering",
+    "pack": "maths-bci"
+  },
+  {
+    "id": "UCJam6x5jrbVwDT9ql9KJ_Ig",
+    "name": "Chemical Engineering Guy",
+    "handle": "@ChemicalEngineeringGuy",
+    "topic": "Other Engineering",
+    "pack": "other-eng"
+  },
+  {
+    "id": "UCv4aRwCEme_RMMAszWSqoKw",
+    "name": "Civil Engineering Academy",
+    "handle": "@CivilEngineeringAcademy",
+    "topic": "Other Engineering",
+    "pack": "other-eng"
+  },
+  {
+    "id": "UC9rTsvTxJnx1DNrDA3Rqa6A",
+    "name": "Dr. Trefor Bazett",
+    "handle": "@DrTrefor",
+    "topic": "Other Engineering",
+    "pack": "maths-bci"
+  },
+  {
+    "id": "UCN8wTUlSAroLslWyf87E2pw",
+    "name": "eigenchris",
+    "handle": "@eigenchris",
+    "topic": "Other Engineering",
+    "pack": "maths-bci"
+  },
+  {
+    "id": "UC1ZBQ-F-yktYD4m5AzM6pww",
+    "name": "Mustard",
+    "handle": "@MustardChannel",
+    "topic": "Other Engineering",
+    "pack": "other-eng"
+  },
+  {
+    "id": "UCoxcjq-8xIDTYp3uz647V5A",
+    "name": "Numberphile",
+    "handle": "@numberphile",
+    "topic": "Other Engineering",
+    "pack": "maths-bci"
+  },
+  {
+    "id": "UCLnGGRG__uGSPLBLzyhg8dQ",
+    "name": "Oxford Mathematics",
+    "handle": "@OxfordMathematics",
+    "topic": "Other Engineering",
+    "pack": "maths-bci"
+  },
+  {
+    "id": "UCoHhuummRZaIVX7bD4t2czg",
+    "name": "Professor Leonard",
+    "handle": "@ProfessorLeonard",
+    "topic": "Other Engineering",
+    "pack": "maths-bci"
+  },
+  {
+    "id": "UCTpmmkp1E4nmZqWPS-dl5bg",
+    "name": "Quanta Magazine",
+    "handle": "@QuantaScienceChannel",
+    "topic": "Other Engineering",
+    "pack": "maths-bci"
+  },
+  {
+    "id": "UC176GAQozKKjhz62H8u9vQQ",
+    "name": "Real Science",
+    "handle": "@RealScience",
+    "topic": "Other Engineering",
+    "pack": "other-eng"
+  },
+  {
+    "id": "UCy0tKL1T7wFoYcxCe0xjN6Q",
+    "name": "Technology Connections",
+    "handle": "@TechnologyConnections",
+    "topic": "Other Engineering",
+    "pack": "other-eng"
+  },
+  {
+    "id": "UC6n8I1UDTKP1IWjQMg6_TwA",
+    "name": "The B1M",
+    "handle": "@TheB1M",
+    "topic": "Other Engineering",
+    "pack": "other-eng"
+  },
+  {
+    "id": "UC52kszkc08-acFOuogFl5jw",
+    "name": "Tibees",
+    "handle": "@tibees",
+    "topic": "Other Engineering",
+    "pack": "maths-bci"
+  },
+  {
+    "id": "UCHnyfMqiRRG1u-2MsSQLbXA",
+    "name": "Veritasium",
+    "handle": "@veritasium",
+    "topic": "Other Engineering",
+    "pack": "maths-bci"
+  },
+  {
+    "id": "UC4Yoey1UylRCAxzPGofPiWw",
+    "name": "Anil Kumar",
+    "handle": "@MathematicsTutor",
+    "topic": "Other Engineering",
+    "pack": ""
+  },
+  {
+    "id": "UCivA7_KLKWo43tFcCkFvydw",
+    "name": "Applied Science",
+    "handle": "@AppliedScience",
+    "topic": "Other Engineering",
+    "pack": ""
+  },
+  {
+    "id": "UCC552Sd-3nyi_tk2BudLUzA",
+    "name": "AsapSCIENCE",
+    "handle": "@AsapSCIENCE",
+    "topic": "Other Engineering",
+    "pack": ""
+  },
+  {
+    "id": "UCG_pO_XCKfhfNIn7PmDc3Lw",
+    "name": "Bralukhis",
+    "handle": "@EulerFormula",
+    "topic": "Other Engineering",
+    "pack": ""
+  },
+  {
+    "id": "UClGTZDyz3CSl92TgDqIr0nw",
+    "name": "caltech",
+    "handle": "@caltech",
+    "topic": "Other Engineering",
+    "pack": ""
+  },
+  {
+    "id": "UCc5vZEM1MLUzCrg_aZIJdeA",
+    "name": "Cambridge University",
+    "handle": "@CambridgeUniversity",
+    "topic": "Other Engineering",
+    "pack": ""
+  },
+  {
+    "id": "UCrHXK2A9JtiexqwHuWGeSMg",
+    "name": "CERN",
+    "handle": "@CERN",
+    "topic": "Other Engineering",
+    "pack": ""
+  },
+  {
+    "id": "UCGHZpIpAWJQ-Jy_CeCdXhMA",
+    "name": "Cool Worlds",
+    "handle": "@CoolWorldsLab",
+    "topic": "Other Engineering",
+    "pack": ""
+  },
+  {
+    "id": "UCoOjTxz-u5zU0W38zMkQIFw",
+    "name": "Dr Peyam",
+    "handle": "@DrPeyam",
+    "topic": "Other Engineering",
+    "pack": ""
+  },
+  {
+    "id": "UCYNbYGl89UUowy8oXkipC-Q",
+    "name": "Dr. Becky",
+    "handle": "@DrBecky",
+    "topic": "Other Engineering",
+    "pack": ""
+  },
+  {
+    "id": "UCKmnge0gTvP5-KDlNn7RV4A",
+    "name": "Eddie Woo",
+    "handle": "@EddieWoo",
+    "topic": "Other Engineering",
+    "pack": ""
+  },
+  {
+    "id": "UCD5B6VoXv41fJ-IW8Wrhz9A",
+    "name": "Fermilab",
+    "handle": "@Fermilab",
+    "topic": "Other Engineering",
+    "pack": ""
+  },
+  {
+    "id": "UCGfFUc6eWxfbtjYeun6r9xg",
+    "name": "FloatHeadPhysics",
+    "handle": "@Mahesh_Shenoy",
+    "topic": "Other Engineering",
+    "pack": ""
+  },
+  {
+    "id": "UCST7O07V0HwBkK_wCB6EB5g",
+    "name": "H C VERMA",
+    "handle": "@hcverma2928",
+    "topic": "Other Engineering",
+    "pack": ""
+  },
+  {
+    "id": "UC4a-Gbdw7vOaccHmFo40b9g",
+    "name": "Khan Academy",
+    "handle": "@khanacademy",
+    "topic": "Other Engineering",
+    "pack": ""
+  },
+  {
+    "id": "UCsXVk37bltHxD1rDPwtNM8Q",
+    "name": "Kurzgesagt – In a Nutshell",
+    "handle": "@kurzgesagt",
+    "topic": "Other Engineering",
+    "pack": ""
+  },
+  {
+    "id": "UCtjLZANkZ4YMDMfmjABnp-w",
+    "name": "Margin",
+    "handle": "@marginread",
+    "topic": "Other Engineering",
+    "pack": ""
+  },
+  {
+    "id": "UC6jM0RFkr4eSkzT5Gx0HOAw",
+    "name": "Michael Penn",
+    "handle": "@MichaelPennMath",
+    "topic": "Other Engineering",
+    "pack": ""
+  },
+  {
+    "id": "UCiGxYawhEp4QyFcX0R60YdQ",
+    "name": "Michel van Biezen",
+    "handle": "@MichelvanBiezen",
+    "topic": "Other Engineering",
+    "pack": ""
+  },
+  {
+    "id": "UCHnj59g7jezwTy5GeL8EA_g",
+    "name": "MindYourDecisions",
+    "handle": "@MindYourDecisions",
+    "topic": "Other Engineering",
+    "pack": ""
+  },
+  {
+    "id": "UCeiYXex_fwgYDonaTcSIk6w",
+    "name": "MinuteEarth",
+    "handle": "@MinuteEarth",
+    "topic": "Other Engineering",
+    "pack": ""
+  },
+  {
+    "id": "UCUHW94eEFW7hkUMVaZz4eDg",
+    "name": "minutephysics",
+    "handle": "@MinutePhysics",
+    "topic": "Other Engineering",
+    "pack": ""
+  },
+  {
+    "id": "UCLA_DiR1FfKNvjuUpBHmylQ",
+    "name": "NASA",
+    "handle": "@NASA",
+    "topic": "Other Engineering",
+    "pack": ""
+  },
+  {
+    "id": "UCFhXFikryT4aFcLkLw2LBLA",
+    "name": "NileRed",
+    "handle": "@NileRed",
+    "topic": "Other Engineering",
+    "pack": ""
+  },
+  {
+    "id": "UC2JD1a4PqnbJ9Mii5E70zpA",
+    "name": "Organic Chemistry Tutor",
+    "handle": "@OrganicChemistryTutor",
+    "topic": "Other Engineering",
+    "pack": ""
+  },
+  {
+    "id": "UC7_gcs09iThXybpVgjHZ_7g",
+    "name": "PBS Space Time",
+    "handle": "@pbsspacetime",
+    "topic": "Other Engineering",
+    "pack": ""
+  },
+  {
+    "id": "UCIZ5ZOeiXYbmKTl_85ghNPw",
+    "name": "Physics Explained",
+    "handle": "@PhysicsExplainedVideos",
+    "topic": "Other Engineering",
+    "pack": ""
+  },
+  {
+    "id": "UCiGyWN6DEbnj2alu7iapuKQ",
+    "name": "Physics Wallah - Alakh Pandey",
+    "handle": "@PhysicsWallah",
+    "topic": "Other Engineering",
+    "pack": ""
+  },
+  {
+    "id": "UCMOqf8ab-42UUQIdVoKwjlQ",
+    "name": "Practical Engineering",
+    "handle": "@PracticalEngineeringChannel",
+    "topic": "Other Engineering",
+    "pack": ""
+  },
+  {
+    "id": "UCXGlEEb1ULN6EGBlk3g1n1w",
+    "name": "PreMath",
+    "handle": "@PreMath",
+    "topic": "Other Engineering",
+    "pack": ""
+  },
+  {
+    "id": "UCR1IuLEqb6UEA_zQ81kwXfg",
+    "name": "Real Engineering",
+    "handle": "@RealEngineering",
+    "topic": "Other Engineering",
+    "pack": ""
+  },
+  {
+    "id": "UC1yNl2E66ZzKApQdRuTQ4tw",
+    "name": "Sabine Hossenfelder",
+    "handle": "@SabineHossenfelder",
+    "topic": "Other Engineering",
+    "pack": ""
+  },
+  {
+    "id": "UCZYTClx2T1of7BRZ86-8fow",
+    "name": "SciShow",
+    "handle": "@SciShow",
+    "topic": "Other Engineering",
+    "pack": ""
+  },
+  {
+    "id": "UCZVjCmJOQRpAQ_EruAIPqXg",
+    "name": "Simons Foundation",
+    "handle": "@SimonsFoundation",
+    "topic": "Other Engineering",
+    "pack": ""
+  },
+  {
+    "id": "UC6107grRI4m0o2-emgoDnAA",
+    "name": "SmarterEveryDay",
+    "handle": "@smartereveryday",
+    "topic": "Other Engineering",
+    "pack": ""
+  },
+  {
+    "id": "UCSju5G2aFaWMqn-_0YBtq5A",
+    "name": "Stand-up Maths",
+    "handle": "@standupmaths",
+    "topic": "Other Engineering",
+    "pack": ""
+  },
+  {
+    "id": "UCEIwxahdLz7bap-VDs9h35A",
+    "name": "Steve Mould",
+    "handle": "@SteveMould",
+    "topic": "Other Engineering",
+    "pack": ""
+  }
+]

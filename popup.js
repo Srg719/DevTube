@@ -1,0 +1,377 @@
+(() => {
+  const { TOPICS, MAJORS, STARTER_CHANNELS, DEFAULT_SETTINGS, getMajorById } = window.DevTubeFilter;
+
+  const state = {
+    settings: { ...DEFAULT_SETTINGS },
+    channels: [...STARTER_CHANNELS],
+  };
+
+  function clearEl(node) {
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  function storageGet(keys) {
+    return new Promise((resolve) => chrome.storage.local.get(keys, resolve));
+  }
+
+  function storageSet(obj) {
+    return new Promise((resolve) => chrome.storage.local.set(obj, resolve));
+  }
+
+  function sendBg(msg) {
+    return new Promise((resolve) => {
+      chrome.runtime.sendMessage(msg, (res) => {
+        if (chrome.runtime.lastError) {
+          resolve({ ok: false, error: chrome.runtime.lastError.message });
+        } else {
+          resolve(res || { ok: false, error: "Empty response" });
+        }
+      });
+    });
+  }
+
+  function renderTabs() {
+    document.querySelectorAll(".tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === `panel-${target}`));
+      });
+    });
+  }
+
+  function renderProfile() {
+    const majorSel = document.getElementById("opt-major");
+    if (majorSel) {
+      if (majorSel.children.length === 0) {
+        for (const m of MAJORS) {
+          const opt = document.createElement("option");
+          opt.value = m.id;
+          opt.textContent = m.label;
+          majorSel.appendChild(opt);
+        }
+      }
+      majorSel.value = getMajorById(state.settings.major).id;
+    }
+
+    const chipsEl = document.getElementById("opt-tracks");
+    if (chipsEl) {
+      clearEl(chipsEl);
+      const chosen = new Set(Array.isArray(state.settings.tracks) ? state.settings.tracks : DEFAULT_SETTINGS.tracks);
+      for (const track of TOPICS) {
+        const active = chosen.has(track);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `chip${active ? " active" : ""}`;
+        btn.textContent = active ? `\u2713 ${track}` : track;
+        btn.addEventListener("click", async () => {
+          const next = new Set(Array.isArray(state.settings.tracks) ? state.settings.tracks : DEFAULT_SETTINGS.tracks);
+          if (next.has(track)) {
+            if (next.size > 1) next.delete(track);
+          } else {
+            next.add(track);
+          }
+          state.settings.tracks = [...next];
+          await storageSet({ devtubeSettings: state.settings });
+          renderProfile();
+        });
+        chipsEl.appendChild(btn);
+      }
+    }
+  }
+
+  const TOGGLE_KEYS = [
+    "enabled",
+    "hideShorts",
+    "blockShortsUrl",
+    "hideMixes",
+    "calmThumbnails",
+    "disableAutoplay",
+    "filterSuggestions",
+    "strictMode",
+    "hideWatchSidebar",
+    "hideEndScreens",
+    "hideLiveChat",
+    "hideNotifBadge",
+    "hideComments",
+    "aiEnabled",
+  ];
+
+  function renderSettings() {
+    for (const key of TOGGLE_KEYS) {
+      const el = document.getElementById(`opt-${key}`);
+      if (el) el.checked = Boolean(state.settings[key]);
+    }
+    const modeEl = document.getElementById("opt-homeMode");
+    if (modeEl) modeEl.value = state.settings.homeMode || "research";
+    const durEl = document.getElementById("opt-minDurationMin");
+    if (durEl) durEl.value = String(state.settings.minDurationMin || 0);
+    const blockEl = document.getElementById("opt-customBlockWords");
+    if (blockEl) blockEl.value = state.settings.customBlockWords || "";
+    const allowEl = document.getElementById("opt-customAllowWords");
+    if (allowEl) allowEl.value = state.settings.customAllowWords || "";
+    renderProfile();
+  }
+
+  function bindSettings() {
+    const majorSel = document.getElementById("opt-major");
+    majorSel?.addEventListener("change", async () => {
+      const m = getMajorById(majorSel.value);
+      state.settings.major = m.id;
+      const merged = new Set(Array.isArray(state.settings.tracks) ? state.settings.tracks : []);
+      merged.add(m.defaultTracks[0]);
+      state.settings.tracks = [...merged];
+      await storageSet({ devtubeSettings: state.settings });
+      renderProfile();
+    });
+
+    document.getElementById("apply-major-defaults")?.addEventListener("click", async () => {
+      const m = getMajorById(state.settings.major);
+      state.settings.tracks = [...m.defaultTracks];
+      await storageSet({ devtubeSettings: state.settings });
+      renderProfile();
+    });
+
+    document.getElementById("suggest-profile")?.addEventListener("click", async () => {
+      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+      if (tab?.id && tab.url?.startsWith("https://www.youtube.com/")) {
+        chrome.tabs.sendMessage(tab.id, { type: "OPEN_SUGGESTED_CATALOG" }, (res) => {
+          if (chrome.runtime.lastError || !res?.ok) {
+            chrome.tabs.update(tab.id, { url: "https://www.youtube.com/" });
+          }
+          window.close();
+        });
+      } else {
+        chrome.tabs.create({ url: "https://www.youtube.com/" });
+        window.close();
+      }
+    });
+
+    for (const key of TOGGLE_KEYS) {
+      const el = document.getElementById(`opt-${key}`);
+      if (!el) continue;
+      el.addEventListener("change", async () => {
+        state.settings[key] = el.checked;
+        await storageSet({ devtubeSettings: state.settings });
+      });
+    }
+    const modeEl = document.getElementById("opt-homeMode");
+    if (modeEl) {
+      modeEl.addEventListener("change", async () => {
+        state.settings.homeMode = modeEl.value;
+        await storageSet({ devtubeSettings: state.settings });
+      });
+    }
+    const durEl = document.getElementById("opt-minDurationMin");
+    if (durEl) {
+      durEl.addEventListener("change", async () => {
+        state.settings.minDurationMin = Number(durEl.value) || 0;
+        await storageSet({ devtubeSettings: state.settings });
+      });
+    }
+    const blockEl = document.getElementById("opt-customBlockWords");
+    if (blockEl) {
+      blockEl.addEventListener("change", async () => {
+        state.settings.customBlockWords = blockEl.value.trim();
+        await storageSet({ devtubeSettings: state.settings });
+      });
+    }
+    const allowEl = document.getElementById("opt-customAllowWords");
+    if (allowEl) {
+      allowEl.addEventListener("change", async () => {
+        state.settings.customAllowWords = allowEl.value.trim();
+        await storageSet({ devtubeSettings: state.settings });
+      });
+    }
+  }
+
+  function renderChannels() {
+    const countEl = document.getElementById("ch-count");
+    if (countEl) countEl.textContent = String(state.channels.length);
+    const list = document.getElementById("ch-list");
+    if (!list) return;
+    clearEl(list);
+
+    for (const ch of state.channels) {
+      const item = document.createElement("div");
+      item.className = "chan-item";
+
+      const meta = document.createElement("div");
+      meta.className = "chan-meta";
+      const name = document.createElement("div");
+      name.className = "chan-name";
+      name.textContent = ch.name;
+      const topic = document.createElement("div");
+      topic.className = "chan-topic";
+      topic.textContent = ch.topic;
+      meta.appendChild(name);
+      meta.appendChild(topic);
+
+      const rm = document.createElement("button");
+      rm.className = "remove-btn";
+      rm.type = "button";
+      rm.textContent = "\u00d7";
+      rm.title = `Remove ${ch.name}`;
+      rm.addEventListener("click", async () => {
+        state.channels = state.channels.filter((c) => c.id !== ch.id);
+        await storageSet({ devtubeChannels: state.channels });
+        renderChannels();
+      });
+
+      item.appendChild(meta);
+      item.appendChild(rm);
+      list.appendChild(item);
+    }
+  }
+
+  function bindChannels() {
+    const topicSel = document.getElementById("ch-topic");
+    if (topicSel) {
+      clearEl(topicSel);
+      for (const t of TOPICS) {
+        const opt = document.createElement("option");
+        opt.value = t;
+        opt.textContent = t;
+        topicSel.appendChild(opt);
+      }
+    }
+
+    const addBtn = document.getElementById("ch-add");
+    const input = document.getElementById("ch-input");
+    const msg = document.getElementById("ch-msg");
+
+    addBtn?.addEventListener("click", async () => {
+      const raw = input.value.trim();
+      const topic = topicSel.value || TOPICS[0];
+      if (!raw) {
+        msg.textContent = "Enter a @handle or YouTube channel URL.";
+        return;
+      }
+      addBtn.disabled = true;
+      msg.textContent = "Checking channel & RSS feed...";
+      const res = await sendBg({ type: "RESOLVE_CHANNEL", input: raw, topic });
+      addBtn.disabled = false;
+
+      if (!res?.ok || !res.channel) {
+        msg.textContent = res?.error || "Could not add channel.";
+        return;
+      }
+      if (state.channels.some((c) => c.id === res.channel.id)) {
+        msg.textContent = `${res.channel.name} is already added.`;
+        return;
+      }
+      state.channels.push(res.channel);
+      await storageSet({ devtubeChannels: state.channels });
+      input.value = "";
+      msg.textContent = `Added ${res.channel.name}.`;
+      renderChannels();
+    });
+
+    document.getElementById("ch-reset")?.addEventListener("click", async () => {
+      state.channels = [...STARTER_CHANNELS];
+      await storageSet({ devtubeChannels: state.channels });
+      msg.textContent = "Restored 12 starter CS/AI/Research channels.";
+      renderChannels();
+    });
+
+    // Portable Profile Export / Import (strictly excludes devtubeGeminiKey!)
+    document.getElementById("prof-export")?.addEventListener("click", async () => {
+      const data = await storageGet(["devtubeSettings", "devtubeChannels", "devtubeQueue"]);
+      const payload = {
+        schema: "devtube-profile-v1",
+        exportedAt: new Date().toISOString(),
+        settings: data.devtubeSettings || state.settings,
+        channels: data.devtubeChannels || state.channels,
+        queue: Array.isArray(data.devtubeQueue) ? data.devtubeQueue : [],
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `devtube-profile-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      msg.textContent = "Exported profile (API key excluded).";
+    });
+
+    const impInput = document.getElementById("prof-import-file");
+    document.getElementById("prof-import")?.addEventListener("click", () => impInput?.click());
+    impInput?.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = "";
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (!parsed || typeof parsed !== "object") throw new Error("Invalid JSON profile");
+        const patch = {};
+        if (parsed.settings && typeof parsed.settings === "object") {
+          state.settings = { ...DEFAULT_SETTINGS, ...parsed.settings };
+          patch.devtubeSettings = state.settings;
+        }
+        if (Array.isArray(parsed.channels) && parsed.channels.length) {
+          state.channels = parsed.channels.filter((c) => c && /^UC[A-Za-z0-9_-]{22}$/.test(c.id));
+          patch.devtubeChannels = state.channels;
+        }
+        if (Array.isArray(parsed.queue)) {
+          patch.devtubeQueue = parsed.queue.filter((q) => q && typeof q.id === "string");
+        }
+        // Never allow imported JSON to overwrite devtubeGeminiKey
+        await storageSet(patch);
+        renderSettings();
+        renderChannels();
+        msg.textContent = `Imported profile (${state.channels.length} channels).`;
+      } catch (err) {
+        msg.textContent = `Import failed: ${err.message || err}`;
+      }
+    });
+  }
+
+  function bindAi() {
+    const keyInput = document.getElementById("ai-key");
+    const msg = document.getElementById("ai-msg");
+
+    document.getElementById("ai-save")?.addEventListener("click", async () => {
+      const val = keyInput.value.trim();
+      await storageSet({ devtubeGeminiKey: val });
+      msg.textContent = val ? "Key saved locally in chrome.storage.local." : "Key cleared.";
+    });
+
+    document.getElementById("ai-clear-cache")?.addEventListener("click", async () => {
+      await sendBg({ type: "CLEAR_CACHES", rss: true, ai: true });
+      msg.textContent = "RSS & AI caches cleared.";
+    });
+  }
+
+  async function refreshTabStats() {
+    const statEl = document.getElementById("blocked-stat");
+    if (!statEl) return;
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (!tab?.id || !tab.url?.startsWith("https://www.youtube.com/")) return;
+    chrome.tabs.sendMessage(tab.id, { type: "GET_STATS" }, (res) => {
+      if (chrome.runtime.lastError || !res?.ok) return;
+      statEl.textContent = `Blocked: ${res.blocked || 0}`;
+    });
+  }
+
+  async function init() {
+    renderTabs();
+    const stored = await storageGet(["devtubeSettings", "devtubeChannels", "devtubeGeminiKey"]);
+    if (stored.devtubeSettings) state.settings = { ...DEFAULT_SETTINGS, ...stored.devtubeSettings };
+    if (Array.isArray(stored.devtubeChannels) && stored.devtubeChannels.length) {
+      state.channels = stored.devtubeChannels;
+    }
+    const keyInput = document.getElementById("ai-key");
+    if (keyInput && stored.devtubeGeminiKey) keyInput.value = stored.devtubeGeminiKey;
+
+    renderSettings();
+    renderChannels();
+    bindSettings();
+    bindChannels();
+    bindAi();
+    refreshTabStats();
+  }
+
+  init();
+})();

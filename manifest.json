@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "DevTube — CS, AI/ML & Research Focus",
+  "version": "1.2.0",
+  "description": "Distraction-free YouTube debloater with a custom CS/AI/ML/Research RSS feed and hybrid local + optional Gemini filtering.",
+  "permissions": ["storage", "activeTab"],
+  "host_permissions": [
+    "https://www.youtube.com/*",
+    "https://generativelanguage.googleapis.com/*"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "DevTube Focus Controls",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "css": ["styles.css"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["filter.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

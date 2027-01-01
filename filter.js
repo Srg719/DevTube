@@ -1,0 +1,350 @@
+(() => {
+  const TOPICS = [
+    "CS & DSA",
+    "AI / ML",
+    "WebDev",
+    "CybS",
+    "Robotics",
+    "EEE",
+    "Mechanics",
+    "Other Engineering",
+  ];
+
+  const MAJORS = [
+    {
+      id: "cs",
+      label: "Computer Science (CS / CSE)",
+      shortLabel: "CS / CSE",
+      defaultTracks: ["CS & DSA", "AI / ML", "WebDev"],
+    },
+    {
+      id: "ai",
+      label: "AI & Data Science",
+      shortLabel: "AI & DS",
+      defaultTracks: ["AI / ML", "CS & DSA", "Other Engineering"],
+    },
+    {
+      id: "cybs",
+      label: "Cybersecurity",
+      shortLabel: "CybS",
+      defaultTracks: ["CybS", "CS & DSA"],
+    },
+    {
+      id: "robotics",
+      label: "Robotics & Mechatronics",
+      shortLabel: "Robotics",
+      defaultTracks: ["Robotics", "EEE", "Mechanics", "AI / ML"],
+    },
+    {
+      id: "eee",
+      label: "Electrical & Electronic (EEE)",
+      shortLabel: "EEE",
+      defaultTracks: ["EEE", "Robotics"],
+    },
+    {
+      id: "mechanics",
+      label: "Mechanical Engineering",
+      shortLabel: "Mechanics",
+      defaultTracks: ["Mechanics", "Robotics", "Other Engineering"],
+    },
+    {
+      id: "other-eng",
+      label: "Other Engineering",
+      shortLabel: "Other Eng",
+      defaultTracks: ["Other Engineering", "Mechanics", "EEE"],
+    },
+  ];
+
+  const STARTER_CHANNELS = [
+    { id: "UCXUPKJO5MZQN11PqgIvyuvQ", name: "Andrej Karpathy", topic: "AI / ML" },
+    { id: "UCbfYPyITQ-7l4upoX8nvctg", name: "Two Minute Papers", topic: "AI / ML" },
+    { id: "UCZHmQk67mSJgfCCTn7xBfew", name: "Yannic Kilcher", topic: "AI / ML" },
+    { id: "UCtYLUTtgS3k1Fg4y5tAhLbw", name: "StatQuest", topic: "AI / ML" },
+    { id: "UCcabW7890RKJzL968QWEykA", name: "CS50", topic: "CS & DSA" },
+    { id: "UCsBjURrPoezykLs9EqgamOA", name: "Fireship", topic: "WebDev" },
+    { id: "UC9-y-6csu5WGm29I7JiwpnA", name: "Computerphile", topic: "CS & DSA" },
+    { id: "UCEBb1b_L6zDS3xTUrIALZOw", name: "MIT OpenCourseWare", topic: "CS & DSA" },
+    { id: "UClcE-kVhqyiHCcjYwcpfj9w", name: "LiveOverflow", topic: "CybS" },
+    { id: "UCVeW9qkBjo3zosnqUbG7CFw", name: "John Hammond", topic: "CybS" },
+    { id: "UCYO_jab_esuFRV4b17AJtAw", name: "3Blue1Brown", topic: "Other Engineering" },
+    { id: "UCHnyfMqiRRG1u-2MsSQLbXA", name: "Veritasium", topic: "Other Engineering" },
+  ];
+
+  const DEFAULT_SETTINGS = {
+    enabled: true,
+    major: "cs",
+    tracks: ["CS & DSA", "AI / ML", "CybS"],
+    homeMode: "research", // "research" | "filtered"
+    hideShorts: true,
+    hideMixes: true,
+    filterSuggestions: true,
+    strictMode: true,
+    hideWatchSidebar: false,
+    hideComments: false,
+    hideEndScreens: true,
+    calmThumbnails: false,
+    hideLiveChat: true,
+    hideNotifBadge: true,
+    disableAutoplay: true,
+    blockShortsUrl: true,
+    minDurationMin: 0,
+    customBlockWords: "",
+    customAllowWords: "",
+    aiEnabled: false,
+  };
+
+  // Strong non-tech blacklist checked FIRST so clickbait containing "AI" is still blocked
+  const NON_TECH_PATTERNS = [
+    /\bchess\b/i, /\bmagnus\b/i, /\bhikaru\b/i, /\bgothamchess\b/i, /\bcheckmate\b/i,
+    /\bmantra\b/i, /\bchants?\b/i, /\bkirtan\b/i, /\bdarshan\b/i, /\bbhajan\b/i,
+    /\bmeditation\b/i, /\bsermon\b/i, /\bworship\b/i, /\bshiva\b/i, /\bbuddha\b/i,
+    /\bjesus\b/i, /\biskcon\b/i, /\bdevotional\b/i, /\bmahamantra\b/i,
+    /\bmusic video\b/i, /\bofficial audio\b/i, /\bremix\b/i, /\blyrics?\b/i,
+    /\blo[- ]?fi\b/i, /\bplaylist\b/i, /\bvocal music\b/i, /\bcover song\b/i,
+    /\bprank\b/i, /\bvlogs?\b/i, /\bgossip\b/i, /\bwedding\b/i, /\bmemes?\b/i,
+    /\bcompilation\b/i, /\bsports?\b/i, /\bcricket\b/i, /\bfootball\b/i,
+    /\bgameplay\b/i, /\bwalkthrough\b/i, /\besports\b/i, /\bmovie trailer\b/i,
+    /\breaction\b/i, /\bcelebrity\b/i, /\bdrama\b/i, /\bcomedy\b/i, /\broast\b/i,
+    /\bhoroscope\b/i, /\bastrology\b/i,
+  ];
+
+  // Universal STEM / academic core patterns allowed across all majors
+  const CORE_RESEARCH_PATTERNS = [
+    /\blecture\b/i, /\buniversity\b/i, /\bresearch paper\b/i, /\barxiv\b/i,
+    /\bmit\b/i, /\bstanford\b/i, /\blinear algebra\b/i, /\bcalculus\b/i,
+    /\bprobability\b/i, /\bstatistics\b/i, /\bmathematics\b/i, /\bmaths?\b/i,
+    /\bphysics\b/i, /\bphd\b/i, /\bengineering\b/i, /\bscientific\b/i,
+  ];
+
+  const TRACK_PATTERNS = {
+    "CS & DSA": [
+      /\balgorithms?\b/i, /\bdata structures?\b/i, /\bcomputer science\b/i,
+      /\boperating systems?\b/i, /\bcompilers?\b/i, /\bkernel\b/i, /\blinux\b/i,
+      /\bsystem design\b/i, /\bdistributed systems?\b/i, /\bdatabases?\b/i,
+      /\bpostgres\w*\b/i, /\bsql\b/i, /\brust\b/i, /\bc\+\+\b/i, /\bgolang\b/i,
+      /\bsoftware engineer\w*\b/i, /\bleetcode\b/i, /\bicpc\b/i,
+      /\bcompetitive programming\b/i, /\bcs50\b/i, /\bprogramming\b/i,
+      /\bcoding\b/i, /\bcomputer architecture\b/i, /\bdynamic programming\b/i,
+      /\bgraph theory\b/i, /\bdiscrete math\w*\b/i, /\bcpu\b/i, /\bgpu\b/i,
+      /\bgit\b/i, /\bopen[- ]source\b/i, /\bnetworking\b/i, /\btcp\b/i, /\bdns\b/i,
+    ],
+    "AI / ML": [
+      /\bneural networks?\b/i, /\btransformers?\b/i, /\bllms?\b/i,
+      /\bmachine learning\b/i, /\bdeep learning\b/i, /\breinforcement learning\b/i,
+      /\bpytorch\b/i, /\btensorflow\b/i, /\bcuda\b/i, /\bbackprop\w*\b/i,
+      /\bdiffusion\b/i, /\bpaper explained\b/i, /\bpython\b/i, /\bfine[- ]tun\w*\b/i,
+      /\brag\b/i, /\bembeddings?\b/i, /\bgradient\b/i, /\bopenai\b/i,
+      /\bgemini\b/i, /\bclaude\b/i, /\bkaggle\b/i, /\bdata science\b/i,
+      /\bcomputer vision\b/i, /\bnlp\b/i, /\bbenchmarks?\b/i,
+      /\bartificial intelligence\b/i, /\bmodel training\b/i,
+    ],
+    WebDev: [
+      /\bweb dev\w*\b/i, /\bjavascript\b/i, /\btypescript\b/i, /\breact\b/i,
+      /\bnext\.?js\b/i, /\bnode\.?js\b/i, /\bdjango\b/i, /\bfastapi\b/i,
+      /\bhtml\b/i, /\bcss\b/i, /\btailwind\b/i, /\bfull[- ]stack\b/i,
+      /\bfrontend\b/i, /\bbackend\b/i, /\bdocker\b/i, /\bkubernetes\b/i,
+      /\bdevops\b/i, /\bci\/cd\b/i, /\bcloud\b/i, /\baws\b/i, /\bapi\b/i,
+      /\bgraphql\b/i, /\brest api\b/i, /\bterraform\b/i, /\bnginx\b/i,
+    ],
+    CybS: [
+      /\bcyber\s?security\b/i, /\bctfs?\b/i, /\breverse engineer\w*\b/i,
+      /\bexploits?\b/i, /\bvulnerabilit\w*\b/i, /\bcryptography\b/i,
+      /\bpenetration test\w*\b/i, /\bpentest\w*\b/i, /\bmalware\b/i,
+      /\bbug bounty\b/i, /\bethical hacking\b/i, /\bghidra\b/i, /\bxss\b/i,
+      /\bsqli\b/i, /\bssrf\b/i, /\bidor\b/i, /\bkalilinux\b/i, /\bkali linux\b/i,
+      /\bburp suite\b/i, /\bwire?shark\b/i, /\bnmap\b/i, /\bforensics\b/i,
+      /\bzero[- ]day\b/i, /\binfosec\b/i, /\bactive directory\b/i, /\bssh\b/i,
+      /\bhttp\b/i, /\bhackthebox\b/i, /\btryhackme\b/i,
+    ],
+    Robotics: [
+      /\brobotics?\b/i, /\bmechatronics?\b/i, /\bautonomous\b/i, /\bros2?\b/i,
+      /\bservo\b/i, /\bactuator\b/i, /\bquadruped\b/i, /\bdrone\b/i,
+      /\bkinematics\b/i, /\bslam\b/i, /\blidar\b/i, /\bcontrol systems?\b/i,
+      /\bpid controller\b/i, /\barduino\b/i, /\besp32\b/i, /\braspberry pi\b/i,
+      /\bbci\b/i, /\bbrain[- ]computer\b/i, /\bneuroscience\b/i, /\beeg\b/i,
+      /\b3d print\w*\b/i, /\bembedded\b/i,
+    ],
+    EEE: [
+      /\bcircuit\w*\b/i, /\bop[- ]?amp\b/i, /\bpcb\b/i, /\boscilloscope\b/i,
+      /\btransistor\b/i, /\bmosfet\b/i, /\bvoltage\b/i, /\bcurrent\b/i,
+      /\bcapacitor\b/i, /\binductor\b/i, /\bresistor\b/i, /\bsolder\w*\b/i,
+      /\bfpga\b/i, /\bverilog\b/i, /\bmicrocontroller\b/i, /\bstm32\b/i,
+      /\belectronics?\b/i, /\belectrical\b/i, /\bpower supply\b/i,
+      /\bsignal processing\b/i, /\bsemiconductor\b/i, /\bschematic\b/i,
+      /\brf\b/i, /\bantenna\b/i, /\bbreadboard\b/i, /\bbuck converter\b/i,
+    ],
+    Mechanics: [
+      /\bmechanical\b/i, /\bthermodynamics\b/i, /\bfluid mechanics\b/i,
+      /\bsolidworks\b/i, /\bcad\b/i, /\bfinite element\b/i, /\bfea\b/i,
+      /\bgear\w*\b/i, /\bturbine\b/i, /\bengine\b/i, /\bpiston\b/i,
+      /\bmachining\b/i, /\blathe\b/i, /\bcnc\b/i, /\bmetallurgy\b/i,
+      /\baerodynamics\b/i, /\bstructural\b/i, /\bmaterials science\b/i,
+      /\bhydraulics?\b/i, /\bpneumatics?\b/i, /\btorque\b/i, /\bstress analysis\b/i,
+      /\bbearing\b/i, /\bmanufacturing\b/i,
+    ],
+    "Other Engineering": [
+      /\bcivil engineering\b/i, /\bchemical engineering\b/i, /\bquantum computing\b/i,
+      /\baerospace\b/i, /\brocket\b/i, /\bbridge\b/i, /\bconcrete\b/i,
+      /\bbiomedical\b/i, /\bbiochemistry\b/i, /\bchemistry\b/i, /\bnuclear\b/i,
+      /\bmaterials?\b/i, /\binfrastructure\b/i, /\benergy grid\b/i,
+      /\bsolar\b/i, /\bbattery\b/i, /\bsemiconductor fab\b/i,
+      /\bexperiment\b/i, /\bresearch\b/i,
+    ],
+  };
+
+  function parseDurationSeconds(text) {
+    if (!text || typeof text !== "string") return null;
+    const clean = text.trim();
+    if (!/^\d{1,2}(:\d{2}){1,2}$/.test(clean)) return null;
+    const parts = clean.split(":").map((n) => parseInt(n, 10));
+    if (parts.some((n) => !Number.isFinite(n))) return null;
+    if (parts.length === 2) return parts[0] * 60 + parts[1];
+    return parts[0] * 3600 + parts[1] * 60 + parts[2];
+  }
+
+  function parseKeywordList(raw) {
+    if (!raw || typeof raw !== "string") return [];
+    return raw
+      .split(",")
+      .map((s) => s.trim().toLowerCase())
+      .filter((s) => s.length >= 2);
+  }
+
+  function getMajorById(majorId) {
+    return MAJORS.find((m) => m.id === majorId) || MAJORS[0];
+  }
+
+  function scoreVideoLocal({
+    title = "",
+    channel = "",
+    isShort = false,
+    isMix = false,
+    durationSec = null,
+    whitelistedNames = new Set(),
+    activeTracks = null,
+    minDurationMin = 0,
+    customBlockWords = "",
+    customAllowWords = "",
+  } = {}) {
+    if (isShort) return { decision: "block", reason: "YouTube Short" };
+    if (isMix) return { decision: "block", reason: "YouTube Mix / Radio" };
+
+    const normChannel = channel.trim().toLowerCase();
+    const combined = `${title} ${channel}`.trim();
+    const combinedLower = combined.toLowerCase();
+
+    // User-defined custom blocked keywords always win
+    for (const kw of parseKeywordList(customBlockWords)) {
+      if (combinedLower.includes(kw)) {
+        return { decision: "block", reason: `Blocked word: ${kw}` };
+      }
+    }
+
+    // Strong blacklist runs first so clickbait mentioning "AI" is caught immediately
+    for (const pat of NON_TECH_PATTERNS) {
+      if (pat.test(combined)) {
+        return { decision: "block", reason: "Non-tech keyword match" };
+      }
+    }
+
+    // Minimum duration gate (blocks low-value micro-clips)
+    const minMin = Number(minDurationMin) || 0;
+    if (minMin > 0 && Number.isFinite(durationSec) && durationSec < minMin * 60) {
+      return { decision: "block", reason: `Shorter than ${minMin}m` };
+    }
+
+    // User-defined custom allowed keywords
+    for (const kw of parseKeywordList(customAllowWords)) {
+      if (combinedLower.includes(kw)) {
+        return { decision: "allow", reason: `Allowed word: ${kw}` };
+      }
+    }
+
+    if (normChannel && whitelistedNames.has(normChannel)) {
+      return { decision: "allow", reason: "Curated study channel" };
+    }
+
+    const tracksToCheck =
+      Array.isArray(activeTracks) && activeTracks.length > 0 ? activeTracks : TOPICS;
+
+    for (const track of tracksToCheck) {
+      const pats = TRACK_PATTERNS[track];
+      if (!pats) continue;
+      for (const pat of pats) {
+        if (pat.test(combined)) {
+          return { decision: "allow", reason: `Match: ${track}` };
+        }
+      }
+    }
+
+    for (const pat of CORE_RESEARCH_PATTERNS) {
+      if (pat.test(combined)) {
+        return { decision: "allow", reason: "STEM / Research core match" };
+      }
+    }
+
+    return { decision: "ambiguous", reason: "Outside selected tracks" };
+  }
+
+  function getProfileRecommendedChannels(catalog, majorId, activeTracks, limit = 24) {
+    if (!Array.isArray(catalog) || catalog.length === 0) return [];
+    const major = getMajorById(majorId);
+    const chosenTracks =
+      Array.isArray(activeTracks) && activeTracks.length > 0
+        ? activeTracks
+        : major.defaultTracks;
+    const trackSet = new Set(chosenTracks);
+    const primarySet = new Set(major.defaultTracks);
+
+    // Group matching channels by track so combined selections stay balanced
+    const buckets = new Map();
+    for (const t of chosenTracks) buckets.set(t, []);
+
+    for (const ch of catalog) {
+      if (!trackSet.has(ch.topic)) continue;
+      const score =
+        (ch.pack ? 10 : 0) +
+        (primarySet.has(ch.topic) ? 4 : 0) +
+        (major.defaultTracks[0] === ch.topic ? 2 : 0);
+      buckets.get(ch.topic).push({ ch, score });
+    }
+
+    for (const list of buckets.values()) {
+      list.sort((a, b) => b.score - a.score || a.ch.name.localeCompare(b.ch.name));
+    }
+
+    // Round-robin pick across all chosen tracks up to limit
+    const result = [];
+    const seen = new Set();
+    let round = 0;
+    while (result.length < limit) {
+      let pickedAny = false;
+      for (const t of chosenTracks) {
+        const list = buckets.get(t);
+        if (!list || round >= list.length) continue;
+        const item = list[round].ch;
+        if (!seen.has(item.id)) {
+          seen.add(item.id);
+          result.push(item);
+          pickedAny = true;
+          if (result.length >= limit) break;
+        }
+      }
+      if (!pickedAny) break;
+      round++;
+    }
+
+    return result;
+  }
+
+  window.DevTubeFilter = {
+    TOPICS,
+    MAJORS,
+    STARTER_CHANNELS,
+    DEFAULT_SETTINGS,
+    getMajorById,
+    parseDurationSeconds,
+    scoreVideoLocal,
+    getProfileRecommendedChannels,
+  };
+})();

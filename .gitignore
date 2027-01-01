@@ -1,0 +1,4 @@
+# Personal data & OS noise
+*.backup.json
+.DS_Store
+Thumbs.db

@@ -1,0 +1,750 @@
+/* DevTube — CS, AI/ML & Research Focus (scoped dt-* styles) */
+
+/* --- Instant Debloat CSS rules toggled via classes on <html> --- */
+html.dt-hide-shorts ytd-reel-shelf-renderer,
+html.dt-hide-shorts ytd-rich-shelf-renderer[is-shorts],
+html.dt-hide-shorts ytd-mini-guide-entry-renderer[aria-label="Shorts"],
+html.dt-hide-shorts ytd-guide-entry-renderer:has(a[title="Shorts"]),
+html.dt-hide-shorts a[title="Shorts"],
+html.dt-hide-shorts ytm-shorts-lockup-view-model,
+html.dt-hide-shorts ytm-shorts-lockup-view-model-v2 {
+  display: none !important;
+}
+
+html.dt-hide-mixes ytd-radio-renderer,
+html.dt-hide-mixes ytd-compact-radio-renderer,
+html.dt-hide-mixes ytd-rich-item-renderer:has(a[href*="start_radio=1"]) {
+  display: none !important;
+}
+
+html.dt-hide-sidebar ytd-watch-flexy #secondary #related {
+  display: none !important;
+}
+
+html.dt-hide-comments ytd-watch-flexy #comments {
+  display: none !important;
+}
+
+html.dt-hide-endscreens .ytp-ce-element,
+html.dt-hide-endscreens .ytp-endscreen-content {
+  display: none !important;
+}
+
+html.dt-calm-thumbs ytd-thumbnail img,
+html.dt-calm-thumbs .dt-thumb {
+  filter: grayscale(88%) contrast(0.95);
+  transition: filter 0.2s ease;
+}
+
+html.dt-calm-thumbs ytd-thumbnail:hover img,
+html.dt-calm-thumbs .dt-card:hover .dt-thumb {
+  filter: none;
+}
+
+html.dt-hide-livechat ytd-live-chat-frame,
+html.dt-hide-livechat #chat-container {
+  display: none !important;
+}
+
+html.dt-hide-notif-badge ytd-notification-topbar-button-renderer .yt-spec-icon-badge-shape__badge {
+  display: none !important;
+}
+
+html.dt-research-active ytd-browse[page-subtype="home"] ytd-rich-grid-renderer,
+html.dt-research-active ytd-browse[page-subtype="home"] iron-selector#chips,
+html.dt-research-active ytd-browse[page-subtype="home"] yt-chip-cloud-renderer {
+  display: none !important;
+}
+
+/* Suggestion blocker card states */
+.dt-blocked-card {
+  display: none !important;
+}
+
+.dt-checking-card {
+  opacity: 0.35 !important;
+  transition: opacity 0.2s ease !important;
+}
+
+/* --- Custom Research Feed Root --- */
+#dt-feed-root,
+#dt-feed-root * {
+  box-sizing: border-box;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+#dt-feed-root {
+  width: 100%;
+  min-height: calc(100vh - 56px);
+  padding: 20px 28px 48px;
+  background: #0b0d12;
+  color: #f1f5f9;
+}
+
+.dt-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #1e2433;
+}
+
+.dt-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dt-brand-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: linear-gradient(145deg, #1e293b, #0f172a);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 13px;
+  color: #38bdf8;
+  letter-spacing: -0.04em;
+}
+
+.dt-title {
+  font-size: 19px;
+  font-weight: 700;
+  color: #f8fafc;
+  line-height: 1.15;
+}
+
+.dt-subtitle {
+  font-size: 12px;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+
+.dt-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dt-mode-switch {
+  display: inline-flex;
+  background: #13161f;
+  border: 1px solid #232838;
+  border-radius: 9px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.dt-mode-btn {
+  padding: 6px 11px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.dt-mode-btn.dt-active {
+  background: #0ea5e9;
+  color: #0b0d12;
+}
+
+.dt-btn {
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid #283044;
+  background: #13161f;
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease;
+  white-space: nowrap;
+}
+
+.dt-btn:hover:not(:disabled) {
+  background: #1c2230;
+  border-color: #38bdf8;
+}
+
+.dt-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.dt-btn-accent {
+  background: #0284c7;
+  border-color: #38bdf8;
+  color: #f8fafc;
+}
+
+.dt-btn-accent:hover:not(:disabled) {
+  background: #0369a1;
+}
+
+.dt-stat-pill {
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  background: rgba(52, 211, 153, 0.1);
+  color: #6ee7b7;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.dt-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.dt-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.dt-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #232838;
+  background: #13161f;
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.dt-pill:hover {
+  border-color: #38bdf8;
+  color: #f8fafc;
+}
+
+.dt-pill.dt-active {
+  background: #38bdf8;
+  border-color: #38bdf8;
+  color: #0b0d12;
+  font-weight: 700;
+}
+
+.dt-input,
+.dt-select {
+  background: #13161f;
+  border: 1px solid #232838;
+  border-radius: 8px;
+  color: #f1f5f9;
+  font-size: 12.5px;
+  padding: 7px 11px;
+  outline: none;
+}
+
+.dt-input:focus,
+.dt-select:focus {
+  border-color: #38bdf8;
+}
+
+.dt-search {
+  width: 240px;
+  max-width: 100%;
+}
+
+/* Inline Add Channel bar */
+.dt-add-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #13161f;
+  border: 1px solid #232838;
+}
+
+.dt-add-input {
+  flex: 1;
+  min-width: 220px;
+}
+
+.dt-add-msg {
+  font-size: 12px;
+  color: #94a3b8;
+  margin-left: 4px;
+}
+
+.dt-status {
+  font-size: 12.5px;
+  color: #94a3b8;
+  margin-bottom: 14px;
+}
+
+/* Responsive 3-4 column video grid */
+.dt-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 18px;
+}
+
+.dt-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  background: #13161f;
+  border: 1px solid #202636;
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.dt-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(56, 189, 248, 0.55);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.35);
+}
+
+.dt-thumb-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #1b2030;
+  overflow: hidden;
+}
+
+.dt-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.dt-topic-tag {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(11, 13, 18, 0.86);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  color: #7dd3fc;
+  font-size: 10.5px;
+  font-weight: 600;
+  backdrop-filter: blur(4px);
+}
+
+.dt-card-body {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dt-card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #f1f5f9;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.dt-card-meta {
+  font-size: 12px;
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dt-card-channel {
+  color: #cbd5e1;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dt-card-time {
+  white-space: nowrap;
+  flex-shrink: 0;
+  color: #64748b;
+}
+
+.dt-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 48px 20px;
+  color: #94a3b8;
+  font-size: 14px;
+  border: 1px dashed #232838;
+  border-radius: 12px;
+  background: #10131b;
+}
+
+.dt-hidden {
+  display: none !important;
+}
+
+/* --- 300-Channel Study Catalog Modal --- */
+.dt-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483642;
+  background: rgba(5, 7, 12, 0.8);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.dt-modal,
+.dt-modal * {
+  box-sizing: border-box;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.dt-modal {
+  width: 980px;
+  max-width: 96vw;
+  height: 84vh;
+  background: #0b0d12;
+  color: #f1f5f9;
+  border: 1px solid #262e42;
+  border-radius: 14px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.dt-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid #1e2433;
+  background: #10131b;
+  flex-shrink: 0;
+}
+
+.dt-modal-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.dt-modal-sub {
+  font-size: 12px;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+
+.dt-modal-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 20px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.dt-modal-close:hover {
+  background: #1e2433;
+  color: #f8fafc;
+}
+
+.dt-pack-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 18px;
+  border-bottom: 1px solid #1e2433;
+  background: #0f121a;
+  flex-shrink: 0;
+}
+
+.dt-pack-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #7dd3fc;
+  margin-right: 4px;
+}
+
+.dt-pack-btn {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(56, 189, 248, 0.08);
+  color: #e0f2fe;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.dt-pack-btn:hover {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: #38bdf8;
+}
+
+.dt-cat-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 18px;
+  border-bottom: 1px solid #1e2433;
+  flex-shrink: 0;
+}
+
+.dt-cat-warn {
+  padding: 7px 18px;
+  background: rgba(245, 158, 11, 0.12);
+  border-bottom: 1px solid rgba(245, 158, 11, 0.3);
+  color: #fcd34d;
+  font-size: 11.5px;
+  flex-shrink: 0;
+}
+
+.dt-cat-grid {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 18px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+  align-content: start;
+}
+
+.dt-cat-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #13161f;
+  border: 1px solid #202636;
+}
+
+.dt-cat-card.dt-added {
+  border-color: rgba(52, 211, 153, 0.45);
+  background: #101b18;
+}
+
+.dt-cat-info {
+  min-width: 0;
+}
+
+.dt-cat-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #f1f5f9;
+  text-decoration: none;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dt-cat-name:hover {
+  color: #38bdf8;
+  text-decoration: underline;
+}
+
+.dt-cat-meta {
+  font-size: 11px;
+  color: #94a3b8;
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dt-cat-btn {
+  padding: 5px 10px;
+  border-radius: 7px;
+  border: 1px solid #2e3850;
+  background: #191f2d;
+  color: #e2e8f0;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.dt-cat-btn:hover {
+  border-color: #38bdf8;
+  color: #fff;
+}
+
+.dt-cat-btn.dt-added {
+  border-color: rgba(52, 211, 153, 0.5);
+  background: rgba(52, 211, 153, 0.14);
+  color: #6ee7b7;
+}
+
+/* Profile Bar inside Study Catalog */
+.dt-profile-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 18px;
+  border-bottom: 1px solid #1e2433;
+  background: #0f131d;
+  flex-shrink: 0;
+}
+
+.dt-profile-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dt-profile-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #7dd3fc;
+}
+
+.dt-track-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  flex: 1;
+}
+
+.dt-track-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #28324a;
+  background: #141926;
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.dt-track-chip:hover {
+  border-color: #38bdf8;
+  color: #f8fafc;
+}
+
+.dt-track-chip.dt-active {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: #38bdf8;
+  color: #e0f2fe;
+}
+
+/* --- Pomodoro Focus Timer --- */
+.dt-pomo {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #13161f;
+  border: 1px solid #28324a;
+  color: #e2e8f0;
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.dt-pomo.dt-pomo-running {
+  border-color: rgba(56, 189, 248, 0.6);
+  background: rgba(14, 165, 233, 0.14);
+  color: #e0f2fe;
+}
+
+.dt-pomo.dt-pomo-break {
+  border-color: rgba(52, 211, 153, 0.55);
+  background: rgba(52, 211, 153, 0.12);
+  color: #a7f3d0;
+}
+
+.dt-pomo-btn {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+
+.dt-pomo-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+#dt-watch-pomo {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 2147483000;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* --- Card Study Queue button --- */
+.dt-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.dt-queue-btn {
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid #28324a;
+  background: #171c28;
+  color: #cbd5e1;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.12s ease;
+}
+
+.dt-queue-btn:hover {
+  border-color: #38bdf8;
+  color: #fff;
+}
+
+.dt-queue-btn.dt-queued {
+  border-color: rgba(52, 211, 153, 0.5);
+  background: rgba(52, 211, 153, 0.14);
+  color: #6ee7b7;
+}
