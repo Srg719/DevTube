@@ -27,8 +27,11 @@
     channels: [...STARTER_CHANNELS],
     videos: [],
     discoverVideos: [],
+    discoverDeck: [],
+    discoverCursor: 0,
+    discoverSeenIds: new Set(),
     loadingDiscover: false,
-    discoverRound: 0,
+    discoverRetries: 0,
     queue: [],
     timer: { mode: "focus", running: false, endAt: 0, remainingSec: FOCUS_SEC },
     updatedAt: 0,
@@ -55,6 +58,7 @@
   let ribbonEls = {};
   let discoverRoot = null;
   let discoverEls = {};
+  let discoverObserver = null;
   let watchPomoEl = null;
   let catalogBackdrop = null;
   let catalogEls = {};
@@ -713,7 +717,7 @@
         className: "dt-btn dt-btn-icon",
         title: "Refresh fresh CS & engineering videos",
         "aria-label": "Refresh fresh picks",
-        on: { click: () => loadDiscovery(true) },
+        on: { click: () => resetDiscovery() },
       },
       svgIcon("refresh")
     );
@@ -1370,24 +1374,130 @@
     renderFeedGrid();
   }
 
-  // --- Live Open-YouTube Discovery Section (Native YouTube card UI) ---
-  function getDiscoveryQueries() {
+  // --- Endless-Scroll Open-YouTube Discovery Section (Native YouTube card UI) ---
+  const DISCOVERY_WAVES = [
+    { sp: "EgQIBBAB", label: "This month" },
+    { sp: "EgQIBRAB", label: "This year" },
+    { sp: "EgIQAQ%253D%253D", label: "Classics" },
+  ];
+
+  function shuffleArray(arr) {
+    const out = [...arr];
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+  }
+
+  function buildDiscoveryDeck() {
     const major = getMajorById(state.settings.major);
     const tracks = Array.isArray(state.settings.tracks) && state.settings.tracks.length
       ? state.settings.tracks
       : major.defaultTracks;
-    const queries = [];
-    for (const track of tracks) {
-      const variants = TRACK_DISCOVERY_QUERIES[track];
-      if (!variants || !variants.length) continue;
-      const q = variants[state.discoverRound % variants.length];
-      queries.push({ topic: track, q });
-      if (queries.length >= 4) break;
+
+    // Shuffle within each track, then round-robin across tracks so every batch mixes topics
+    const buckets = tracks
+      .filter((t) => Array.isArray(TRACK_DISCOVERY_QUERIES[t]) && TRACK_DISCOVERY_QUERIES[t].length)
+      .map((t) => shuffleArray(TRACK_DISCOVERY_QUERIES[t].map((q) => ({ topic: t, q }))));
+
+    const base = [];
+    let idx = 0;
+    while (true) {
+      let added = false;
+      for (const b of buckets) {
+        if (idx < b.length) {
+          base.push(b[idx]);
+          added = true;
+        }
+      }
+      if (!added) break;
+      idx++;
     }
-    if (queries.length === 0) {
-      queries.push({ topic: "CS & DSA", q: "computer science algorithms systems programming" });
+
+    if (base.length === 0) {
+      base.push(
+        { topic: "CS & DSA", q: "building a compiler interpreter from scratch" },
+        { topic: "CS & DSA", q: "operating system kernel memory allocator internals" },
+        { topic: "CS & DSA", q: "database b-tree storage engine internals" },
+        { topic: "CS & DSA", q: "distributed systems raft consensus explained" }
+      );
     }
-    return queries;
+
+    // Repeat across 3 time waves so scrolling keeps revealing hundreds of unique videos
+    const deck = [];
+    for (const wave of DISCOVERY_WAVES) {
+      const waveList = wave.sp === "EgQIBBAB" ? base : shuffleArray(base);
+      for (const item of waveList) {
+        deck.push({ topic: item.topic, q: item.q, sp: wave.sp, waveLabel: wave.label });
+      }
+    }
+    state.discoverDeck = deck;
+    state.discoverCursor = 0;
+  }
+
+  function createDiscoverCard(v) {
+    const thumbUrl = safeThumbUrl(v.thumbnail, v.id);
+    const avUrl = safeAvatarUrl(v.avatar);
+    const initial = (v.channelName || "C").trim().slice(0, 1).toUpperCase();
+    const metaParts = [v.viewsText, v.published].filter(Boolean).join(" · ");
+
+    return h(
+      "a",
+      { className: "dt-yt-card", href: safeWatchUrl(v.url, v.id) },
+      h(
+        "div",
+        { className: "dt-yt-thumb-wrap" },
+        thumbUrl ? h("img", { className: "dt-yt-thumb", src: thumbUrl, alt: "", loading: "lazy" }) : null,
+        v.duration ? h("span", { className: "dt-yt-dur", textContent: v.duration }) : null
+      ),
+      h(
+        "div",
+        { className: "dt-yt-row" },
+        avUrl
+          ? h("img", { className: "dt-yt-av", src: avUrl, alt: "", loading: "lazy" })
+          : h("div", { className: "dt-yt-av dt-yt-av-fallback", textContent: initial }),
+        h(
+          "div",
+          { className: "dt-yt-meta" },
+          h("div", { className: "dt-yt-title", textContent: v.title }),
+          h("div", { className: "dt-yt-channel", textContent: v.channelName }),
+          metaParts ? h("div", { className: "dt-yt-stats", textContent: metaParts }) : null
+        )
+      )
+    );
+  }
+
+  function updateDiscoverFooter(message) {
+    if (!discoverEls.footerStatus || !discoverEls.loadMoreBtn) return;
+    if (message) {
+      discoverEls.footerStatus.textContent = message;
+    } else if (state.loadingDiscover) {
+      discoverEls.footerStatus.textContent = "Loading more CS & engineering videos...";
+    } else if (state.discoverCursor >= state.discoverDeck.length && state.discoverDeck.length > 0) {
+      discoverEls.footerStatus.textContent = `${state.discoverVideos.length} videos loaded — click Refresh picks for a new shuffle`;
+    } else {
+      discoverEls.footerStatus.textContent = `${state.discoverVideos.length} videos · Scroll for more`;
+    }
+    discoverEls.loadMoreBtn.disabled = state.loadingDiscover;
+    discoverEls.loadMoreBtn.classList.toggle(
+      "dt-hidden",
+      state.discoverDeck.length > 0 && state.discoverCursor >= state.discoverDeck.length
+    );
+  }
+
+  function attachDiscoverObserver() {
+    if (discoverObserver || typeof IntersectionObserver !== "function" || !discoverEls.sentinel) return;
+    discoverObserver = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        if (!state.settings.enabled || !isHomePage() || state.settings.homeMode !== "filtered") return;
+        if (state.loadingDiscover || state.discoverCursor >= state.discoverDeck.length) return;
+        loadMoreDiscovery(false);
+      },
+      { rootMargin: "600px 0px" }
+    );
+    discoverObserver.observe(discoverEls.sentinel);
   }
 
   function buildDiscoverRoot() {
@@ -1397,9 +1507,19 @@
       type: "button",
       className: "dt-btn",
       textContent: "Refresh picks",
-      on: { click: () => loadDiscovery(true) },
+      on: { click: () => resetDiscovery() },
     });
     const grid = h("div", { className: "dt-yt-grid" });
+    const footerStatus = h("span", { className: "dt-discover-footer-text", textContent: "" });
+    const loadMoreBtn = h("button", {
+      type: "button",
+      className: "dt-btn",
+      textContent: "Load more",
+      on: { click: () => loadMoreDiscovery(false) },
+    });
+    const sentinel = h("div", { className: "dt-discover-sentinel", "aria-hidden": "true" });
+    const footer = h("div", { className: "dt-discover-footer" }, footerStatus, loadMoreBtn, sentinel);
+
     discoverRoot = h(
       "section",
       { id: "dt-discover", dataset: { theme: getActiveColorTheme() } },
@@ -1414,9 +1534,11 @@
         ),
         refreshBtn
       ),
-      grid
+      grid,
+      footer
     );
-    discoverEls = { sub, refreshBtn, grid };
+    discoverEls = { sub, refreshBtn, grid, footerStatus, loadMoreBtn, sentinel };
+    attachDiscoverObserver();
     return discoverRoot;
   }
 
@@ -1428,100 +1550,135 @@
     return "";
   }
 
-  function renderDiscoveryGrid() {
-    if (!discoverRoot || !discoverEls.grid) return;
+  function renderDiscoveryHeader() {
+    if (!discoverRoot || !discoverEls.sub) return;
     discoverRoot.dataset.theme = getActiveColorTheme();
     const major = getMajorById(state.settings.major);
     const tracks = Array.isArray(state.settings.tracks) && state.settings.tracks.length
       ? state.settings.tracks
       : major.defaultTracks;
-    discoverEls.sub.textContent = tracks.join(" · ");
+    discoverEls.sub.textContent = `${tracks.join(" · ")} · 64+ sub-topics`;
+  }
 
-    clearEl(discoverEls.grid);
-    const filtered = state.discoverVideos.filter((v) => {
-      const check = scoreVideoLocal({
-        title: v.title || "",
-        channel: v.channelName || "",
-        isShort: false,
-        isMix: false,
-        whitelistedNames: new Set(),
-        activeTracks: tracks,
-        customBlockWords: state.settings.customBlockWords,
-        customAllowWords: state.settings.customAllowWords,
-      });
-      return check.decision !== "block";
-    });
-
-    if (filtered.length === 0) {
+  function renderDiscoveryGrid() {
+    if (!discoverRoot || !discoverEls.grid) return;
+    renderDiscoveryHeader();
+    if (state.discoverVideos.length > 0 && discoverEls.grid.children.length === 0) {
+      const frag = document.createDocumentFragment();
+      for (const v of state.discoverVideos) frag.appendChild(createDiscoverCard(v));
+      discoverEls.grid.appendChild(frag);
+    } else if (state.discoverVideos.length === 0 && discoverEls.grid.children.length === 0) {
       discoverEls.grid.appendChild(
         h("div", {
           className: "dt-discover-empty",
           textContent: state.loadingDiscover
-            ? "Finding fresh CS, AI & engineering videos across YouTube..."
+            ? "Finding diverse CS, AI & engineering videos across YouTube..."
             : "Click Refresh picks to discover new videos across YouTube",
         })
       );
-      return;
     }
+    updateDiscoverFooter();
+  }
 
+  function appendDiscoveryCards(newVideos) {
+    if (!discoverEls.grid || newVideos.length === 0) return;
+    // Remove placeholder node if present
+    for (const child of [...discoverEls.grid.children]) {
+      if (child.classList && child.classList.contains("dt-discover-empty")) {
+        child.remove();
+      }
+    }
     const frag = document.createDocumentFragment();
-    for (const v of filtered) {
-      const thumbUrl = safeThumbUrl(v.thumbnail, v.id);
-      const avUrl = safeAvatarUrl(v.avatar);
-      const initial = (v.channelName || "C").trim().slice(0, 1).toUpperCase();
-      const metaParts = [v.viewsText, v.published].filter(Boolean).join(" · ");
-
-      frag.appendChild(
-        h(
-          "a",
-          { className: "dt-yt-card", href: safeWatchUrl(v.url, v.id) },
-          h(
-            "div",
-            { className: "dt-yt-thumb-wrap" },
-            thumbUrl ? h("img", { className: "dt-yt-thumb", src: thumbUrl, alt: "", loading: "lazy" }) : null,
-            v.duration ? h("span", { className: "dt-yt-dur", textContent: v.duration }) : null
-          ),
-          h(
-            "div",
-            { className: "dt-yt-row" },
-            avUrl
-              ? h("img", { className: "dt-yt-av", src: avUrl, alt: "", loading: "lazy" })
-              : h("div", { className: "dt-yt-av dt-yt-av-fallback", textContent: initial }),
-            h(
-              "div",
-              { className: "dt-yt-meta" },
-              h("div", { className: "dt-yt-title", textContent: v.title }),
-              h("div", { className: "dt-yt-channel", textContent: v.channelName }),
-              metaParts ? h("div", { className: "dt-yt-stats", textContent: metaParts }) : null
-            )
-          )
-        )
-      );
-    }
+    for (const v of newVideos) frag.appendChild(createDiscoverCard(v));
     discoverEls.grid.appendChild(frag);
   }
 
-  async function loadDiscovery(forceRefresh = false) {
+  function resetDiscovery() {
+    state.discoverVideos = [];
+    state.discoverSeenIds = new Set();
+    state.discoverDeck = [];
+    state.discoverCursor = 0;
+    state.discoverRetries = 0;
+    if (discoverEls.grid) clearEl(discoverEls.grid);
+    loadMoreDiscovery(true);
+  }
+
+  async function loadMoreDiscovery(forceRefresh = false) {
     if (state.loadingDiscover) return;
-    if (forceRefresh) state.discoverRound++;
+    if (state.discoverDeck.length === 0) buildDiscoveryDeck();
+    if (state.discoverCursor >= state.discoverDeck.length) {
+      updateDiscoverFooter();
+      return;
+    }
+
+    const batchSize = state.discoverVideos.length === 0 ? 4 : 3;
+    const waveSp = state.discoverDeck[state.discoverCursor].sp;
+    const batch = [];
+    while (batch.length < batchSize && state.discoverCursor < state.discoverDeck.length) {
+      const next = state.discoverDeck[state.discoverCursor];
+      if (batch.length > 0 && next.sp !== waveSp) break;
+      batch.push({ topic: next.topic, q: next.q });
+      state.discoverCursor++;
+    }
+
     state.loadingDiscover = true;
     if (discoverEls.refreshBtn) discoverEls.refreshBtn.disabled = true;
-    renderDiscoveryGrid();
+    renderDiscoveryHeader();
+    if (state.discoverVideos.length === 0) renderDiscoveryGrid();
+    updateDiscoverFooter();
 
     const res = await sendBg({
       type: "FETCH_YT_DISCOVERY",
-      queries: getDiscoveryQueries(),
+      queries: batch,
+      sp: waveSp,
+      excludeIds: [...state.discoverSeenIds],
       forceRefresh,
     });
 
     state.loadingDiscover = false;
     if (discoverEls.refreshBtn) discoverEls.refreshBtn.disabled = false;
 
+    const major = getMajorById(state.settings.major);
+    const tracks = Array.isArray(state.settings.tracks) && state.settings.tracks.length
+      ? state.settings.tracks
+      : major.defaultTracks;
+
+    const added = [];
     if (res?.ok && Array.isArray(res.videos)) {
-      state.discoverVideos = res.videos;
+      for (const v of res.videos) {
+        if (!v?.id || state.discoverSeenIds.has(v.id)) continue;
+        const check = scoreVideoLocal({
+          title: v.title || "",
+          channel: v.channelName || "",
+          isShort: false,
+          isMix: false,
+          whitelistedNames: new Set(),
+          activeTracks: tracks,
+          customBlockWords: state.settings.customBlockWords,
+          customAllowWords: state.settings.customAllowWords,
+        });
+        if (check.decision === "block") continue;
+        state.discoverSeenIds.add(v.id);
+        state.discoverVideos.push(v);
+        added.push(v);
+      }
     }
-    renderDiscoveryGrid();
-    positionDiscoverSection();
+
+    if (added.length > 0) {
+      state.discoverRetries = 0;
+      appendDiscoveryCards(added);
+      positionDiscoverSection();
+    } else if (state.discoverVideos.length === 0) {
+      renderDiscoveryGrid();
+    }
+
+    updateDiscoverFooter();
+
+    // Auto-advance up to 2 times if a wave batch yielded very few new videos
+    if (added.length < 4 && state.discoverCursor < state.discoverDeck.length && state.discoverRetries < 2) {
+      state.discoverRetries++;
+      loadMoreDiscovery(false);
+    }
   }
 
   function positionDiscoverSection() {
@@ -1612,7 +1769,7 @@
     }
     renderRibbonState();
     if (state.discoverVideos.length === 0 && !state.loadingDiscover) {
-      loadDiscovery(false);
+      loadMoreDiscovery(false);
     } else {
       renderDiscoveryGrid();
     }
@@ -1799,6 +1956,10 @@
     await storageSet({ devtubeSettings: state.settings });
     if (tracksChanged) {
       state.discoverVideos = [];
+      state.discoverSeenIds = new Set();
+      state.discoverDeck = [];
+      state.discoverCursor = 0;
+      if (discoverEls.grid) clearEl(discoverEls.grid);
     }
     applyAll();
   }
@@ -1869,7 +2030,7 @@
     startObserver();
     setInterval(renderTimers, 1000);
     window.addEventListener("resize", syncTopClearance);
-    LOG("Loaded v1.5.0 (Zero-leak tech filtering, gap-free native grid, live open-YouTube discovery)");
+    LOG("Loaded v1.6.0 (Endless scroll across 64+ unique CS/engineering sub-topics, 3 time waves)");
   }
 
   if (typeof chrome !== "undefined" && chrome?.storage?.onChanged) {

@@ -423,16 +423,26 @@
     return videos;
   }
 
-  async function handleFetchDiscovery({ queries = [], forceRefresh = false } = {}) {
+  const ALLOWED_DISCOVERY_SP = new Set(["EgQIBBAB", "EgQIBRAB", "EgIQAQ%253D%253D"]);
+
+  async function handleFetchDiscovery({
+    queries = [],
+    sp = "EgQIBBAB",
+    excludeIds = [],
+    forceRefresh = false,
+  } = {}) {
     const cleanQueries = (Array.isArray(queries) ? queries : [])
       .filter((x) => x && typeof x.q === "string" && x.q.trim().length > 2)
       .slice(0, 4);
     if (cleanQueries.length === 0) {
-      return { ok: true, videos: [], cached: false };
+      return { ok: true, videos: [], sp: "EgQIBBAB", cached: false };
     }
 
-    const sig = cleanQueries.map((x) => `${x.topic || ""}:${x.q.trim().toLowerCase()}`).sort().join("|");
-    if (!forceRefresh) {
+    const safeSp = ALLOWED_DISCOVERY_SP.has(sp) ? sp : "EgQIBBAB";
+    const excludeSet = new Set(Array.isArray(excludeIds) ? excludeIds.filter((id) => typeof id === "string") : []);
+    const sig = `${safeSp}||${cleanQueries.map((x) => `${x.topic || ""}:${x.q.trim().toLowerCase()}`).sort().join("|")}`;
+
+    if (!forceRefresh && excludeSet.size === 0) {
       const stored = await storageGet(["devtubeDiscoveryCache"]);
       const cache = stored.devtubeDiscoveryCache;
       if (
@@ -441,55 +451,67 @@
         Array.isArray(cache.videos) &&
         Date.now() - (cache.updatedAt || 0) < DISCOVERY_TTL_MS
       ) {
-        return { ok: true, videos: cache.videos, updatedAt: cache.updatedAt, cached: true };
+        return { ok: true, videos: cache.videos, sp: safeSp, updatedAt: cache.updatedAt, cached: true };
       }
     }
 
-    const collected = [];
+    const buckets = new Map();
     const queue = [...cleanQueries];
     async function worker() {
       while (queue.length > 0) {
         const { q, topic } = queue.shift();
+        const key = q.trim().toLowerCase();
         try {
-          // sp=EgQIBBAB => Videos uploaded This Month (relevance-ranked)
-          const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}&sp=EgQIBBAB`;
+          const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}&sp=${safeSp}`;
           const res = await fetch(url, {
             cache: "no-store",
             headers: { "Accept-Language": "en-US,en;q=0.9" },
           });
           if (!res.ok) continue;
           const html = await res.text();
-          collected.push(...extractDiscoveryVideos(html, topic || ""));
+          buckets.set(key, extractDiscoveryVideos(html, topic || ""));
         } catch {
-          // Skip individual query errors cleanly
+          buckets.set(key, []);
         }
       }
     }
 
     await Promise.all(Array.from({ length: Math.min(3, cleanQueries.length) }, () => worker()));
 
-    // Deduplicate & interleave across channels (max 2 per channel)
-    const seen = new Set();
-    const unique = [];
-    for (const v of collected) {
-      if (seen.has(v.id)) continue;
-      seen.add(v.id);
-      unique.push(v);
-    }
+    // Round-robin interleave across query buckets so every row mixes unique CS topics & creators
+    const bucketLists = cleanQueries.map((x) => buckets.get(x.q.trim().toLowerCase()) || []);
+    const seen = new Set(excludeSet);
     const perChannel = new Map();
     const balanced = [];
-    for (const v of unique) {
-      const key = (v.channelName || "").toLowerCase();
-      const cnt = perChannel.get(key) || 0;
-      if (cnt >= 2) continue;
-      perChannel.set(key, cnt + 1);
-      balanced.push(v);
-      if (balanced.length >= 36) break;
+    let round = 0;
+
+    while (balanced.length < 28) {
+      let pickedAny = false;
+      for (const list of bucketLists) {
+        while (round < list.length) {
+          const v = list[round];
+          const chKey = (v.channelName || "").toLowerCase();
+          if (seen.has(v.id) || (perChannel.get(chKey) || 0) >= 2) {
+            list.splice(round, 1);
+            continue;
+          }
+          seen.add(v.id);
+          perChannel.set(chKey, (perChannel.get(chKey) || 0) + 1);
+          balanced.push(v);
+          pickedAny = true;
+          break;
+        }
+        if (balanced.length >= 28) break;
+      }
+      if (!pickedAny) break;
+      round++;
     }
 
     const updatedAt = Date.now();
-    await storageSet({ devtubeDiscoveryCache: { sig, videos: balanced, updatedAt } });
-    return { ok: true, videos: balanced, updatedAt, cached: false };
+    if (excludeSet.size === 0) {
+      await storageSet({ devtubeDiscoveryCache: { sig, videos: balanced, updatedAt } });
+    }
+    return { ok: true, videos: balanced, sp: safeSp, updatedAt, cached: false };
   }
 
   if (typeof chrome !== "undefined" && chrome?.runtime?.onMessage) {
@@ -562,6 +584,6 @@
 
   // Export parser hook for Node unit tests
   if (typeof globalThis !== "undefined") {
-    globalThis.__devTubeBgTest = { parseAtomFeed, decodeXml, normalizeChannelInput, parseViewCount, extractDiscoveryVideos };
+    globalThis.__devTubeBgTest = { parseAtomFeed, decodeXml, normalizeChannelInput, parseViewCount, extractDiscoveryVideos, handleFetchDiscovery };
   }
 })();
