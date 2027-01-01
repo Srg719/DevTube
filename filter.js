@@ -90,6 +90,7 @@
     uiTheme: "youtube",   // "youtube" | "desk" | "syllabus"
     colorTheme: "original", // "original" | "focused"
     feedOrder: "balanced", // "balanced" | "newest"
+    autoRefreshPicks: false,
     hideShorts: true,
     hideMixes: true,
     filterSuggestions: true,

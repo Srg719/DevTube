@@ -89,6 +89,7 @@
     "disableAutoplay",
     "filterSuggestions",
     "strictMode",
+    "autoRefreshPicks",
     "hideWatchSidebar",
     "hideEndScreens",
     "hideLiveChat",

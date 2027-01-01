@@ -6,7 +6,7 @@
 
 **Keep the original YouTube.com UI, block non-tech distractions while discovering new CS/AI/engineering videos across all of YouTube, and optionally subscribe to 100 curated study channels.**
 
-[![Version](https://img.shields.io/badge/version-v1.7.1-38bdf8?style=flat-square)](manifest.json)
+[![Version](https://img.shields.io/badge/version-v1.7.2-38bdf8?style=flat-square)](manifest.json)
 [![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-2563eb?style=flat-square)](manifest.json)
 [![Study Catalog](https://img.shields.io/badge/catalog-100%20Essential%20Channels-22c55e?style=flat-square)](catalog.json)
 [![Trusted Types Safe](https://img.shields.io/badge/CSP-Trusted%20Types%20Safe-0ea5e9?style=flat-square)](#security--privacy)
@@ -85,7 +85,7 @@ flowchart LR
 
 ## Quick Install (Load Unpacked)
 
-1. Download **`devtube-v1.7.1.zip`** from the [latest Release](https://github.com/Srg719/DevTube/releases/latest) (and unzip), **or** clone:
+1. Download **`devtube-v1.7.2.zip`** from the [latest Release](https://github.com/Srg719/DevTube/releases/latest) (and unzip), **or** clone:
    ```bash
    git clone https://github.com/Srg719/DevTube.git
    ```
@@ -109,7 +109,7 @@ flowchart LR
 
 ```text
 devtube/
-├── manifest.json   # Manifest V3 config (v1.7.1)
+├── manifest.json   # Manifest V3 config (v1.7.2)
 ├── background.js   # Service worker: Atom RSS parser, subscribe tab helper, isolated Gemini client
 ├── filter.js       # Open-discovery filter, non-tech blacklist, duration & custom keyword rules
 ├── content.js      # Native YT ribbon, 100-channel Subscribe modal, Pomodoro, optional RSS feed

@@ -21,6 +21,7 @@
 
   const FOCUS_SEC = 25 * 60;
   const BREAK_SEC = 5 * 60;
+  const AUTO_REFRESH_MS = 10 * 60 * 1000;
 
   const state = {
     settings: { ...DEFAULT_SETTINGS },
@@ -1581,6 +1582,27 @@
   function buildDiscoverRoot() {
     if (discoverRoot && discoverRoot.isConnected) return discoverRoot;
     const sub = h("span", { className: "dt-discover-sub", textContent: "" });
+    const autoRefreshLabel = h("span", { textContent: "Auto refresh: Off" });
+    const autoRefreshBtn = h(
+      "button",
+      {
+        type: "button",
+        className: "dt-btn dt-auto-btn",
+        title: "Automatically shuffle fresh CS & engineering picks on each Home visit and every 10 minutes at top of page",
+        "aria-pressed": "false",
+        on: {
+          click: () => {
+            const next = !Boolean(state.settings.autoRefreshPicks);
+            updateSettings({ autoRefreshPicks: next });
+            if (next && isHomePage() && state.settings.homeMode === "filtered") {
+              resetDiscovery();
+            }
+          },
+        },
+      },
+      h("span", { className: "dt-auto-dot" }),
+      autoRefreshLabel
+    );
     const refreshBtn = h("button", {
       type: "button",
       className: "dt-btn",
@@ -1610,12 +1632,12 @@
           h("span", { className: "dt-discover-title", textContent: "Fresh across YouTube" }),
           sub
         ),
-        refreshBtn
+        h("div", { className: "dt-discover-actions" }, autoRefreshBtn, refreshBtn)
       ),
       grid,
       footer
     );
-    discoverEls = { sub, refreshBtn, grid, footerStatus, loadMoreBtn, sentinel };
+    discoverEls = { sub, autoRefreshBtn, autoRefreshLabel, refreshBtn, grid, footerStatus, loadMoreBtn, sentinel };
     attachDiscoverObserver();
     return discoverRoot;
   }
@@ -1636,6 +1658,12 @@
       ? state.settings.tracks
       : major.defaultTracks;
     discoverEls.sub.textContent = `${tracks.join(" · ")} · 64+ sub-topics`;
+    if (discoverEls.autoRefreshBtn && discoverEls.autoRefreshLabel) {
+      const autoOn = Boolean(state.settings.autoRefreshPicks);
+      discoverEls.autoRefreshBtn.classList.toggle("dt-active", autoOn);
+      discoverEls.autoRefreshBtn.setAttribute("aria-pressed", autoOn ? "true" : "false");
+      discoverEls.autoRefreshLabel.textContent = autoOn ? "Auto refresh: On" : "Auto refresh: Off";
+    }
   }
 
   function renderDiscoveryGrid() {
@@ -1847,7 +1875,7 @@
     }
     renderRibbonState();
     if (state.discoverVideos.length === 0 && !state.loadingDiscover) {
-      loadMoreDiscovery(false);
+      loadMoreDiscovery(Boolean(state.settings.autoRefreshPicks));
     } else {
       renderDiscoveryGrid();
     }
@@ -2107,8 +2135,21 @@
     applyAll();
     startObserver();
     setInterval(renderTimers, 1000);
+    setInterval(() => {
+      if (
+        state.settings.enabled &&
+        state.settings.autoRefreshPicks &&
+        isHomePage() &&
+        state.settings.homeMode === "filtered" &&
+        !state.loadingDiscover &&
+        document.visibilityState === "visible" &&
+        (window.scrollY || 0) < 160
+      ) {
+        resetDiscovery();
+      }
+    }, AUTO_REFRESH_MS);
     window.addEventListener("resize", syncTopClearance);
-    LOG("Loaded v1.7.1 (Pipelined 2-tab /search bulk subscribe, adaptive safe pacing)");
+    LOG("Loaded v1.7.2 (Auto refresh picks toggle, pipelined 2-tab bulk subscribe)");
   }
 
   // --- Live DOM Channel Subscriber (runs inside single background worker tab) ---
@@ -2228,15 +2269,23 @@
     });
   }
 
-  let lastUrl = location.href;
-  window.addEventListener("yt-navigate-finish", () => {
+  function handleRouteChange() {
     lastUrl = location.href;
+    if (state.settings.enabled && state.settings.autoRefreshPicks && isHomePage() && state.settings.homeMode === "filtered") {
+      applyAll();
+      if (state.discoverVideos.length > 0 && !state.loadingDiscover) {
+        resetDiscovery();
+      }
+      return;
+    }
     applyAll();
-  });
+  }
+
+  let lastUrl = location.href;
+  window.addEventListener("yt-navigate-finish", handleRouteChange);
   setInterval(() => {
     if (location.href !== lastUrl) {
-      lastUrl = location.href;
-      applyAll();
+      handleRouteChange();
     } else if (state.settings.enabled && isHomePage()) {
       if (state.settings.homeMode === "research" && (!feedRoot || !feedRoot.isConnected)) {
         syncFeedMount();
