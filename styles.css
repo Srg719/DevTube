@@ -2202,14 +2202,39 @@ html[data-dt-theme="focused"]:not(.dt-calm-thumbs) ytd-thumbnail:hover img {
 }
 
 .dt-wb-modal {
-  max-width: 680px;
+  width: 720px;
+  max-width: calc(100vw - 32px);
+  height: auto;
+  max-height: 90vh;
+  overflow-y: auto;
 }
 
 .dt-wb-modal .dt-wb-card {
   margin-bottom: 0;
   border: none;
-  background: transparent;
+  background: var(--dt-bg);
   padding: 0;
+  gap: 0;
+}
+
+.dt-wb-modal .dt-wb-head {
+  padding: 16px 20px 16px 24px;
+  background: var(--dt-surface);
+  border-bottom: 1px solid var(--dt-border);
+}
+
+.dt-wb-modal .dt-wb-body {
+  padding: 28px 24px;
+}
+
+.dt-wb-modal .dt-wb-last {
+  padding: 14px 24px;
+  background: var(--dt-surface);
+  border-top: 1px solid var(--dt-border);
+}
+
+.dt-wb-modal .dt-wb-head-actions {
+  gap: 10px;
 }
 
 .dt-wb-card {
@@ -2558,7 +2583,7 @@ html[data-dt-theme="focused"]:not(.dt-calm-thumbs) ytd-thumbnail:hover img {
   top: calc(100% + 6px);
   right: 0;
   z-index: 2050;
-  min-width: 112px;
+  min-width: 132px;
   padding: 4px;
   border-radius: 10px;
   background: var(--dt-surface);

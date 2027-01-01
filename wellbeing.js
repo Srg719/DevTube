@@ -447,6 +447,7 @@
     onRangeChange,
     onResetToday,
     onReclassify,
+    onClose,
   } = {}) {
     const safeStats = normalizeStats(stats);
     const activeRange = range === "7d" ? "7d" : "today";
@@ -518,11 +519,23 @@
       });
     }
 
+    const closeBtn =
+      typeof onClose === "function"
+        ? domEl("button", {
+            type: "button",
+            className: "dt-modal-close",
+            "aria-label": "Close Watch Wellbeing",
+            textContent: "\u00d7",
+            on: { click: () => onClose() },
+          })
+        : null;
+
     const headControls = domEl(
       "div",
       { className: "dt-wb-head-actions" },
       resetBtn,
-      domEl("div", { className: "dt-seg", role: "group", "aria-label": "Watch time range" }, btnToday, btnWeek)
+      domEl("div", { className: "dt-seg", role: "group", "aria-label": "Watch time range" }, btnToday, btnWeek),
+      closeBtn
     );
 
     const header = domEl(

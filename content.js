@@ -938,7 +938,8 @@
       className: "dt-btn dt-break-trigger",
       "aria-haspopup": "menu",
       "aria-expanded": "false",
-      textContent: "Break",
+      "aria-label": "Take a break",
+      textContent: "Take a break",
       on: {
         click: (e) => {
           e.stopPropagation();
@@ -1433,18 +1434,12 @@
     if (!window.DevTubeWellbeing || !wellbeingBackdrop) return;
     wellbeingBackdrop.dataset.theme = getActiveColorTheme();
     clearEl(wellbeingBackdrop);
-    const closeBtn = h("button", {
-      type: "button",
-      className: "dt-modal-close",
-      "aria-label": "Close Watch Wellbeing",
-      textContent: "\u00d7",
-      on: { click: () => closeWellbeingModal() },
-    });
     const widget = window.DevTubeWellbeing.buildWellbeingWidget({
       stats: state.watchStats,
       blockedToday: state.sessionBlocked,
       range: state.wellbeingRange,
       compact: false,
+      onClose: () => closeWellbeingModal(),
       onRangeChange: (nextRange) => {
         state.wellbeingRange = nextRange;
         renderWellbeingModal();
@@ -1468,14 +1463,11 @@
       "div",
       {
         className: "dt-modal dt-wb-modal",
+        role: "dialog",
+        "aria-modal": "true",
+        "aria-label": "Watch Wellbeing",
         on: { click: (e) => e.stopPropagation() },
       },
-      h(
-        "div",
-        { className: "dt-modal-header" },
-        h("div", { className: "dt-modal-title", textContent: "Watch Time Cycle" }),
-        closeBtn
-      ),
       widget
     );
     wellbeingBackdrop.appendChild(modal);
