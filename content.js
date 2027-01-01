@@ -4,6 +4,7 @@
 
   const LOG = (...args) => console.log("[DevTube]", ...args);
   const {
+    UI_THEMES,
     TOPICS,
     MAJORS,
     STARTER_CHANNELS,
@@ -12,6 +13,7 @@
     parseDurationSeconds,
     scoreVideoLocal,
     getProfileRecommendedChannels,
+    interleaveVideos,
   } = window.DevTubeFilter;
 
   const FOCUS_SEC = 25 * 60;
@@ -215,34 +217,99 @@
     renderTimers();
   }
 
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const ICON_DEFS = {
+    play: [["polygon", { points: "6 4 20 12 6 20 6 4" }]],
+    pause: [
+      ["rect", { x: "6", y: "4", width: "4", height: "16" }],
+      ["rect", { x: "14", y: "4", width: "4", height: "16" }],
+    ],
+    reset: [
+      ["path", { d: "M3 12a9 9 0 1 0 3-6.7L3 8" }],
+      ["path", { d: "M3 3v5h5" }],
+    ],
+    swap: [
+      ["path", { d: "M7 10l-4 4 4 4" }],
+      ["path", { d: "M3 14h18" }],
+      ["path", { d: "M17 6l4 4-4 4" }],
+      ["path", { d: "M21 10H3" }],
+    ],
+    refresh: [
+      ["path", { d: "M21 12a9 9 0 1 1-2.64-6.36" }],
+      ["path", { d: "M21 3v6h-6" }],
+    ],
+    plus: [
+      ["path", { d: "M12 5v14" }],
+      ["path", { d: "M5 12h14" }],
+    ],
+  };
+
+  function svgIcon(name) {
+    const svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "1.5");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("class", "dt-icon");
+    const shapes = ICON_DEFS[name] || [];
+    for (const [tag, attrs] of shapes) {
+      const node = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+      svg.appendChild(node);
+    }
+    return svg;
+  }
+
+  function setButtonIcon(btn, iconName) {
+    clearEl(btn);
+    btn.appendChild(svgIcon(iconName));
+  }
+
   function createPomoWidget(extraId) {
+    const dot = h("span", { className: "dt-pomo-dot" });
     const label = h("span", { className: "dt-pomo-label" });
     const time = h("span", { className: "dt-pomo-time" });
-    const playBtn = h("button", {
-      type: "button",
-      className: "dt-pomo-btn",
-      title: "Start / Pause",
-      on: { click: () => toggleTimer() },
-    });
-    const resetBtn = h("button", {
-      type: "button",
-      className: "dt-pomo-btn",
-      title: "Reset timer",
-      textContent: "\u21ba",
-      on: { click: () => resetTimer() },
-    });
-    const modeBtn = h("button", {
-      type: "button",
-      className: "dt-pomo-btn",
-      title: "Switch Focus / Break",
-      textContent: "\u21c4",
-      on: { click: () => resetTimer(state.timer.mode === "focus" ? "break" : "focus") },
-    });
+    const playBtn = h(
+      "button",
+      {
+        type: "button",
+        className: "dt-pomo-btn",
+        title: "Start / Pause",
+        "aria-label": "Start or pause timer",
+        on: { click: () => toggleTimer() },
+      },
+      svgIcon("play")
+    );
+    const resetBtn = h(
+      "button",
+      {
+        type: "button",
+        className: "dt-pomo-btn",
+        title: "Reset timer",
+        "aria-label": "Reset timer",
+        on: { click: () => resetTimer() },
+      },
+      svgIcon("reset")
+    );
+    const modeBtn = h(
+      "button",
+      {
+        type: "button",
+        className: "dt-pomo-btn",
+        title: "Switch Focus / Break",
+        "aria-label": "Switch between focus and break",
+        on: { click: () => resetTimer(state.timer.mode === "focus" ? "break" : "focus") },
+      },
+      svgIcon("swap")
+    );
 
     const props = { className: "dt-pomo" };
     if (extraId) props.id = extraId;
-    const root = h("div", props, label, time, playBtn, resetBtn, modeBtn);
-    root._refs = { label, time, playBtn };
+    const root = h("div", props, dot, label, time, playBtn, resetBtn, modeBtn);
+    root._refs = { label, time, playBtn, lastIcon: "play" };
     return root;
   }
 
@@ -251,7 +318,11 @@
     const rem = getTimerRemainingSec();
     widget._refs.label.textContent = state.timer.mode === "focus" ? "Focus" : "Break";
     widget._refs.time.textContent = formatTimer(rem);
-    widget._refs.playBtn.textContent = state.timer.running ? "\u23f8" : "\u25b6";
+    const nextIcon = state.timer.running ? "pause" : "play";
+    if (widget._refs.lastIcon !== nextIcon) {
+      setButtonIcon(widget._refs.playBtn, nextIcon);
+      widget._refs.lastIcon = nextIcon;
+    }
     widget.classList.toggle("dt-pomo-running", state.timer.running && state.timer.mode === "focus");
     widget.classList.toggle("dt-pomo-break", state.timer.mode === "break");
   }
@@ -268,8 +339,8 @@
       saveTimer();
       if (feedEls.statusLine) {
         feedEls.statusLine.textContent = doneFocus
-          ? "Sprint complete! Take a 5m break."
-          : "Break over! Ready for your next focus sprint.";
+          ? "Sprint complete — take a 5m break"
+          : "Break over — ready for the next focus sprint";
       }
     }
 
@@ -326,68 +397,107 @@
   }
 
   // --- Custom Research Feed (Home page) ---
+  function syncTopClearance() {
+    if (!feedRoot || !feedRoot.isConnected) return;
+    const masthead = document.querySelector("#masthead-container") || document.querySelector("ytd-masthead");
+    const mastheadBottom = masthead ? Math.max(0, masthead.getBoundingClientRect().bottom) : 56;
+    const parentTop = feedRoot.parentElement ? feedRoot.parentElement.getBoundingClientRect().top : 0;
+    const offset = Math.max(0, Math.ceil(mastheadBottom - parentTop));
+    feedRoot.style.setProperty("--dt-masthead-offset", `${offset}px`);
+  }
+
   function buildFeedRoot() {
     if (feedRoot && feedRoot.isConnected) return feedRoot;
 
     const subtitle = h("div", {
       className: "dt-subtitle",
-      textContent: "Zero-quota RSS feed · CS, AI/ML, Cybersecurity & Research",
+      textContent: "CS & Engineering RSS feed",
     });
 
     const btnResearch = h("button", {
       type: "button",
-      className: "dt-mode-btn",
-      textContent: "Research Feed",
+      className: "dt-seg-btn",
+      textContent: "Feed",
       on: {
         click: () => updateSettings({ homeMode: "research" }),
       },
     });
     const btnFiltered = h("button", {
       type: "button",
-      className: "dt-mode-btn",
-      textContent: "Filtered YouTube",
+      className: "dt-seg-btn",
+      textContent: "Filtered YT",
       on: {
         click: () => updateSettings({ homeMode: "filtered" }),
       },
     });
 
-    const refreshBtn = h("button", {
-      type: "button",
-      className: "dt-btn",
-      textContent: "Refresh",
-      on: { click: () => loadFeed(true) },
-    });
+    const themeButtons = UI_THEMES.map((t) =>
+      h("button", {
+        type: "button",
+        className: "dt-seg-btn",
+        dataset: { theme: t.id },
+        title: t.label,
+        textContent: t.shortLabel,
+        on: {
+          click: () => updateSettings({ uiTheme: t.id }),
+        },
+      })
+    );
+
+    const refreshBtn = h(
+      "button",
+      {
+        type: "button",
+        className: "dt-btn dt-btn-icon",
+        title: "Refresh feeds",
+        "aria-label": "Refresh feeds",
+        on: { click: () => loadFeed(true) },
+      },
+      svgIcon("refresh")
+    );
 
     const catalogBtn = h("button", {
       type: "button",
       className: "dt-btn",
-      textContent: "Study Catalog (361)",
+      textContent: "Catalog (361)",
       on: { click: () => openCatalogModal() },
     });
 
-    const addToggleBtn = h("button", {
+    const addToggleBtn = h(
+      "button",
+      {
+        type: "button",
+        className: "dt-btn dt-btn-primary",
+        on: {
+          click: () => {
+            state.addOpen = !state.addOpen;
+            feedEls.addBar.classList.toggle("dt-hidden", !state.addOpen);
+          },
+        },
+      },
+      svgIcon("plus"),
+      "Channel"
+    );
+
+    const pomoWidget = createPomoWidget();
+
+    const orderBtn = h("button", {
       type: "button",
-      className: "dt-btn dt-btn-accent",
-      textContent: "+ Add Channel",
+      className: "dt-btn dt-order-btn",
+      textContent: "Order: Balanced",
+      title: "Toggle between interleaved Balanced order and chronological Newest first",
       on: {
         click: () => {
-          state.addOpen = !state.addOpen;
-          feedEls.addBar.classList.toggle("dt-hidden", !state.addOpen);
+          const next = (state.settings.feedOrder || "balanced") === "balanced" ? "newest" : "balanced";
+          updateSettings({ feedOrder: next });
         },
       },
     });
 
-    const statPill = h("span", {
-      className: "dt-stat-pill",
-      textContent: `Blocked: ${state.sessionBlocked}`,
-    });
-
-    const pomoWidget = createPomoWidget();
-
     const searchInput = h("input", {
       type: "search",
       className: "dt-input dt-search",
-      placeholder: "Filter feed titles or channels...",
+      placeholder: "Filter feed",
       on: {
         input: () => {
           state.search = searchInput.value;
@@ -401,7 +511,7 @@
     const addInput = h("input", {
       type: "text",
       className: "dt-input dt-add-input",
-      placeholder: "Paste @handle, YouTube channel URL, or UC... ID",
+      placeholder: "@handle, channel URL, or UC ID",
     });
     const addTopic = h(
       "select",
@@ -411,7 +521,7 @@
     const addMsg = h("span", { className: "dt-add-msg" });
     const addSaveBtn = h("button", {
       type: "button",
-      className: "dt-btn dt-btn-accent",
+      className: "dt-btn dt-btn-primary",
       textContent: "Add",
       on: { click: () => handleAddChannel() },
     });
@@ -427,9 +537,9 @@
     const statusLine = h("div", { className: "dt-status", textContent: "" });
     const grid = h("div", { className: "dt-grid" });
 
-    feedRoot = h(
-      "section",
-      { id: "dt-feed-root" },
+    const shell = h(
+      "div",
+      { className: "dt-shell" },
       h(
         "div",
         { className: "dt-header" },
@@ -437,32 +547,40 @@
           "div",
           { className: "dt-brand" },
           h("div", { className: "dt-brand-badge", textContent: ">_" }),
-          h("div", null, h("div", { className: "dt-title", textContent: "DevTube" }), subtitle)
+          h("div", { className: "dt-brand-text" }, h("div", { className: "dt-title", textContent: "DevTube" }), subtitle)
         ),
         h(
           "div",
           { className: "dt-header-actions" },
-          h("div", { className: "dt-mode-switch" }, btnResearch, btnFiltered),
+          h("div", { className: "dt-seg", role: "group", "aria-label": "Home mode" }, btnResearch, btnFiltered),
+          h("div", { className: "dt-seg", role: "group", "aria-label": "UI layout" }, ...themeButtons),
           pomoWidget,
           catalogBtn,
           refreshBtn,
-          addToggleBtn,
-          statPill
+          addToggleBtn
         )
       ),
-      h("div", { className: "dt-controls" }, pills, searchInput),
+      h(
+        "div",
+        { className: "dt-controls" },
+        pills,
+        h("div", { className: "dt-controls-right" }, orderBtn, searchInput)
+      ),
       addBar,
       statusLine,
       grid
     );
 
+    feedRoot = h("section", { id: "dt-feed-root", dataset: { ui: "youtube" } }, shell);
+
     feedEls = {
       subtitle,
       btnResearch,
       btnFiltered,
+      themeButtons,
       refreshBtn,
       pomoWidget,
-      statPill,
+      orderBtn,
       pills,
       addBar,
       addInput,
@@ -480,29 +598,29 @@
     const raw = feedEls.addInput.value.trim();
     const topic = feedEls.addTopic.value || TOPICS[0];
     if (!raw) {
-      feedEls.addMsg.textContent = "Enter a channel @handle or URL first.";
+      feedEls.addMsg.textContent = "Enter a @handle or URL";
       return;
     }
     feedEls.addSaveBtn.disabled = true;
-    feedEls.addMsg.textContent = "Resolving channel ID & checking RSS...";
+    feedEls.addMsg.textContent = "Resolving channel & checking RSS";
 
     const res = await sendBg({ type: "RESOLVE_CHANNEL", input: raw, topic });
     feedEls.addSaveBtn.disabled = false;
 
     if (!res?.ok || !res.channel) {
-      feedEls.addMsg.textContent = res?.error || "Could not add channel.";
+      feedEls.addMsg.textContent = res?.error || "Could not add channel";
       return;
     }
 
     if (state.channels.some((c) => c.id === res.channel.id)) {
-      feedEls.addMsg.textContent = `${res.channel.name} is already in your feed.`;
+      feedEls.addMsg.textContent = `${res.channel.name} is already in your feed`;
       return;
     }
 
     state.channels.push(res.channel);
     await storageSet({ devtubeChannels: state.channels });
     feedEls.addInput.value = "";
-    feedEls.addMsg.textContent = `Added ${res.channel.name} (${topic})!`;
+    feedEls.addMsg.textContent = `Added ${res.channel.name} (${topic})`;
     await loadFeed(true);
   }
 
@@ -547,8 +665,8 @@
 
     const applyRecBtn = h("button", {
       type: "button",
-      className: "dt-btn dt-btn-accent",
-      textContent: "Apply Suggested (24)",
+      className: "dt-btn dt-btn-primary",
+      textContent: "Apply suggested (24)",
       on: { click: () => applyRecommendedForProfile() },
     });
 
@@ -590,7 +708,7 @@
     const search = h("input", {
       type: "search",
       className: "dt-input dt-search",
-      placeholder: "Search channels or @handles...",
+      placeholder: "Search channels",
       on: {
         input: () => {
           state.catalogSearch = search.value;
@@ -600,7 +718,7 @@
     });
     const warnBar = h("div", {
       className: "dt-cat-warn dt-hidden",
-      textContent: "Tip: Keeping 40 or fewer active feeds keeps RSS refreshes fast on low-RAM PCs.",
+      textContent: "Tip: Keeping 40 or fewer active feeds keeps RSS refreshes fast on low-RAM PCs",
     });
     const grid = h("div", { className: "dt-cat-grid" });
 
@@ -675,7 +793,7 @@
     await storageSet({ devtubeChannels: state.channels });
     renderFeedHeaderState();
     renderCatalogGrid();
-    catalogEls.subtitle.textContent = `Applied ${state.channels.length} suggested channels for your profile!`;
+    catalogEls.subtitle.textContent = `Applied ${state.channels.length} suggested channels for your profile`;
     if (isHomePage() && state.settings.homeMode === "research") loadFeed(true);
   }
 
@@ -779,7 +897,7 @@
 
     if (!list.length) {
       catalogEls.grid.appendChild(
-        h("div", { className: "dt-empty", textContent: state.catalog.length ? "No channels match your filter." : "Catalog could not be loaded." })
+        h("div", { className: "dt-empty", textContent: state.catalog.length ? "No channels match your filter" : "Catalog could not be loaded" })
       );
       return;
     }
@@ -819,22 +937,37 @@
     catalogEls.grid.appendChild(frag);
   }
 
+  function getActiveUiTheme() {
+    const t = state.settings.uiTheme;
+    return t === "desk" || t === "syllabus" || t === "youtube" ? t : "youtube";
+  }
+
   function renderFeedHeaderState() {
     if (!feedRoot || !feedEls.btnResearch) return;
+    const uiTheme = getActiveUiTheme();
+    feedRoot.dataset.ui = uiTheme;
+    document.documentElement.dataset.dtUi = uiTheme;
     feedEls.btnResearch.classList.toggle("dt-active", state.settings.homeMode === "research");
     feedEls.btnFiltered.classList.toggle("dt-active", state.settings.homeMode === "filtered");
-    feedEls.statPill.textContent = `Blocked: ${state.sessionBlocked}`;
+    if (Array.isArray(feedEls.themeButtons)) {
+      for (const btn of feedEls.themeButtons) {
+        btn.classList.toggle("dt-active", btn.dataset.theme === uiTheme);
+      }
+    }
+    if (feedEls.orderBtn) {
+      const balanced = (state.settings.feedOrder || "balanced") === "balanced";
+      feedEls.orderBtn.textContent = balanced ? "Order: Balanced" : "Order: Newest";
+    }
     const major = getMajorById(state.settings.major);
-    const trackText = (state.settings.tracks && state.settings.tracks.length ? state.settings.tracks : major.defaultTracks).join(" + ");
-    feedEls.subtitle.textContent = `Major: ${major.shortLabel} · Tracks: ${trackText} · ${state.channels.length} active feeds`;
+    feedEls.subtitle.textContent = `${major.shortLabel} · ${state.channels.length} feeds · ${state.sessionBlocked} blocked`;
   }
 
   function renderFeedPills() {
     if (!feedEls.pills) return;
     clearEl(feedEls.pills);
-    const list = ["All", `Study Queue (${state.queue.length})`, ...TOPICS];
+    const list = ["All", `Queue (${state.queue.length})`, ...TOPICS];
     for (const label of list) {
-      const key = label.startsWith("Study Queue") ? "Study Queue" : label;
+      const key = label.startsWith("Queue") ? "Study Queue" : label;
       const btn = h("button", {
         type: "button",
         className: `dt-pill${state.activeTopic === key ? " dt-active" : ""}`,
@@ -858,7 +991,7 @@
     const queueIds = new Set(state.queue.map((q) => q.id));
     const q = state.search.trim().toLowerCase();
     const baseList = state.activeTopic === "Study Queue" ? state.queue : state.videos;
-    const filtered = baseList.filter((v) => {
+    const filteredRaw = baseList.filter((v) => {
       if (state.activeTopic !== "All" && state.activeTopic !== "Study Queue" && v.topic !== state.activeTopic) {
         return false;
       }
@@ -870,15 +1003,20 @@
       );
     });
 
+    const filtered =
+      state.activeTopic !== "Study Queue" && (state.settings.feedOrder || "balanced") === "balanced"
+        ? interleaveVideos(filteredRaw, 2)
+        : filteredRaw;
+
     if (filtered.length === 0) {
       feedEls.grid.appendChild(
         h("div", {
           className: "dt-empty",
           textContent: state.activeTopic === "Study Queue"
-            ? "Your Study Queue is empty. Click + Queue on any lecture card to save it here."
+            ? "Your study queue is empty — click + Queue on any lecture to save it here"
             : state.loadingFeed
-              ? "Loading fresh CS, AI/ML & Research videos..."
-              : "No matching videos found. Try another topic or click Refresh.",
+              ? "Loading CS, AI/ML & research videos"
+              : "No matching videos — try another track or refresh",
         })
       );
       return;
@@ -891,7 +1029,7 @@
       const queueBtn = h("button", {
         type: "button",
         className: `dt-queue-btn${isQueued ? " dt-queued" : ""}`,
-        textContent: isQueued ? "Queued \u2713" : "+ Queue",
+        textContent: isQueued ? "Queued" : "+ Queue",
         on: {
           click: (e) => {
             e.preventDefault();
@@ -909,22 +1047,31 @@
         h(
           "div",
           { className: "dt-thumb-wrap" },
-          thumbUrl ? h("img", { className: "dt-thumb", src: thumbUrl, alt: "", loading: "lazy" }) : null,
-          h("span", { className: "dt-topic-tag", textContent: v.topic })
+          thumbUrl ? h("img", { className: "dt-thumb", src: thumbUrl, alt: "", loading: "lazy" }) : null
         ),
         h(
           "div",
           { className: "dt-card-body" },
-          h("div", { className: "dt-card-title", textContent: v.title }),
           h(
             "div",
-            { className: "dt-card-footer" },
+            { className: "dt-card-main" },
+            h("div", { className: "dt-card-title", textContent: v.title }),
             h(
               "div",
-              { className: "dt-card-meta", style: "flex:1;min-width:0" },
+              { className: "dt-card-sub" },
               h("span", { className: "dt-card-channel", textContent: v.channelName }),
-              h("span", { className: "dt-card-time", textContent: timeAgo(v.published) })
-            ),
+              h(
+                "span",
+                { className: "dt-card-track" },
+                h("span", { className: "dt-track-dot" }),
+                v.topic
+              )
+            )
+          ),
+          h(
+            "div",
+            { className: "dt-card-aside" },
+            h("span", { className: "dt-card-time", textContent: timeAgo(v.published) }),
             queueBtn
           )
         )
@@ -938,7 +1085,7 @@
     if (state.loadingFeed) return;
     state.loadingFeed = true;
     if (feedEls.refreshBtn) feedEls.refreshBtn.disabled = true;
-    if (feedEls.statusLine) feedEls.statusLine.textContent = "Fetching latest CS / AI / ML / Research uploads...";
+    if (feedEls.statusLine) feedEls.statusLine.textContent = "Fetching latest CS, AI/ML & research uploads";
     renderFeedGrid();
 
     const res = await sendBg({
@@ -963,8 +1110,9 @@
     state.updatedAt = res.updatedAt || Date.now();
     if (feedEls.statusLine) {
       const errNote = res.errors?.length ? ` · ${res.errors.length} channel(s) skipped` : "";
-      const cacheNote = res.cached ? " (cached)" : "";
-      feedEls.statusLine.textContent = `${state.videos.length} videos from ${state.channels.length} channels${cacheNote}${errNote}`;
+      const cacheNote = res.cached ? " · cached" : "";
+      const orderNote = (state.settings.feedOrder || "balanced") === "balanced" ? " · balanced" : " · newest";
+      feedEls.statusLine.textContent = `${state.videos.length} videos · ${state.channels.length} channels${orderNote}${cacheNote}${errNote}`;
     }
     renderFeedGrid();
   }
@@ -985,6 +1133,7 @@
     if (!root.isConnected || root.parentNode !== host) {
       host.prepend(root);
     }
+    syncTopClearance();
     renderFeedHeaderState();
     renderFeedPills();
     if (state.videos.length === 0 && !state.loadingFeed) {
@@ -1032,7 +1181,7 @@
     if (key && !state.blockedIds.has(key)) {
       state.blockedIds.add(key);
       state.sessionBlocked = state.blockedIds.size;
-      if (feedEls.statPill) feedEls.statPill.textContent = `Blocked: ${state.sessionBlocked}`;
+      renderFeedHeaderState();
     }
   }
 
@@ -1205,7 +1354,8 @@
     applyAll();
     startObserver();
     setInterval(renderTimers, 1000);
-    LOG("Loaded v1.2.0 (3-Layer Focus Workstation, Pomodoro, Queue, Calm Mode, Trusted-Types-safe).");
+    window.addEventListener("resize", syncTopClearance);
+    LOG("Loaded v1.3.0 (3 UI modes, balanced interleaving, masthead clearance fix, Trusted-Types-safe)");
   }
 
   if (typeof chrome !== "undefined" && chrome?.storage?.onChanged) {

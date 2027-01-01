@@ -5,202 +5,257 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DevTube</title>
   <style>
+    :root {
+      --bg: #141415;
+      --surface: #19191b;
+      --raised: #232325;
+      --hover: #2c2c30;
+      --border: rgba(237, 237, 237, 0.08);
+      --border-strong: rgba(237, 237, 237, 0.16);
+      --text: #ededed;
+      --text-secondary: #a1a1a6;
+      --text-muted: #85858b;
+      --accent: #38bdf8;
+      --positive: #4cc38a;
+      --negative: #e5484d;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      width: 356px;
-      background: #0b0d12;
-      color: #f1f5f9;
+      width: 360px;
+      background: var(--bg);
+      color: var(--text);
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      font-size: 12.5px;
-      padding: 14px;
+      font-size: 13px;
+      line-height: 18px;
+      padding: 16px;
+    }
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
     .header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 11px;
-      padding-bottom: 9px;
-      border-bottom: 1px solid #1e2433;
+      gap: 12px;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
     }
-    .brand { display: flex; align-items: center; gap: 9px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
     .mark {
       width: 28px;
       height: 28px;
-      border-radius: 7px;
-      background: linear-gradient(145deg, #1e293b, #0f172a);
-      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 6px;
+      background: var(--raised);
+      border: 1px solid var(--border-strong);
       display: grid;
       place-items: center;
-      color: #38bdf8;
-      font-weight: 800;
+      font-family: var(--mono);
+      color: var(--text);
+      font-weight: 500;
       font-size: 12px;
+      line-height: 1;
     }
-    h1 { font-size: 14.5px; font-weight: 700; line-height: 1.1; }
-    .sub { font-size: 10.5px; color: #94a3b8; margin-top: 2px; }
+    h1 { font-size: 15px; font-weight: 500; line-height: 18px; }
+    .sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; line-height: 16px; }
     .stat {
-      padding: 4px 8px;
-      border-radius: 999px;
-      background: rgba(52, 211, 153, 0.12);
-      border: 1px solid rgba(52, 211, 153, 0.35);
-      color: #6ee7b7;
-      font-size: 10.5px;
-      font-weight: 600;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
     .tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
-      margin-bottom: 11px;
-      background: #13161f;
-      padding: 3px;
+      gap: 2px;
+      margin-bottom: 12px;
+      background: var(--surface);
+      padding: 2px;
       border-radius: 8px;
-      border: 1px solid #202636;
+      border: 1px solid var(--border);
     }
     .tab {
-      padding: 6px 4px;
+      height: 28px;
       border: none;
       border-radius: 6px;
       background: transparent;
-      color: #94a3b8;
-      font-size: 11.5px;
-      font-weight: 600;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
       cursor: pointer;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease);
     }
+    .tab:hover { color: var(--text); }
     .tab.active {
-      background: #38bdf8;
-      color: #0b0d12;
+      background: var(--raised);
+      color: var(--text);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
-    .panel { display: none; flex-direction: column; gap: 7px; }
+    .panel { display: none; flex-direction: column; gap: 8px; }
     .panel.active { display: flex; }
     .profile-box {
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      padding: 9px;
-      border-radius: 9px;
-      background: #101521;
-      border: 1px solid #243047;
+      gap: 8px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
     }
     .profile-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 11px;
-      font-weight: 700;
-      color: #7dd3fc;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
     }
     .chips {
       display: flex;
       flex-wrap: wrap;
-      gap: 4px;
+      gap: 6px;
     }
     .chip {
-      padding: 4px 8px;
-      border-radius: 999px;
-      border: 1px solid #28324a;
-      background: #141926;
-      color: #cbd5e1;
-      font-size: 10.5px;
-      font-weight: 600;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
       cursor: pointer;
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease);
     }
+    .chip:hover { color: var(--text); border-color: var(--border-strong); }
     .chip.active {
-      background: rgba(56, 189, 248, 0.22);
-      border-color: #38bdf8;
-      color: #e0f2fe;
+      background: var(--raised);
+      border-color: var(--accent);
+      color: var(--text);
     }
-    .toggle-row {
+    .group {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 6px 9px;
-      border-radius: 8px;
-      background: #13161f;
-      border: 1px solid #202636;
-      cursor: pointer;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      overflow: hidden;
     }
-    .toggle-row span { color: #e2e8f0; font-size: 12px; }
-    .toggle-row input { accent-color: #38bdf8; width: 15px; height: 15px; cursor: pointer; }
+    .toggle-row,
     .mode-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 6px 9px;
-      border-radius: 8px;
-      background: #13161f;
-      border: 1px solid #202636;
-      gap: 8px;
+      gap: 12px;
+      min-height: 36px;
+      padding: 6px 12px;
+      border-bottom: 1px solid var(--border);
     }
+    .toggle-row:last-child,
+    .mode-row:last-child {
+      border-bottom: none;
+    }
+    .toggle-row { cursor: pointer; }
+    .toggle-row span,
+    .mode-row span { color: var(--text); font-size: 13px; }
+    .toggle-row input { accent-color: var(--accent); width: 16px; height: 16px; cursor: pointer; }
     select, input[type="text"], input[type="password"] {
-      background: #0f131c;
-      border: 1px solid #2a3245;
-      border-radius: 7px;
-      color: #f1f5f9;
-      font-size: 11.5px;
-      padding: 6px 8px;
+      height: 32px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 12px;
+      padding: 0 8px;
       outline: none;
+      transition: border-color 140ms var(--ease);
     }
-    select:focus, input:focus { border-color: #38bdf8; }
-    .add-row { display: flex; gap: 5px; }
+    .mode-row select { height: 28px; max-width: 172px; }
+    select:focus, input:focus { border-color: var(--border-strong); }
+    input::placeholder { color: var(--text-muted); }
+    .add-row { display: flex; gap: 8px; }
     .add-row input { flex: 1; min-width: 0; }
     .btn {
-      padding: 7px 10px;
-      border-radius: 7px;
-      border: 1px solid #283044;
-      background: #13161f;
-      color: #e2e8f0;
-      font-size: 11.5px;
-      font-weight: 600;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
       cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease);
     }
-    .btn:hover:not(:disabled) { border-color: #38bdf8; background: #1a2030; }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-accent { background: #0284c7; border-color: #38bdf8; color: #f8fafc; }
-    .btn-accent:hover:not(:disabled) { background: #0369a1; }
+    .btn:hover:not(:disabled) { border-color: var(--border-strong); background: var(--raised); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .btn-primary {
+      background: #ededed;
+      border-color: #ededed;
+      color: #141415;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: #dcdce0;
+      border-color: #dcdce0;
+    }
     .btn-mini {
-      padding: 3px 7px;
-      font-size: 10px;
-      border-radius: 5px;
+      height: 24px;
+      padding: 0 8px;
+      font-size: 12px;
+      border-radius: 6px;
     }
     .chan-list {
       max-height: 200px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
     }
     .chan-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 6px 8px;
-      border-radius: 7px;
-      background: #13161f;
-      border: 1px solid #202636;
-      gap: 6px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
     }
+    .chan-item:last-child { border-bottom: none; }
     .chan-meta { min-width: 0; }
-    .chan-name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .chan-topic { font-size: 10px; color: #7dd3fc; }
+    .chan-name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chan-topic { font-family: var(--mono); font-size: 12px; color: var(--text-muted); }
     .remove-btn {
       border: none;
       background: transparent;
-      color: #94a3b8;
-      font-size: 15px;
+      color: var(--text-muted);
+      font-size: 16px;
+      line-height: 1;
       cursor: pointer;
-      padding: 0 4px;
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
     }
-    .remove-btn:hover { color: #f87171; }
+    .remove-btn:hover { background: var(--raised); color: var(--negative); }
     .note {
-      font-size: 11px;
-      color: #94a3b8;
-      line-height: 1.4;
-      background: #13161f;
-      border: 1px solid #202636;
-      border-radius: 8px;
-      padding: 8px 9px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
     }
-    .msg { font-size: 11px; color: #7dd3fc; min-height: 14px; }
+    .note code { font-family: var(--mono); color: var(--text); }
+    .msg { font-family: var(--mono); font-size: 12px; color: var(--text-secondary); min-height: 16px; }
   </style>
 </head>
 <body>
@@ -208,11 +263,11 @@
     <div class="brand">
       <div class="mark">&gt;_</div>
       <div>
-        <h1>DevTube v1.2</h1>
-        <div class="sub">3-Layer CS &amp; Engineering Focus</div>
+        <h1>DevTube v1.3</h1>
+        <div class="sub">CS &amp; Engineering Focus</div>
       </div>
     </div>
-    <span class="stat" id="blocked-stat">Blocked: 0</span>
+    <span class="stat" id="blocked-stat">0 blocked</span>
   </div>
 
   <div class="tabs">
@@ -224,66 +279,87 @@
   <section class="panel active" id="panel-focus">
     <div class="profile-box">
       <div class="profile-head">
-        <span>Your Major</span>
-        <button class="btn btn-mini" id="apply-major-defaults" type="button">Apply Defaults</button>
+        <span>Major</span>
+        <button class="btn btn-mini" id="apply-major-defaults" type="button">Apply defaults</button>
       </div>
       <select id="opt-major"></select>
-      <div class="profile-head"><span>Combined Tracks</span></div>
+      <div class="profile-head"><span>Combined tracks</span></div>
       <div class="chips" id="opt-tracks"></div>
-      <button class="btn btn-accent" id="suggest-profile" type="button">Suggest Channels for My Profile</button>
+      <button class="btn btn-primary" id="suggest-profile" type="button">Suggest channels</button>
     </div>
 
-    <label class="toggle-row"><span>Enable DevTube</span><input type="checkbox" id="opt-enabled" /></label>
-    <div class="mode-row">
-      <span>Home page mode</span>
-      <select id="opt-homeMode">
-        <option value="research">Research Feed (RSS)</option>
-        <option value="filtered">Filtered YouTube</option>
-      </select>
+    <div class="group">
+      <label class="toggle-row"><span>Enable DevTube</span><input type="checkbox" id="opt-enabled" /></label>
+      <div class="mode-row">
+        <span>Home mode</span>
+        <select id="opt-homeMode">
+          <option value="research">Research Feed (RSS)</option>
+          <option value="filtered">Filtered YouTube</option>
+        </select>
+      </div>
+      <div class="mode-row">
+        <span>UI layout</span>
+        <select id="opt-uiTheme">
+          <option value="youtube">Normal YouTube</option>
+          <option value="desk">Research Desk</option>
+          <option value="syllabus">Syllabus List</option>
+        </select>
+      </div>
+      <div class="mode-row">
+        <span>Feed order</span>
+        <select id="opt-feedOrder">
+          <option value="balanced">Balanced (interleaved)</option>
+          <option value="newest">Newest first</option>
+        </select>
+      </div>
+      <div class="mode-row">
+        <span>Min video length</span>
+        <select id="opt-minDurationMin">
+          <option value="0">Off</option>
+          <option value="2">2+ min</option>
+          <option value="5">5+ min</option>
+          <option value="10">10+ min</option>
+        </select>
+      </div>
     </div>
-    <label class="toggle-row"><span>Hide YouTube Shorts</span><input type="checkbox" id="opt-hideShorts" /></label>
-    <label class="toggle-row"><span>Redirect /shorts/ to Home</span><input type="checkbox" id="opt-blockShortsUrl" /></label>
-    <label class="toggle-row"><span>Hide Music Mixes / Radios</span><input type="checkbox" id="opt-hideMixes" /></label>
-    <label class="toggle-row"><span>Calm Greyscale Thumbnails</span><input type="checkbox" id="opt-calmThumbnails" /></label>
-    <label class="toggle-row"><span>Disable Autoplay</span><input type="checkbox" id="opt-disableAutoplay" /></label>
-    <label class="toggle-row"><span>Block Non-Track Suggestions</span><input type="checkbox" id="opt-filterSuggestions" /></label>
-    <label class="toggle-row"><span>Strict Profile-Only Mode</span><input type="checkbox" id="opt-strictMode" /></label>
-    <div class="mode-row">
-      <span>Min video length</span>
-      <select id="opt-minDurationMin">
-        <option value="0">Off</option>
-        <option value="2">2+ min</option>
-        <option value="5">5+ min</option>
-        <option value="10">10+ min</option>
-      </select>
+
+    <div class="group">
+      <label class="toggle-row"><span>Hide Shorts</span><input type="checkbox" id="opt-hideShorts" /></label>
+      <label class="toggle-row"><span>Redirect /shorts/ to Home</span><input type="checkbox" id="opt-blockShortsUrl" /></label>
+      <label class="toggle-row"><span>Hide Music Mixes</span><input type="checkbox" id="opt-hideMixes" /></label>
+      <label class="toggle-row"><span>Calm greyscale thumbnails</span><input type="checkbox" id="opt-calmThumbnails" /></label>
+      <label class="toggle-row"><span>Disable autoplay</span><input type="checkbox" id="opt-disableAutoplay" /></label>
+      <label class="toggle-row"><span>Block non-track suggestions</span><input type="checkbox" id="opt-filterSuggestions" /></label>
+      <label class="toggle-row"><span>Strict profile-only mode</span><input type="checkbox" id="opt-strictMode" /></label>
+      <label class="toggle-row"><span>Hide watch sidebar</span><input type="checkbox" id="opt-hideWatchSidebar" /></label>
+      <label class="toggle-row"><span>Hide end-screen cards</span><input type="checkbox" id="opt-hideEndScreens" /></label>
+      <label class="toggle-row"><span>Hide live chat</span><input type="checkbox" id="opt-hideLiveChat" /></label>
+      <label class="toggle-row"><span>Hide notification badge</span><input type="checkbox" id="opt-hideNotifBadge" /></label>
+      <label class="toggle-row"><span>Hide comments</span><input type="checkbox" id="opt-hideComments" /></label>
     </div>
-    <label class="toggle-row"><span>Hide Watch Sidebar</span><input type="checkbox" id="opt-hideWatchSidebar" /></label>
-    <label class="toggle-row"><span>Hide End-Screen Cards</span><input type="checkbox" id="opt-hideEndScreens" /></label>
-    <label class="toggle-row"><span>Hide Live Chat</span><input type="checkbox" id="opt-hideLiveChat" /></label>
-    <label class="toggle-row"><span>Hide Notification Badge</span><input type="checkbox" id="opt-hideNotifBadge" /></label>
-    <label class="toggle-row"><span>Hide Comments</span><input type="checkbox" id="opt-hideComments" /></label>
+
     <div class="profile-box">
-      <div class="profile-head"><span>Custom Rules (comma-separated)</span></div>
-      <input type="text" id="opt-customBlockWords" placeholder="Block words: e.g. prank, highlights, shorts" />
-      <input type="text" id="opt-customAllowWords" placeholder="Allow words: e.g. bci, eeg, rust, ros2" />
+      <div class="profile-head"><span>Custom rules (comma-separated)</span></div>
+      <input type="text" id="opt-customBlockWords" placeholder="Block: prank, highlights, shorts" />
+      <input type="text" id="opt-customAllowWords" placeholder="Allow: bci, eeg, rust, ros2" />
     </div>
   </section>
 
   <section class="panel" id="panel-channels">
     <div class="note">
-      Browse all <strong>361 verified channels</strong> across 8 engineering tracks by clicking <strong>Study Catalog (361)</strong> on DevTube Home. Active feeds: <strong id="ch-count">12</strong>
+      Browse 361 verified channels across 8 engineering tracks from <strong>Catalog (361)</strong> on DevTube Home. Active feeds: <strong id="ch-count">12</strong>
     </div>
     <div class="add-row">
       <input type="text" id="ch-input" placeholder="@handle or channel URL" />
       <select id="ch-topic"></select>
     </div>
     <div class="add-row">
-      <button class="btn btn-accent" id="ch-add" style="flex:1">Add Channel</button>
-      <button class="btn" id="ch-reset">Reset Defaults</button>
+      <button class="btn btn-primary" id="ch-add" style="flex:1">Add channel</button>
+      <button class="btn" id="ch-reset">Reset defaults</button>
     </div>
     <div class="add-row">
-      <button class="btn" id="prof-export" style="flex:1">Export Profile JSON</button>
-      <button class="btn" id="prof-import" style="flex:1">Import Profile JSON</button>
+      <button class="btn" id="prof-export" style="flex:1">Export JSON</button>
+      <button class="btn" id="prof-import" style="flex:1">Import JSON</button>
       <input type="file" id="prof-import-file" accept=".json,application/json" style="display:none" />
     </div>
     <div class="msg" id="ch-msg"></div>
@@ -292,13 +368,15 @@
 
   <section class="panel" id="panel-ai">
     <div class="note">
-      <strong>Isolated in Service Worker:</strong> Your Gemini API key is stored only in <code>chrome.storage.local</code> and read only by <code>background.js</code>. Prompts adapt automatically to your Major + Combined Tracks.
+      Your Gemini API key is stored only in <code>chrome.storage.local</code> and read only by <code>background.js</code>. Prompts adapt automatically to your major and combined tracks.
     </div>
-    <label class="toggle-row"><span>Enable Gemini AI Filter</span><input type="checkbox" id="opt-aiEnabled" /></label>
-    <input type="password" id="ai-key" placeholder="Gemini API key (AIza...)" />
+    <div class="group">
+      <label class="toggle-row"><span>Enable Gemini filter</span><input type="checkbox" id="opt-aiEnabled" /></label>
+    </div>
+    <input type="password" id="ai-key" placeholder="Gemini API key" />
     <div class="add-row">
-      <button class="btn btn-accent" id="ai-save" style="flex:1">Save Key</button>
-      <button class="btn" id="ai-clear-cache">Clear Cache</button>
+      <button class="btn btn-primary" id="ai-save" style="flex:1">Save key</button>
+      <button class="btn" id="ai-clear-cache">Clear cache</button>
     </div>
     <div class="msg" id="ai-msg"></div>
   </section>

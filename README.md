@@ -6,7 +6,7 @@
 
 **Turn YouTube into a distraction-free CS, AI/ML, Cybersecurity & Engineering study workstation — zero quotas, zero fluff, isolated AI filtering.**
 
-[![Version](https://img.shields.io/badge/version-v1.2.0-38bdf8?style=flat-square)](manifest.json)
+[![Version](https://img.shields.io/badge/version-v1.3.0-38bdf8?style=flat-square)](manifest.json)
 [![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-2563eb?style=flat-square)](manifest.json)
 [![Study Catalog](https://img.shields.io/badge/catalog-361%20Verified%20Channels-22c55e?style=flat-square)](catalog.json)
 [![Trusted Types Safe](https://img.shields.io/badge/CSP-Trusted%20Types%20Safe-0ea5e9?style=flat-square)](#security--privacy)
@@ -31,7 +31,7 @@
 
 ## DevTube vs Other YouTube Focus Extensions
 
-| Feature | **DevTube v1.2** | Unhook | BlockTube | PocketTube | DF Tube | Dehook |
+| Feature | **DevTube v1.3** | Unhook | BlockTube | PocketTube | DF Tube | Dehook |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | Actively maintained (MV3) | **Yes** | Yes | Often lags | Yes | Removed | Yes |
 | Instant UI debloater (Shorts, Mixes, Sidebar, Chat, Badge) | **Yes** | Yes | Partial | No | Legacy | Partial |
@@ -40,6 +40,8 @@
 | Min-duration & custom allow/block keyword rules | **Yes** | No | Yes | No | No | Partial |
 | Semantic AI filter (clickbait-proof, **isolated key**) | **Yes** | No | No | No | No | Paid |
 | Zero-quota Custom RSS Research Feed | **Yes** | No | No | No | No | No |
+| **3 selectable UI layouts** (Normal YouTube / Research Desk / Syllabus List) | **Yes** | No | No | No | No | No |
+| Balanced feed interleaving (caps bulk playlist floods) | **Yes** | No | No | No | No | No |
 | Major + Combined Engineering Tracks (**361 channels**) | **Yes** | No | No | Manual folders | No | No |
 | Built-in Pomodoro timer + persistent Study Queue | **Yes** | No | No | No | No | No |
 | Portable Profile JSON export/import (no secrets) | **Yes** | No | Yes | Partial | No | No |
@@ -55,6 +57,7 @@
 2. **Major + Combined Multi-Track Custom RSS Feed (`361` Verified Channels)**
    - Pick your **Major** (`CS / CSE`, `AI & DS`, `CybS`, `Robotics`, `EEE`, `Mechanics`, `Other Engineering`) and combine **any tracks** (`CS & DSA`, `AI / ML`, `WebDev`, `CybS`, `Robotics`, `EEE`, `Mechanics`, `Other Engineering`).
    - DevTube dynamically builds a balanced lineup (`Suggested for You` + **Apply Suggested (24)**) using YouTube's public **Atom RSS feeds** (zero OAuth, zero API quota).
+   - Switch between **3 UI layouts** in one click: **Normal YouTube** (frameless native-feeling grid, default), **Research Desk** (neutral graphite studio cards), and **Syllabus List** (compact horizontal lecture rows). Toggle **Order: Balanced / Newest** to keep bulk course uploads from flooding your feed.
 3. **Hybrid Non-Tech Suggestion Blocker (Local Rules + Isolated Gemini AI)**
    - Real-time `MutationObserver` applies custom blocked keywords, built-in non-tech blacklist (catches clickbait like *"AI Asks Shiva, Jesus & Buddha"*), minimum video length, custom allowed keywords, and active track matching.
    - Optional **Gemini 2.5 Flash** semantic check runs strictly inside the MV3 `background.js` service worker with profile-namespaced caching.
@@ -76,7 +79,7 @@ flowchart LR
 
 ## Quick Install (Load Unpacked)
 
-1. Download **`devtube-v1.2.0.zip`** from the [latest Release](https://github.com/Srg719/DevTube/releases/latest) (and unzip), **or** clone:
+1. Download **`devtube-v1.3.0.zip`** from the [latest Release](https://github.com/Srg719/DevTube/releases/latest) (and unzip), **or** clone:
    ```bash
    git clone https://github.com/Srg719/DevTube.git
    ```
@@ -100,7 +103,7 @@ flowchart LR
 
 ```text
 devtube/
-├── manifest.json   # Manifest V3 config (v1.2.0)
+├── manifest.json   # Manifest V3 config (v1.3.0)
 ├── background.js   # Service worker: Atom RSS parser, channel resolver, isolated Gemini client
 ├── filter.js       # Major + Combined Track engine, duration & custom keyword rules
 ├── content.js      # Research Feed, Study Catalog (361), Pomodoro, Queue & blocker

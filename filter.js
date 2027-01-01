@@ -1,4 +1,10 @@
 (() => {
+  const UI_THEMES = [
+    { id: "youtube", label: "Normal YouTube", shortLabel: "YouTube" },
+    { id: "desk", label: "Research Desk", shortLabel: "Desk" },
+    { id: "syllabus", label: "Syllabus List", shortLabel: "Syllabus" },
+  ];
+
   const TOPICS = [
     "CS & DSA",
     "AI / ML",
@@ -75,6 +81,8 @@
     major: "cs",
     tracks: ["CS & DSA", "AI / ML", "CybS"],
     homeMode: "research", // "research" | "filtered"
+    uiTheme: "youtube",   // "youtube" | "desk" | "syllabus"
+    feedOrder: "balanced", // "balanced" | "newest"
     hideShorts: true,
     hideMixes: true,
     filterSuggestions: true,
@@ -337,7 +345,40 @@
     return result;
   }
 
+  function interleaveVideos(videos, maxConsecutive = 2) {
+    if (!Array.isArray(videos) || videos.length <= maxConsecutive) {
+      return Array.isArray(videos) ? [...videos] : [];
+    }
+    const pool = [...videos];
+    const result = [];
+    let lastKey = "";
+    let streak = 0;
+
+    while (pool.length > 0) {
+      let pickIdx = 0;
+      for (let i = 0; i < pool.length; i++) {
+        const key = pool[i]?.channelId || pool[i]?.channelName || "";
+        if (key !== lastKey || streak < maxConsecutive) {
+          pickIdx = i;
+          break;
+        }
+      }
+      const [item] = pool.splice(pickIdx, 1);
+      const itemKey = item?.channelId || item?.channelName || "";
+      if (itemKey === lastKey) {
+        streak++;
+      } else {
+        lastKey = itemKey;
+        streak = 1;
+      }
+      result.push(item);
+    }
+
+    return result;
+  }
+
   window.DevTubeFilter = {
+    UI_THEMES,
     TOPICS,
     MAJORS,
     STARTER_CHANNELS,
@@ -346,5 +387,6 @@
     parseDurationSeconds,
     scoreVideoLocal,
     getProfileRecommendedChannels,
+    interleaveVideos,
   };
 })();

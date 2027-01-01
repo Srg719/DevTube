@@ -104,6 +104,10 @@
     }
     const modeEl = document.getElementById("opt-homeMode");
     if (modeEl) modeEl.value = state.settings.homeMode || "research";
+    const uiEl = document.getElementById("opt-uiTheme");
+    if (uiEl) uiEl.value = state.settings.uiTheme || "youtube";
+    const orderEl = document.getElementById("opt-feedOrder");
+    if (orderEl) orderEl.value = state.settings.feedOrder || "balanced";
     const durEl = document.getElementById("opt-minDurationMin");
     if (durEl) durEl.value = String(state.settings.minDurationMin || 0);
     const blockEl = document.getElementById("opt-customBlockWords");
@@ -159,6 +163,20 @@
     if (modeEl) {
       modeEl.addEventListener("change", async () => {
         state.settings.homeMode = modeEl.value;
+        await storageSet({ devtubeSettings: state.settings });
+      });
+    }
+    const uiEl = document.getElementById("opt-uiTheme");
+    if (uiEl) {
+      uiEl.addEventListener("change", async () => {
+        state.settings.uiTheme = uiEl.value;
+        await storageSet({ devtubeSettings: state.settings });
+      });
+    }
+    const orderEl = document.getElementById("opt-feedOrder");
+    if (orderEl) {
+      orderEl.addEventListener("change", async () => {
+        state.settings.feedOrder = orderEl.value;
         await storageSet({ devtubeSettings: state.settings });
       });
     }
@@ -244,33 +262,33 @@
       const raw = input.value.trim();
       const topic = topicSel.value || TOPICS[0];
       if (!raw) {
-        msg.textContent = "Enter a @handle or YouTube channel URL.";
+        msg.textContent = "Enter a @handle or channel URL";
         return;
       }
       addBtn.disabled = true;
-      msg.textContent = "Checking channel & RSS feed...";
+      msg.textContent = "Checking channel & RSS feed";
       const res = await sendBg({ type: "RESOLVE_CHANNEL", input: raw, topic });
       addBtn.disabled = false;
 
       if (!res?.ok || !res.channel) {
-        msg.textContent = res?.error || "Could not add channel.";
+        msg.textContent = res?.error || "Could not add channel";
         return;
       }
       if (state.channels.some((c) => c.id === res.channel.id)) {
-        msg.textContent = `${res.channel.name} is already added.`;
+        msg.textContent = `${res.channel.name} is already added`;
         return;
       }
       state.channels.push(res.channel);
       await storageSet({ devtubeChannels: state.channels });
       input.value = "";
-      msg.textContent = `Added ${res.channel.name}.`;
+      msg.textContent = `Added ${res.channel.name}`;
       renderChannels();
     });
 
     document.getElementById("ch-reset")?.addEventListener("click", async () => {
       state.channels = [...STARTER_CHANNELS];
       await storageSet({ devtubeChannels: state.channels });
-      msg.textContent = "Restored 12 starter CS/AI/Research channels.";
+      msg.textContent = "Restored 12 starter channels";
       renderChannels();
     });
 
@@ -293,7 +311,7 @@
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
-      msg.textContent = "Exported profile (API key excluded).";
+      msg.textContent = "Exported profile (API key excluded)";
     });
 
     const impInput = document.getElementById("prof-import-file");
@@ -321,7 +339,7 @@
         await storageSet(patch);
         renderSettings();
         renderChannels();
-        msg.textContent = `Imported profile (${state.channels.length} channels).`;
+        msg.textContent = `Imported profile (${state.channels.length} channels)`;
       } catch (err) {
         msg.textContent = `Import failed: ${err.message || err}`;
       }
@@ -335,12 +353,12 @@
     document.getElementById("ai-save")?.addEventListener("click", async () => {
       const val = keyInput.value.trim();
       await storageSet({ devtubeGeminiKey: val });
-      msg.textContent = val ? "Key saved locally in chrome.storage.local." : "Key cleared.";
+      msg.textContent = val ? "Key saved locally in chrome.storage.local" : "Key cleared";
     });
 
     document.getElementById("ai-clear-cache")?.addEventListener("click", async () => {
       await sendBg({ type: "CLEAR_CACHES", rss: true, ai: true });
-      msg.textContent = "RSS & AI caches cleared.";
+      msg.textContent = "RSS & AI caches cleared";
     });
   }
 
@@ -351,7 +369,7 @@
     if (!tab?.id || !tab.url?.startsWith("https://www.youtube.com/")) return;
     chrome.tabs.sendMessage(tab.id, { type: "GET_STATS" }, (res) => {
       if (chrome.runtime.lastError || !res?.ok) return;
-      statEl.textContent = `Blocked: ${res.blocked || 0}`;
+      statEl.textContent = `${res.blocked || 0} blocked`;
     });
   }
 
