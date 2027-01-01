@@ -147,10 +147,28 @@
     /\bchildhood\b/i, /\btricked\b/i, /\bfake chatgpt\b/i, /\bfunny\b/i,
     /\bpolitics?\b/i, /\belection\b/i, /\bheadline\b/i, /\braga\b/i, /\bguitar\b/i,
     /\bdark souls\b/i, /\bstalker\b/i, /\brtx\s*50\d0\b/i,
+    // Devotional / prayer / chant / worship music across religions
+    /\bbelur\s+math\b/i, /\bramakrishna\s+math\b/i, /\baratrika\b/i, /\baarti\b/i,
+    /\barati\b/i, /\bstotram?\b/i, /\bstuti\b/i, /\bchalisa\b/i,
+    /\bkhandana\s+bhava\b/i, /\bshloka\b/i, /\bpuja\b/i, /\bpooja\b/i,
+    /\bgurbani\b/i, /\bshabad\b/i, /\bwaheguru\b/i, /\brabindra\s+sangeet\b/i,
+    /\bnazrul\s+geeti\b/i,
+    /\bqawwali\b/i, /\bnaat\b/i, /\bnasheed\b/i, /\bhamd\b/i, /\btilawat\b/i,
+    /\bazaan\b/i, /\badhan\b/i, /\bdhikr\b/i, /\bzikr\b/i,
+    /\bquran\s+recitation\b/i, /\bsurah\b/i, /\bdua\b/i, /\bsufi\b/i,
+    /\bghazals?\b/i, /\bgazals?\b/i,
+    /\bhymns?\b/i, /\bgospel\b/i, /\bprayers?\b/i, /\bpsalms?\b/i,
+    /\bgregorian\s+chant\b/i, /\bchoir\b/i, /\bpraise\s+and\s+worship\b/i,
+    /\bworship\s+songs?\b/i, /\bchurch\s+(?:music|choir|service|hymn|song)\b/i,
+    /\bbible\s+(?:study|verse|audio|reading)\b/i, /\bdevotional\s+songs?\b/i,
+    /\bspiritual\s+music\b/i, /\bsacred\s+music\b/i, /\bvespers\b/i,
+    /\bhallelujah\b/i, /\balleluia\b/i, /\bniggun\b/i,
+    /\bsutra\s+chant\b/i, /\btibetan\s+chant\b/i, /\bmonk\s+chant\b/i,
+    /\bom\s+mani\b/i,
   ];
 
   // Distracting YouTube Home topic chips hidden in filtered mode
-  const NON_TECH_CHIP_RE = /\b(music|melod(?:y|ies)|soundtracks?|mixes|gaming|chess(?:boards?)?|checkmates?|sitcoms?|chants?|hymns?|bhajan|raga|comedy|dramedy|news|bollywood|guitar|acoustic|cricket|football|drama|astrology|vlogs?|animated films?|ceremonies|cartoons?|anime|songs?|movies?|trailers?|cooking|recipes?|sports?|fitness|fashion|beauty|horoscope|tarot|pranks?|memes?|live|new year|ilan chester)\b/i;
+  const NON_TECH_CHIP_RE = /\b(music|melod(?:y|ies)|soundtracks?|mixes|gaming|chess(?:boards?)?|checkmates?|sitcoms?|chants?|hymns?|bhajan|raga|comedy|dramedy|news|bollywood|guitar|acoustic|cricket|football|drama|astrology|vlogs?|animated films?|ceremonies|cartoons?|anime|songs?|movies?|trailers?|cooking|recipes?|sports?|fitness|fashion|beauty|horoscope|tarot|pranks?|memes?|live|new year|ilan chester|devotional|worship|gospel|prayers?|nasheed|qawwali|kirtan|stotram?|aarti|gurbani|spiritual|choir|sufi|ghazals?)\b/i;
 
   // 64 unique, genuinely helpful CS/AI/Engineering sub-topics for endless discovery
   const TRACK_DISCOVERY_QUERIES = {
@@ -325,7 +343,7 @@
 
   function parseDurationSeconds(text) {
     if (!text || typeof text !== "string") return null;
-    const clean = text.trim();
+    const clean = text.replace(/^[♪♫\s]+/, "").trim();
     if (!/^\d{1,2}(:\d{2}){1,2}$/.test(clean)) return null;
     const parts = clean.split(":").map((n) => parseInt(n, 10));
     if (parts.some((n) => !Number.isFinite(n))) return null;
@@ -374,6 +392,7 @@
     channel = "",
     isShort = false,
     isMix = false,
+    isMusic = false,
     durationSec = null,
     whitelistedNames = new Set(),
     blockedChannels = new Set(),
@@ -385,6 +404,7 @@
   } = {}) {
     if (isShort) return { decision: "block", reason: "YouTube Short" };
     if (isMix) return { decision: "block", reason: "YouTube Mix / Radio" };
+    if (isMusic) return { decision: "block", reason: "YouTube Music track" };
 
     const normChannel = channel.trim().toLowerCase();
     if (normChannel && blockedChannels && blockedChannels.has(normChannel)) {

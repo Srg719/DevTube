@@ -285,7 +285,28 @@ assert(f.scoreVideoLocal({ title: "JEE Main 2027 Physics" }).decision === "block
 assert(f.scoreVideoLocal({ title: "CPU Architecture", channel: "Muted Lab", blockedChannels: new Set(["muted lab"]) }).decision === "block", "Muted channel blocked");
 assert(f.scoreVideoLocal({ title: "ডাটা স্ট্রাকচার", languageFilter: "en" }).decision === "block", "Bengali blocked in EN mode");
 assert(f.scoreVideoLocal({ title: "GPU Shaders in Rust", channel: "New Lab", languageFilter: "en" }).decision === "allow", "English tech allowed");
-assert(f.NON_TECH_CHIP_RE.test("Hymn") && f.NON_TECH_CHIP_RE.test("Soundtracks") && f.NON_TECH_CHIP_RE.test("Chessboards"), "Non-tech chips hidden");
+assert(f.scoreVideoLocal({ title: "KHANDANA BHAVA - ARATRIKA - BELUR MATH", channel: "Sourendro Soumyojit" }).decision === "block", "Belur Math aratrika blocked despite MATH substring");
+for (const prayerTitle of [
+  "Morning Gregorian Chant in Latin",
+  "Peaceful Islamic Nasheed Vocal",
+  "Sunday Gospel Choir Praise",
+  "Gurbani Shabad Kirtan Live",
+  "Surah Rahman Tilawat Audio",
+  "Tibetan Singing Bowl Monk Chant",
+  "Evening Aarti Stotram",
+]) {
+  assert(f.scoreVideoLocal({ title: prayerTitle, channel: "Devotional" }).decision === "block", `Prayer/chant blocked: ${prayerTitle}`);
+}
+assert(f.scoreVideoLocal({ title: "Math Lecture", channel: "Some Artist", isMusic: true }).decision === "block", "YouTube music badge blocked");
+for (const csTitle of [
+  "Church-Turing Thesis & Lambda Calculus",
+  "Discrete Math Graph Theory Lecture",
+  "Linear Algebra & Math for Machine Learning",
+  "Oracle Database Indexing Internals",
+]) {
+  assert(f.scoreVideoLocal({ title: csTitle, channel: "MIT OpenCourseWare" }).decision === "allow", `CS/Math lecture allowed: ${csTitle}`);
+}
+assert(f.NON_TECH_CHIP_RE.test("Hymn") && f.NON_TECH_CHIP_RE.test("Soundtracks") && f.NON_TECH_CHIP_RE.test("Chessboards") && f.NON_TECH_CHIP_RE.test("Nasheed") && f.NON_TECH_CHIP_RE.test("Gospel"), "Non-tech chips hidden");
 console.log("PASS: filter.js (blacklist, channel mute, language filter, chips)");
 
 vm.runInContext(studyCode, ctx);
@@ -306,6 +327,8 @@ assert(wb.classifyWatchCategory({ title: "Stanford CS229 Machine Learning Lectur
 assert(wb.classifyWatchCategory({ title: "IELTS Speaking Band 8 Vocabulary", channel: "BBC Learning English" }) === "edu", "IELTS classified as edu");
 assert(wb.classifyWatchCategory({ title: "Lo-fi Chill Beats to Relax", channel: "Lofi Girl" }) === "music", "Lo-fi classified as music");
 assert(wb.classifyWatchCategory({ title: "Mukunda Stotram Chants", channel: "Devotional" }) === "music", "Stotram classified as music");
+assert(wb.classifyWatchCategory({ title: "KHANDANA BHAVA - ARATRIKA - BELUR MATH", channel: "Sourendro Soumyojit" }) === "music", "Belur Math aratrika classified as music");
+assert(wb.classifyWatchCategory({ title: "Peaceful Nasheed & Prayer", channel: "Vocal" }) === "music", "Nasheed classified as music");
 assert(wb.classifyWatchCategory({ title: "Fast Fourier Transform Audio DSP in Python", channel: "DSP Lab" }) === "edu", "DSP tutorial exempt from music");
 assert(wb.classifyWatchCategory({ title: "Funny Minecraft Vlog Highlights", channel: "RandomVlog" }) === "non_edu", "Gaming vlog classified as non_edu");
 assert(wb.classifyWatchCategory({ title: "Part 1", channel: "Unknown", videoId: "VMj-3S1tku0", studyPlans: storageStore.devtubeStudyPlans }) === "edu", "Study plan URL classified as edu");

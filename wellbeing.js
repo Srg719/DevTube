@@ -11,7 +11,7 @@
   const VALID_CAT_IDS = new Set(CATEGORIES.map((c) => c.id));
 
   const MUSIC_RE =
-    /\b(music|song|songs|official audio|official video|official mv|lyrics?|lyric video|remix|lo[- ]?fi|soundtrack|ost|acoustic|karaoke|concert|symphony|raga|bhajan|kirtan|mantra|stotram|chants?|melody|melodies|cover song|piano cover|guitar cover|full album|vevo|mashup|jukebox|chill beats|study beats|synthwave|ambient music|lullaby|unplugged|live session)\b| - topic$/i;
+    /\b(music|song|songs|official audio|official video|official mv|lyrics?|lyric video|remix|lo[- ]?fi|soundtrack|ost|acoustic|karaoke|concert|symphony|raga|bhajan|kirtan|mantra|stotram?|chants?|melody|melodies|cover song|piano cover|guitar cover|full album|vevo|mashup|jukebox|chill beats|study beats|synthwave|ambient music|lullaby|unplugged|live session|belur\s+math|ramakrishna\s+math|aratrika|aarti|arati|chalisa|gurbani|shabad|qawwali|naat|nasheed|hamd|tilawat|dhikr|zikr|ghazals?|gazals?|hymns?|gospel|worship|choir|sufi|gregorian\s+chant|rabindra\s+sangeet|nazrul\s+geeti|prayers?|psalms?)\b| - topic$/i;
 
   const AUDIO_TECH_EXEMPT_RE =
     /\b(fourier|dsp|signal processing|audio programming|web audio|synthesizer circuit|speech recognition|music generation|transformer|neural|python|c\+\+|rust|algorithm)\b/i;

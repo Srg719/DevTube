@@ -2479,8 +2479,20 @@
 
     const title = (titleEl?.textContent || link?.getAttribute("title") || "").replace(/\s+/g, " ").trim();
     const channel = (channelEl?.textContent || "").replace(/\s+/g, " ").trim();
-    const durationSec = parseDurationSeconds(durEl?.textContent || "");
-    return { id, title, channel, isShort, isMix, durationSec };
+    const durText = (durEl?.textContent || "").trim();
+    const durationSec = parseDurationSeconds(durText);
+    const hasArtistBadge = Boolean(
+      card.querySelector('[aria-label="Official Artist Channel"], [badge-style-type="BADGE_STYLE_TYPE_VERIFIED_ARTIST"]')
+    );
+    const hasMusicNoteBadge =
+      /[♪♫]/.test(durText) ||
+      Boolean(
+        card.querySelector(
+          "ytd-thumbnail-overlay-time-status-renderer .yt-icon, ytd-thumbnail-overlay-time-status-renderer svg, badge-shape .yt-badge-shape__icon, yt-badge-view-model .yt-badge-shape__icon"
+        ) && /\d+:\d{2}/.test(durText)
+      );
+    const isMusic = hasArtistBadge || hasMusicNoteBadge || /\s-\sTopic$/i.test(channel);
+    return { id, title, channel, isShort, isMix, isMusic, durationSec };
   }
 
   function markBlocked(card, id) {
@@ -2584,6 +2596,7 @@
         channel: info.channel,
         isShort: info.isShort && state.settings.hideShorts,
         isMix: info.isMix && state.settings.hideMixes,
+        isMusic: info.isMusic && (state.settings.hideMixes || state.settings.strictMode),
         durationSec: info.durationSec,
         whitelistedNames: whitelisted,
         blockedChannels: state.blockedChannels,
