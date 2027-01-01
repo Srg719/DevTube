@@ -62,6 +62,30 @@ html.dt-research-active ytd-app #frosted-glass {
   height: var(--ytd-masthead-height, 56px) !important;
 }
 
+/* Gap-free native YouTube Home grid reflow when filtering */
+html.dt-filter-active ytd-browse[page-subtype="home"] ytd-rich-grid-renderer ytd-rich-grid-row,
+html.dt-filter-active ytd-browse[page-subtype="home"] ytd-rich-grid-renderer ytd-rich-grid-row > #contents {
+  display: contents !important;
+}
+
+html.dt-filter-active ytd-browse[page-subtype="home"] ytd-rich-grid-renderer > #contents {
+  display: grid !important;
+  grid-template-columns: repeat(var(--ytd-rich-grid-items-per-row, 4), minmax(0, 1fr)) !important;
+  gap: 24px 16px !important;
+  padding: 0 24px !important;
+}
+
+html.dt-filter-active ytd-browse[page-subtype="home"] ytd-rich-grid-renderer > #contents > ytd-rich-item-renderer,
+html.dt-filter-active ytd-browse[page-subtype="home"] ytd-rich-grid-renderer ytd-rich-grid-row > #contents > ytd-rich-item-renderer {
+  width: 100% !important;
+  margin: 0 !important;
+}
+
+html.dt-filter-active ytd-browse[page-subtype="home"] ytd-rich-grid-renderer ytd-rich-section-renderer,
+html.dt-filter-active ytd-browse[page-subtype="home"] ytd-rich-grid-renderer ytd-continuation-item-renderer {
+  grid-column: 1 / -1 !important;
+}
+
 /* Suggestion blocker card states */
 .dt-blocked-card {
   display: none !important;
@@ -75,6 +99,7 @@ html.dt-research-active ytd-app #frosted-glass {
 /* --- Design Tokens (Neutral Graphite Ramp) --- */
 #dt-feed-root,
 #dt-ribbon,
+#dt-discover,
 .dt-modal-backdrop,
 #dt-watch-pomo {
   --dt-bg: #141415;
@@ -1193,6 +1218,191 @@ html.dt-research-active ytd-app #frosted-glass {
   flex-shrink: 0;
 }
 
+/* --- Native-YouTube-styled Live Discovery (#dt-discover) --- */
+#dt-discover,
+#dt-discover * {
+  box-sizing: border-box;
+  font-family: var(--dt-sans);
+}
+
+#dt-discover {
+  --dt-text: #f1f1f1;
+  --dt-text-secondary: #aaaaaa;
+  --dt-text-muted: #8e8e93;
+  --dt-surface: #181818;
+  --dt-raised: #272727;
+  --dt-border: rgba(255, 255, 255, 0.08);
+  --dt-border-strong: rgba(255, 255, 255, 0.16);
+  width: 100%;
+  padding: 8px 24px 36px;
+  color: var(--dt-text);
+}
+
+.dt-discover-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.dt-discover-title-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dt-discover-title {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--dt-text);
+  line-height: 22px;
+}
+
+.dt-discover-sub {
+  font-family: var(--dt-mono);
+  font-size: 12px;
+  color: var(--dt-text-muted);
+}
+
+.dt-yt-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px 16px;
+}
+
+@media (max-width: 1280px) {
+  .dt-yt-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .dt-yt-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  #dt-discover {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .dt-yt-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dt-yt-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-decoration: none;
+  color: inherit;
+  min-width: 0;
+}
+
+.dt-yt-thumb-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #1e1e1e;
+}
+
+.dt-yt-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.dt-yt-dur {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.84);
+  color: #ffffff;
+  font-family: var(--dt-mono);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dt-yt-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.dt-yt-av {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: #272727;
+}
+
+.dt-yt-av-fallback {
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--dt-text);
+  border: 1px solid var(--dt-border);
+}
+
+.dt-yt-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.dt-yt-title {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 21px;
+  color: var(--dt-text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.dt-yt-card:hover .dt-yt-title {
+  color: #ffffff;
+}
+
+.dt-yt-channel,
+.dt-yt-stats {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--dt-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dt-discover-empty {
+  grid-column: 1 / -1;
+  padding: 28px 16px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--dt-text-secondary);
+  border: 1px dashed var(--dt-border-strong);
+  border-radius: 12px;
+  background: var(--dt-surface);
+}
+
 /* Modal card checkbox + dual actions (Subscribe + optional RSS) */
 .dt-cat-left {
   display: flex;
@@ -1240,6 +1450,7 @@ html.dt-research-active ytd-app #frosted-glass {
 /* --- Theme: Focused (Warm Low-Glare Deep Study Mode) --- */
 #dt-feed-root[data-theme="focused"],
 #dt-ribbon[data-theme="focused"],
+#dt-discover[data-theme="focused"],
 .dt-modal-backdrop[data-theme="focused"],
 #dt-watch-pomo[data-theme="focused"] {
   --dt-bg: #12110f;
@@ -1330,12 +1541,14 @@ html[data-dt-theme="focused"] #frosted-glass {
 }
 
 html[data-dt-theme="focused"]:not(.dt-calm-thumbs) #dt-feed-root .dt-thumb,
+html[data-dt-theme="focused"]:not(.dt-calm-thumbs) #dt-discover .dt-yt-thumb,
 html[data-dt-theme="focused"]:not(.dt-calm-thumbs) ytd-thumbnail img {
   filter: saturate(0.35) brightness(0.92);
   transition: filter 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html[data-dt-theme="focused"]:not(.dt-calm-thumbs) #dt-feed-root .dt-card:hover .dt-thumb,
+html[data-dt-theme="focused"]:not(.dt-calm-thumbs) #dt-discover .dt-yt-card:hover .dt-yt-thumb,
 html[data-dt-theme="focused"]:not(.dt-calm-thumbs) ytd-thumbnail:hover img {
   filter: none;
 }

@@ -1,5 +1,6 @@
 (() => {
   const RSS_TTL_MS = 20 * 60 * 1000;
+  const DISCOVERY_TTL_MS = 15 * 60 * 1000;
   const AI_CACHE_MAX = 1500;
   const RSS_CONCURRENCY = 6;
   const GEMINI_ENDPOINT =
@@ -327,9 +328,180 @@
     return { ok: true, verdicts, fromCache: false };
   }
 
+  function parseViewCount(text) {
+    if (!text || typeof text !== "string") return 0;
+    const clean = text.replace(/,/g, "").trim();
+    const m = clean.match(/(\d+(?:\.\d+)?)\s*([KMB])?/i);
+    if (!m) return 0;
+    const num = parseFloat(m[1]);
+    if (!Number.isFinite(num)) return 0;
+    const unit = (m[2] || "").toUpperCase();
+    if (unit === "B") return Math.round(num * 1e9);
+    if (unit === "M") return Math.round(num * 1e6);
+    if (unit === "K") return Math.round(num * 1e3);
+    return Math.round(num);
+  }
+
+  function parseDurationSec(text) {
+    if (!text || typeof text !== "string") return null;
+    const clean = text.trim();
+    if (!/^\d{1,2}(:\d{2}){1,2}$/.test(clean)) return null;
+    const parts = clean.split(":").map((n) => parseInt(n, 10));
+    if (parts.some((n) => !Number.isFinite(n))) return null;
+    return parts.length === 2
+      ? parts[0] * 60 + parts[1]
+      : parts[0] * 3600 + parts[1] * 60 + parts[2];
+  }
+
+  function safeAvatarUrl(raw) {
+    if (typeof raw !== "string") return "";
+    if (raw.startsWith("https://yt3.ggpht.com/") || raw.startsWith("https://yt3.googleusercontent.com/")) {
+      return raw;
+    }
+    return "";
+  }
+
+  function extractDiscoveryVideos(html, topic = "") {
+    if (!html || typeof html !== "string") return [];
+    const m =
+      html.match(/var\s+ytInitialData\s*=\s*(\{[\s\S]*?\});\s*<\/script>/) ||
+      html.match(/window\["ytInitialData"\]\s*=\s*(\{[\s\S]*?\});\s*<\/script>/);
+    if (!m) return [];
+
+    let data;
+    try {
+      data = JSON.parse(m[1]);
+    } catch {
+      return [];
+    }
+
+    const videos = [];
+    const seen = new Set();
+
+    function walk(obj) {
+      if (!obj || typeof obj !== "object") return;
+      if (obj.videoRenderer && obj.videoRenderer.videoId) {
+        const v = obj.videoRenderer;
+        const id = v.videoId;
+        if (!/^[A-Za-z0-9_-]{11}$/.test(id) || seen.has(id)) return;
+        const title = (v.title?.runs?.map((r) => r.text).join("") || v.title?.simpleText || "").trim();
+        if (!title) return;
+        const duration = v.lengthText?.simpleText || "";
+        const durationSec = parseDurationSec(duration);
+        if (durationSec !== null && durationSec < 120) return; // Skip Shorts / micro-clips
+        const rawViews = v.shortViewCountText?.simpleText || v.viewCountText?.simpleText || "";
+        const viewsNum = parseViewCount(rawViews);
+        if (viewsNum < 1000) return; // Skip ultra-low-signal spam
+        const channelName = (v.ownerText?.runs?.[0]?.text || v.shortBylineText?.runs?.[0]?.text || "Unknown").trim();
+        const rawAv = v.channelThumbnailSupportedRenderers?.channelThumbnailWithLinkRenderer?.thumbnail?.thumbnails?.[0]?.url || "";
+        const published = (v.publishedTimeText?.simpleText || "").trim();
+        const viewsText = rawViews ? (/\bview/i.test(rawViews) ? rawViews : `${rawViews} views`) : "";
+        seen.add(id);
+        videos.push({
+          id,
+          title,
+          channelName,
+          avatar: safeAvatarUrl(rawAv),
+          viewsText,
+          viewsNum,
+          published,
+          duration,
+          topic,
+          url: `https://www.youtube.com/watch?v=${id}`,
+          thumbnail: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+        });
+        return;
+      }
+      if (Array.isArray(obj)) {
+        for (const item of obj) walk(item);
+      } else {
+        for (const val of Object.values(obj)) walk(val);
+      }
+    }
+
+    walk(data);
+    return videos;
+  }
+
+  async function handleFetchDiscovery({ queries = [], forceRefresh = false } = {}) {
+    const cleanQueries = (Array.isArray(queries) ? queries : [])
+      .filter((x) => x && typeof x.q === "string" && x.q.trim().length > 2)
+      .slice(0, 4);
+    if (cleanQueries.length === 0) {
+      return { ok: true, videos: [], cached: false };
+    }
+
+    const sig = cleanQueries.map((x) => `${x.topic || ""}:${x.q.trim().toLowerCase()}`).sort().join("|");
+    if (!forceRefresh) {
+      const stored = await storageGet(["devtubeDiscoveryCache"]);
+      const cache = stored.devtubeDiscoveryCache;
+      if (
+        cache &&
+        cache.sig === sig &&
+        Array.isArray(cache.videos) &&
+        Date.now() - (cache.updatedAt || 0) < DISCOVERY_TTL_MS
+      ) {
+        return { ok: true, videos: cache.videos, updatedAt: cache.updatedAt, cached: true };
+      }
+    }
+
+    const collected = [];
+    const queue = [...cleanQueries];
+    async function worker() {
+      while (queue.length > 0) {
+        const { q, topic } = queue.shift();
+        try {
+          // sp=EgQIBBAB => Videos uploaded This Month (relevance-ranked)
+          const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}&sp=EgQIBBAB`;
+          const res = await fetch(url, {
+            cache: "no-store",
+            headers: { "Accept-Language": "en-US,en;q=0.9" },
+          });
+          if (!res.ok) continue;
+          const html = await res.text();
+          collected.push(...extractDiscoveryVideos(html, topic || ""));
+        } catch {
+          // Skip individual query errors cleanly
+        }
+      }
+    }
+
+    await Promise.all(Array.from({ length: Math.min(3, cleanQueries.length) }, () => worker()));
+
+    // Deduplicate & interleave across channels (max 2 per channel)
+    const seen = new Set();
+    const unique = [];
+    for (const v of collected) {
+      if (seen.has(v.id)) continue;
+      seen.add(v.id);
+      unique.push(v);
+    }
+    const perChannel = new Map();
+    const balanced = [];
+    for (const v of unique) {
+      const key = (v.channelName || "").toLowerCase();
+      const cnt = perChannel.get(key) || 0;
+      if (cnt >= 2) continue;
+      perChannel.set(key, cnt + 1);
+      balanced.push(v);
+      if (balanced.length >= 36) break;
+    }
+
+    const updatedAt = Date.now();
+    await storageSet({ devtubeDiscoveryCache: { sig, videos: balanced, updatedAt } });
+    return { ok: true, videos: balanced, updatedAt, cached: false };
+  }
+
   if (typeof chrome !== "undefined" && chrome?.runtime?.onMessage) {
     chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       if (!msg?.type) return false;
+
+      if (msg.type === "FETCH_YT_DISCOVERY") {
+        handleFetchDiscovery(msg)
+          .then(sendResponse)
+          .catch((err) => sendResponse({ ok: false, error: err.message || String(err), videos: [] }));
+        return true;
+      }
 
       if (msg.type === "FETCH_RSS_FEED") {
         handleFetchRss(msg)
@@ -378,7 +550,7 @@
 
       if (msg.type === "CLEAR_CACHES") {
         const keys = [];
-        if (msg.rss !== false) keys.push("devtubeRssCache");
+        if (msg.rss !== false) keys.push("devtubeRssCache", "devtubeDiscoveryCache");
         if (msg.ai !== false) keys.push("devtubeAiCache");
         storageRemove(keys).then(() => sendResponse({ ok: true }));
         return true;
@@ -390,6 +562,6 @@
 
   // Export parser hook for Node unit tests
   if (typeof globalThis !== "undefined") {
-    globalThis.__devTubeBgTest = { parseAtomFeed, decodeXml, normalizeChannelInput };
+    globalThis.__devTubeBgTest = { parseAtomFeed, decodeXml, normalizeChannelInput, parseViewCount, extractDiscoveryVideos };
   }
 })();

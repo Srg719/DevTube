@@ -10,6 +10,8 @@
     MAJORS,
     STARTER_CHANNELS,
     DEFAULT_SETTINGS,
+    NON_TECH_CHIP_RE,
+    TRACK_DISCOVERY_QUERIES,
     getMajorById,
     parseDurationSeconds,
     scoreVideoLocal,
@@ -24,6 +26,9 @@
     settings: { ...DEFAULT_SETTINGS },
     channels: [...STARTER_CHANNELS],
     videos: [],
+    discoverVideos: [],
+    loadingDiscover: false,
+    discoverRound: 0,
     queue: [],
     timer: { mode: "focus", running: false, endAt: 0, remainingSec: FOCUS_SEC },
     updatedAt: 0,
@@ -48,6 +53,8 @@
   let feedEls = {};
   let ribbonRoot = null;
   let ribbonEls = {};
+  let discoverRoot = null;
+  let discoverEls = {};
   let watchPomoEl = null;
   let catalogBackdrop = null;
   let catalogEls = {};
@@ -171,6 +178,10 @@
     root.classList.toggle("dt-hide-livechat", on && Boolean(state.settings.hideLiveChat));
     root.classList.toggle("dt-hide-notif-badge", on && Boolean(state.settings.hideNotifBadge));
     root.classList.toggle("dt-research-active", researchActive);
+    root.classList.toggle(
+      "dt-filter-active",
+      on && isHomePage() && state.settings.homeMode === "filtered" && Boolean(state.settings.filterSuggestions)
+    );
   }
 
   function guardShortsUrl() {
@@ -695,6 +706,17 @@
     );
 
     const pomoWidget = createPomoWidget();
+    const refreshBtn = h(
+      "button",
+      {
+        type: "button",
+        className: "dt-btn dt-btn-icon",
+        title: "Refresh fresh CS & engineering videos",
+        "aria-label": "Refresh fresh picks",
+        on: { click: () => loadDiscovery(true) },
+      },
+      svgIcon("refresh")
+    );
     const channelsBtn = h("button", {
       type: "button",
       className: "dt-btn",
@@ -746,6 +768,7 @@
         h("div", { className: "dt-seg", role: "group", "aria-label": "Home mode" }, btnOriginal, btnRss),
         h("div", { className: "dt-seg", role: "group", "aria-label": "Theme" }, ...colorThemeButtons),
         pomoWidget,
+        refreshBtn,
         channelsBtn
       )
     );
@@ -764,7 +787,7 @@
     for (const btn of ribbonEls.colorThemeButtons) {
       btn.classList.toggle("dt-active", btn.dataset.colorTheme === colorTheme);
     }
-    const modeLabel = state.settings.strictMode ? "Strict profile" : "Open discovery";
+    const modeLabel = state.settings.strictMode ? "Tech-only" : "Open";
     ribbonEls.status.textContent = `${state.sessionBlocked} blocked · ${modeLabel}`;
     const showPrompt = !state.subPromptDismissed && state.subscribedIds.size === 0;
     ribbonEls.promptBar.classList.toggle("dt-hidden", !showPrompt);
@@ -1347,16 +1370,201 @@
     renderFeedGrid();
   }
 
+  // --- Live Open-YouTube Discovery Section (Native YouTube card UI) ---
+  function getDiscoveryQueries() {
+    const major = getMajorById(state.settings.major);
+    const tracks = Array.isArray(state.settings.tracks) && state.settings.tracks.length
+      ? state.settings.tracks
+      : major.defaultTracks;
+    const queries = [];
+    for (const track of tracks) {
+      const variants = TRACK_DISCOVERY_QUERIES[track];
+      if (!variants || !variants.length) continue;
+      const q = variants[state.discoverRound % variants.length];
+      queries.push({ topic: track, q });
+      if (queries.length >= 4) break;
+    }
+    if (queries.length === 0) {
+      queries.push({ topic: "CS & DSA", q: "computer science algorithms systems programming" });
+    }
+    return queries;
+  }
+
+  function buildDiscoverRoot() {
+    if (discoverRoot && discoverRoot.isConnected) return discoverRoot;
+    const sub = h("span", { className: "dt-discover-sub", textContent: "" });
+    const refreshBtn = h("button", {
+      type: "button",
+      className: "dt-btn",
+      textContent: "Refresh picks",
+      on: { click: () => loadDiscovery(true) },
+    });
+    const grid = h("div", { className: "dt-yt-grid" });
+    discoverRoot = h(
+      "section",
+      { id: "dt-discover", dataset: { theme: getActiveColorTheme() } },
+      h(
+        "div",
+        { className: "dt-discover-head" },
+        h(
+          "div",
+          { className: "dt-discover-title-wrap" },
+          h("span", { className: "dt-discover-title", textContent: "Fresh across YouTube" }),
+          sub
+        ),
+        refreshBtn
+      ),
+      grid
+    );
+    discoverEls = { sub, refreshBtn, grid };
+    return discoverRoot;
+  }
+
+  function safeAvatarUrl(raw) {
+    if (typeof raw !== "string") return "";
+    if (raw.startsWith("https://yt3.ggpht.com/") || raw.startsWith("https://yt3.googleusercontent.com/")) {
+      return raw;
+    }
+    return "";
+  }
+
+  function renderDiscoveryGrid() {
+    if (!discoverRoot || !discoverEls.grid) return;
+    discoverRoot.dataset.theme = getActiveColorTheme();
+    const major = getMajorById(state.settings.major);
+    const tracks = Array.isArray(state.settings.tracks) && state.settings.tracks.length
+      ? state.settings.tracks
+      : major.defaultTracks;
+    discoverEls.sub.textContent = tracks.join(" · ");
+
+    clearEl(discoverEls.grid);
+    const filtered = state.discoverVideos.filter((v) => {
+      const check = scoreVideoLocal({
+        title: v.title || "",
+        channel: v.channelName || "",
+        isShort: false,
+        isMix: false,
+        whitelistedNames: new Set(),
+        activeTracks: tracks,
+        customBlockWords: state.settings.customBlockWords,
+        customAllowWords: state.settings.customAllowWords,
+      });
+      return check.decision !== "block";
+    });
+
+    if (filtered.length === 0) {
+      discoverEls.grid.appendChild(
+        h("div", {
+          className: "dt-discover-empty",
+          textContent: state.loadingDiscover
+            ? "Finding fresh CS, AI & engineering videos across YouTube..."
+            : "Click Refresh picks to discover new videos across YouTube",
+        })
+      );
+      return;
+    }
+
+    const frag = document.createDocumentFragment();
+    for (const v of filtered) {
+      const thumbUrl = safeThumbUrl(v.thumbnail, v.id);
+      const avUrl = safeAvatarUrl(v.avatar);
+      const initial = (v.channelName || "C").trim().slice(0, 1).toUpperCase();
+      const metaParts = [v.viewsText, v.published].filter(Boolean).join(" · ");
+
+      frag.appendChild(
+        h(
+          "a",
+          { className: "dt-yt-card", href: safeWatchUrl(v.url, v.id) },
+          h(
+            "div",
+            { className: "dt-yt-thumb-wrap" },
+            thumbUrl ? h("img", { className: "dt-yt-thumb", src: thumbUrl, alt: "", loading: "lazy" }) : null,
+            v.duration ? h("span", { className: "dt-yt-dur", textContent: v.duration }) : null
+          ),
+          h(
+            "div",
+            { className: "dt-yt-row" },
+            avUrl
+              ? h("img", { className: "dt-yt-av", src: avUrl, alt: "", loading: "lazy" })
+              : h("div", { className: "dt-yt-av dt-yt-av-fallback", textContent: initial }),
+            h(
+              "div",
+              { className: "dt-yt-meta" },
+              h("div", { className: "dt-yt-title", textContent: v.title }),
+              h("div", { className: "dt-yt-channel", textContent: v.channelName }),
+              metaParts ? h("div", { className: "dt-yt-stats", textContent: metaParts }) : null
+            )
+          )
+        )
+      );
+    }
+    discoverEls.grid.appendChild(frag);
+  }
+
+  async function loadDiscovery(forceRefresh = false) {
+    if (state.loadingDiscover) return;
+    if (forceRefresh) state.discoverRound++;
+    state.loadingDiscover = true;
+    if (discoverEls.refreshBtn) discoverEls.refreshBtn.disabled = true;
+    renderDiscoveryGrid();
+
+    const res = await sendBg({
+      type: "FETCH_YT_DISCOVERY",
+      queries: getDiscoveryQueries(),
+      forceRefresh,
+    });
+
+    state.loadingDiscover = false;
+    if (discoverEls.refreshBtn) discoverEls.refreshBtn.disabled = false;
+
+    if (res?.ok && Array.isArray(res.videos)) {
+      state.discoverVideos = res.videos;
+    }
+    renderDiscoveryGrid();
+    positionDiscoverSection();
+  }
+
+  function positionDiscoverSection() {
+    if (!discoverRoot || !discoverRoot.isConnected) return;
+    const grid = document.querySelector('ytd-browse[page-subtype="home"] ytd-rich-grid-renderer');
+    const contents = grid ? grid.querySelector("#contents") : null;
+    if (!contents || !contents.parentNode) return;
+    const nativeCards = contents.querySelectorAll("ytd-rich-item-renderer");
+    const visibleNative = [...nativeCards].filter((c) => !c.classList.contains("dt-blocked-card")).length;
+    if (visibleNative < 4 && ribbonRoot && ribbonRoot.parentNode === contents.parentNode) {
+      // Put Fresh Picks directly under #dt-ribbon so Home never looks blank!
+      if (discoverRoot.nextSibling !== contents) {
+        contents.parentNode.insertBefore(discoverRoot, contents);
+      }
+    } else if (contents.nextSibling !== discoverRoot) {
+      contents.parentNode.insertBefore(discoverRoot, contents.nextSibling);
+    }
+  }
+
+  function filterHomeChips() {
+    if (!NON_TECH_CHIP_RE) return;
+    const chips = document.querySelectorAll('ytd-browse[page-subtype="home"] yt-chip-cloud-chip-renderer');
+    for (const chip of chips) {
+      const label = (chip.textContent || "").replace(/\s+/g, " ").trim();
+      if (!label || label.toLowerCase() === "all") continue;
+      if (NON_TECH_CHIP_RE.test(label)) {
+        chip.classList.add("dt-blocked-card");
+      }
+    }
+  }
+
   function syncFeedMount() {
     const on = state.settings.enabled && isHomePage();
     if (!on) {
       if (feedRoot && feedRoot.isConnected) feedRoot.remove();
       if (ribbonRoot && ribbonRoot.isConnected) ribbonRoot.remove();
+      if (discoverRoot && discoverRoot.isConnected) discoverRoot.remove();
       return;
     }
 
     if (state.settings.homeMode === "research") {
       if (ribbonRoot && ribbonRoot.isConnected) ribbonRoot.remove();
+      if (discoverRoot && discoverRoot.isConnected) discoverRoot.remove();
       const host =
         document.querySelector('ytd-browse[page-subtype="home"]') ||
         document.querySelector("#page-manager");
@@ -1376,15 +1584,20 @@
       return;
     }
 
-    // Default: Original YouTube UI with slim native-matching #dt-ribbon
+    // Default: Original YouTube UI with slim #dt-ribbon + native-styled Live Discovery
     if (feedRoot && feedRoot.isConnected) feedRoot.remove();
     const grid = document.querySelector('ytd-browse[page-subtype="home"] ytd-rich-grid-renderer');
     const contents = grid ? grid.querySelector("#contents") : null;
     const ribbon = buildRibbonRoot();
+    const discover = buildDiscoverRoot();
     if (contents && contents.parentNode) {
       if (!ribbon.isConnected || ribbon.parentNode !== contents.parentNode) {
         contents.parentNode.insertBefore(ribbon, contents);
       }
+      if (!discover.isConnected || discover.parentNode !== contents.parentNode) {
+        contents.parentNode.insertBefore(discover, contents.nextSibling);
+      }
+      positionDiscoverSection();
     } else {
       const host =
         document.querySelector('ytd-browse[page-subtype="home"]') ||
@@ -1393,8 +1606,16 @@
       if (!ribbon.isConnected || ribbon.parentNode !== host) {
         host.prepend(ribbon);
       }
+      if (!discover.isConnected || discover.parentNode !== host) {
+        host.appendChild(discover);
+      }
     }
     renderRibbonState();
+    if (state.discoverVideos.length === 0 && !state.loadingDiscover) {
+      loadDiscovery(false);
+    } else {
+      renderDiscoveryGrid();
+    }
   }
 
   // --- Real-Time Suggestion Blocker ---
@@ -1507,8 +1728,12 @@
     const cards = document.querySelectorAll(selectors);
     const whitelisted = getWhitelistedNames();
 
+    if (isHomePage() && state.settings.homeMode === "filtered") {
+      filterHomeChips();
+    }
+
     for (const card of cards) {
-      if (card.closest("#dt-feed-root") || card.closest("#dt-ribbon")) continue;
+      if (card.closest("#dt-feed-root") || card.closest("#dt-ribbon") || card.closest("#dt-discover")) continue;
       const info = extractVideoInfo(card);
       if (!info.title && !info.isShort && !info.isMix) continue;
 
@@ -1545,8 +1770,9 @@
       }
     }
 
-    // Gentle empty-grid guard on Original YouTube Home so new videos keep loading
+    // Keep Fresh Picks right below #dt-ribbon whenever native Home has < 4 clean videos
     if (isHomePage() && state.settings.homeMode === "filtered") {
+      positionDiscoverSection();
       const visible = [...cards].filter((c) => !c.classList.contains("dt-blocked-card")).length;
       if (cards.length > 0 && visible < 6 && typeof window.dispatchEvent === "function") {
         try {
@@ -1568,8 +1794,12 @@
   }
 
   async function updateSettings(patch) {
+    const tracksChanged = "tracks" in patch || "major" in patch;
     state.settings = { ...state.settings, ...patch };
     await storageSet({ devtubeSettings: state.settings });
+    if (tracksChanged) {
+      state.discoverVideos = [];
+    }
     applyAll();
   }
 
@@ -1605,11 +1835,11 @@
     ]);
     if (stored.devtubeSettings && typeof stored.devtubeSettings === "object") {
       state.settings = { ...DEFAULT_SETTINGS, ...stored.devtubeSettings };
-      // One-time v1.4.0 migration: Original YouTube UI + Open Discovery defaults
-      if ((stored.devtubeSettings.schemaVersion || 1) < 2) {
-        state.settings.schemaVersion = 2;
+      // One-time v1.5.0 migration: Original YouTube UI + Tech-only strict filter + Live Discovery
+      if ((stored.devtubeSettings.schemaVersion || 1) < 3) {
+        state.settings.schemaVersion = 3;
         state.settings.homeMode = "filtered";
-        state.settings.strictMode = false;
+        state.settings.strictMode = true;
         await storageSet({ devtubeSettings: state.settings });
       }
     } else {
@@ -1639,7 +1869,7 @@
     startObserver();
     setInterval(renderTimers, 1000);
     window.addEventListener("resize", syncTopClearance);
-    LOG("Loaded v1.4.0 (Original YouTube UI default, open discovery filter, 100 optional subscribe channels)");
+    LOG("Loaded v1.5.0 (Zero-leak tech filtering, gap-free native grid, live open-YouTube discovery)");
   }
 
   if (typeof chrome !== "undefined" && chrome?.storage?.onChanged) {

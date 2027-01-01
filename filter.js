@@ -82,7 +82,7 @@
   ];
 
   const DEFAULT_SETTINGS = {
-    schemaVersion: 2,
+    schemaVersion: 3,
     enabled: true,
     major: "cs",
     tracks: ["CS & DSA", "AI / ML", "CybS"],
@@ -93,7 +93,7 @@
     hideShorts: true,
     hideMixes: true,
     filterSuggestions: true,
-    strictMode: false,    // Open discovery by default
+    strictMode: true,     // Tech-only across ALL of YouTube (blocks non-tech leaks)
     hideWatchSidebar: false,
     hideComments: false,
     hideEndScreens: true,
@@ -119,28 +119,78 @@
     /\bacoustic\b/i, /\bkaraoke\b/i, /\bbollywood\b/i, /\btollywood\b/i,
     /\bnatok\b/i, /\bserial\b/i, /\bepisode\s+\d+\b/i, /\bprank\b/i, /\bvlogs?\b/i,
     /\btravel vlog\b/i, /\bdaily vlog\b/i, /\blifestyle\b/i, /\bhaul\b/i,
-    /\bgossip\b/i, /\bwedding\b/i, /\bmemes?\b/i, /\bcompilation\b/i,
+    /\bgossip\b/i, /\bwedding\b/i, /memes?/i, /\bcompilation\b/i,
     /\bsports?\b/i, /\bcricket\b/i, /\bfootball\b/i, /\bipl\b/i, /\bnba\b/i,
     /\bpremier league\b/i, /\bufc\b/i, /\bwwe\b/i, /\bgameplay\b/i,
     /\bwalkthrough\b/i, /\besports\b/i, /\bminecraft\b/i, /\bvalorant\b/i,
     /\bgta\b/i, /\bpubg\b/i, /\bfortnite\b/i, /\bfree fire\b/i, /\bfifa\b/i,
     /\bgaming\b/i, /\bstream highlights\b/i, /\bmovie trailer\b/i, /\breaction\b/i,
-    /\bcelebrity\b/i, /\bdrama\b/i, /\bcomedy\b/i, /\broast\b/i,
+    /\bcelebrity\b/i, /\bdrama\b/i, /\bdramedy\b/i, /\bcomedy\b/i, /\broast\b/i,
     /\bexposed\b/i, /\bbeef\b/i, /\bcontroversy\b/i, /\bmotivational speech\b/i,
     /\bquotes\b/i, /\bcooking\b/i, /\brecipe\b/i, /\bmukbang\b/i, /\bfood review\b/i,
     /\bhoroscope\b/i, /\btarot\b/i, /\bastrology\b/i,
+    /\bclass\s*(8|9|10|11|12)\b/i, /\bcbse\b/i, /\bncert\b/i, /\bhsc\b/i, /\bssc\b/i,
+    /\badmission\b/i, /\bissb\b/i, /\bboard exam\b/i, /\bnews\b/i, /\btv stars?\b/i,
+    /\bchildhood\b/i, /\btricked\b/i, /\bfake chatgpt\b/i, /\bfunny\b/i,
+    /\bpolitics?\b/i, /\belection\b/i, /\bheadline\b/i, /\braga\b/i, /\bguitar\b/i,
   ];
 
-  // Universal STEM / academic / tech discovery patterns allowed across all majors
+  // Distracting YouTube Home topic chips hidden in filtered mode
+  const NON_TECH_CHIP_RE = /^(music|mixes|gaming|chess|checkmates?|fast chess|chants?|bhajan.*|raga.*|comedy|dramedy|news|bollywood|asian music|guitar|acoustic.*|live|cricket|football|drama|astrology|vlogs?|new year|ilan chester)$/i;
+
+  // High-signal YouTube discovery queries per track (rotates on Refresh)
+  const TRACK_DISCOVERY_QUERIES = {
+    "CS & DSA": [
+      "algorithms data structures computer science",
+      "systems programming linux rust c++",
+      "operating systems databases distributed systems",
+    ],
+    "AI / ML": [
+      "machine learning deep learning explained",
+      "llm transformer neural network paper",
+      "pytorch ai engineering tutorial",
+    ],
+    WebDev: [
+      "full stack web development backend architecture",
+      "docker kubernetes devops engineering",
+      "typescript react api system design",
+    ],
+    CybS: [
+      "cybersecurity hacking ctf walkthrough",
+      "reverse engineering binary exploitation",
+      "network security pentesting lab",
+    ],
+    Robotics: [
+      "robotics mechatronics ros2 control",
+      "autonomous robot electronics build",
+      "embedded systems microcontrollers robotics",
+    ],
+    EEE: [
+      "electronics circuit design pcb oscilloscope",
+      "electrical engineering fpga embedded",
+      "power electronics signal processing lecture",
+    ],
+    Mechanics: [
+      "mechanical engineering thermodynamics fluid",
+      "machining cad engineering explained",
+      "solidworks finite element analysis engineering",
+    ],
+    "Other Engineering": [
+      "mathematics physics engineering lecture",
+      "semiconductor aerospace engineering explained",
+      "linear algebra calculus university lecture",
+    ],
+  };
+
+  // Focused STEM / CS / engineering patterns allowed across ALL of YouTube
   const CORE_RESEARCH_PATTERNS = [
     /\blecture\b/i, /\buniversity\b/i, /\bresearch paper\b/i, /\barxiv\b/i,
     /\bmit\b/i, /\bstanford\b/i, /\blinear algebra\b/i, /\bcalculus\b/i,
     /\bprobability\b/i, /\bstatistics\b/i, /\bmathematics\b/i, /\bmaths?\b/i,
     /\bphysics\b/i, /\bphd\b/i, /\bengineering\b/i, /\bscientific\b/i,
-    /\btutorial\b/i, /\bexplained\b/i, /\bhow .+ works\b/i, /\btech\b/i,
-    /\bhardware\b/i, /\bsoftware\b/i, /\bsilicon\b/i, /\bchip\b/i,
-    /\bserver\b/i, /\bterminal\b/i, /\bdeveloper\b/i, /\bcode\b/i,
-    /\bscience\b/i, /\bexperiment\b/i,
+    /\bcomputer\b/i, /\bprogramming\b/i, /\balgorithm\w*\b/i,
+    /\bsoftware\b/i, /\bhardware\b/i, /\bsilicon\b/i, /\bchip\b/i,
+    /\bserver\b/i, /\bterminal\b/i, /\bdeveloper\b/i, /\bcoding\b/i,
   ];
 
   const TRACK_PATTERNS = {
@@ -403,6 +453,8 @@
     MAJORS,
     STARTER_CHANNELS,
     DEFAULT_SETTINGS,
+    NON_TECH_CHIP_RE,
+    TRACK_DISCOVERY_QUERIES,
     getMajorById,
     parseDurationSeconds,
     scoreVideoLocal,
