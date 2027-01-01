@@ -6,6 +6,7 @@
   const {
     UI_THEMES,
     COLOR_THEMES,
+    LANGUAGE_OPTIONS,
     TOPICS,
     MAJORS,
     STARTER_CHANNELS,
@@ -14,6 +15,7 @@
     TRACK_DISCOVERY_QUERIES,
     getMajorById,
     parseDurationSeconds,
+    matchesLanguageFilter,
     scoreVideoLocal,
     getProfileRecommendedChannels,
     interleaveVideos,
@@ -34,6 +36,7 @@
     loadingDiscover: false,
     discoverRetries: 0,
     queue: [],
+    studyPlans: [],
     timer: { mode: "focus", running: false, endAt: 0, remainingSec: FOCUS_SEC },
     updatedAt: 0,
     activeTopic: "All",
@@ -66,6 +69,9 @@
 
   let feedRoot = null;
   let feedEls = {};
+  let studyRoot = null;
+  let studyPomoEl = null;
+  let lastSpeedVideoId = "";
   let ribbonRoot = null;
   let ribbonEls = {};
   let discoverRoot = null;
@@ -182,7 +188,7 @@
     const root = document.documentElement;
     if (!root) return;
     const on = Boolean(state.settings.enabled);
-    const researchActive = on && isHomePage() && state.settings.homeMode === "research";
+    const customPageActive = on && isHomePage() && (state.settings.homeMode === "research" || state.settings.homeMode === "study");
 
     root.dataset.dtTheme = on ? getActiveColorTheme() : "original";
     root.classList.toggle("dt-hide-shorts", on && state.settings.hideShorts);
@@ -193,7 +199,7 @@
     root.classList.toggle("dt-calm-thumbs", on && Boolean(state.settings.calmThumbnails));
     root.classList.toggle("dt-hide-livechat", on && Boolean(state.settings.hideLiveChat));
     root.classList.toggle("dt-hide-notif-badge", on && Boolean(state.settings.hideNotifBadge));
-    root.classList.toggle("dt-research-active", researchActive);
+    root.classList.toggle("dt-research-active", customPageActive);
     root.classList.toggle(
       "dt-filter-active",
       on && isHomePage() && state.settings.homeMode === "filtered" && Boolean(state.settings.filterSuggestions)
@@ -393,6 +399,7 @@
 
     if (feedEls.pomoWidget) applyTimerToWidget(feedEls.pomoWidget);
     if (ribbonEls.pomoWidget) applyTimerToWidget(ribbonEls.pomoWidget);
+    if (studyPomoEl) applyTimerToWidget(studyPomoEl);
 
     const showWatchPomo = state.settings.enabled && isWatchPage() && state.timer.running;
     if (showWatchPomo && document.body) {
@@ -446,13 +453,46 @@
   }
 
   // --- Custom Research Feed (Home page) ---
-  function syncTopClearance() {
-    if (!feedRoot || !feedRoot.isConnected) return;
+  function applyStudyPlaybackSpeed() {
+    if (!state.settings.enabled || !isWatchPage()) return;
+    const rate = Number(state.settings.studyPlaybackRate) || 0;
+    if (rate < 1.25) return;
+    const vidMatch = location.search.match(/[?&]v=([A-Za-z0-9_-]{6,20})/);
+    const vidId = vidMatch ? vidMatch[1] : location.href;
+    if (lastSpeedVideoId === vidId) return;
+    const video = document.querySelector("video.html5-main-video");
+    if (video) {
+      video.playbackRate = rate;
+      lastSpeedVideoId = vidId;
+    }
+  }
+
+  function createLanguageSelect() {
+    const sel = h(
+      "select",
+      {
+        className: "dt-select dt-lang-select",
+        "aria-label": "Language filter",
+        title: "Filter videos by language",
+        on: {
+          change: () => updateSettings({ languageFilter: sel.value }),
+        },
+      },
+      ...LANGUAGE_OPTIONS.map((opt) =>
+        h("option", { value: opt.id, textContent: opt.shortLabel })
+      )
+    );
+    return sel;
+  }
+
+  function syncTopClearance(targetEl) {
+    const el = targetEl || (feedRoot && feedRoot.isConnected ? feedRoot : studyRoot);
+    if (!el || !el.isConnected) return;
     const masthead = document.querySelector("#masthead-container") || document.querySelector("ytd-masthead");
     const mastheadBottom = masthead ? Math.max(0, masthead.getBoundingClientRect().bottom) : 56;
-    const parentTop = feedRoot.parentElement ? feedRoot.parentElement.getBoundingClientRect().top : 0;
+    const parentTop = el.parentElement ? el.parentElement.getBoundingClientRect().top : 0;
     const offset = Math.max(0, Math.ceil(mastheadBottom - parentTop));
-    feedRoot.style.setProperty("--dt-masthead-offset", `${offset}px`);
+    el.style.setProperty("--dt-masthead-offset", `${offset}px`);
   }
 
   function buildFeedRoot() {
@@ -463,6 +503,14 @@
       textContent: "CS & Engineering RSS feed",
     });
 
+    const btnStudyPlan = h("button", {
+      type: "button",
+      className: "dt-seg-btn",
+      textContent: "Study Plan",
+      on: {
+        click: () => updateSettings({ homeMode: "study" }),
+      },
+    });
     const btnResearch = h("button", {
       type: "button",
       className: "dt-seg-btn",
@@ -479,6 +527,7 @@
         click: () => updateSettings({ homeMode: "filtered" }),
       },
     });
+    const langSelect = createLanguageSelect();
 
     const themeButtons = UI_THEMES.map((t) =>
       h("button", {
@@ -614,9 +663,10 @@
         h(
           "div",
           { className: "dt-header-actions" },
-          h("div", { className: "dt-seg", role: "group", "aria-label": "Home mode" }, btnResearch, btnFiltered),
+          h("div", { className: "dt-seg", role: "group", "aria-label": "Home mode" }, btnFiltered, btnStudyPlan, btnResearch),
           h("div", { className: "dt-seg", role: "group", "aria-label": "UI layout" }, ...themeButtons),
           h("div", { className: "dt-seg", role: "group", "aria-label": "Theme" }, ...colorThemeButtons),
+          langSelect,
           pomoWidget,
           catalogBtn,
           refreshBtn,
@@ -640,6 +690,8 @@
       subtitle,
       btnResearch,
       btnFiltered,
+      btnStudyPlan,
+      langSelect,
       themeButtons,
       colorThemeButtons,
       refreshBtn,
@@ -703,12 +755,19 @@
       textContent: "Original YT",
       on: { click: () => updateSettings({ homeMode: "filtered" }) },
     });
+    const btnStudy = h("button", {
+      type: "button",
+      className: "dt-seg-btn",
+      textContent: "Study Plan",
+      on: { click: () => updateSettings({ homeMode: "study" }) },
+    });
     const btnRss = h("button", {
       type: "button",
       className: "dt-seg-btn",
       textContent: "RSS Feed",
       on: { click: () => updateSettings({ homeMode: "research" }) },
     });
+    const langSelect = createLanguageSelect();
 
     const colorThemeButtons = COLOR_THEMES.map((c) =>
       h("button", {
@@ -781,8 +840,9 @@
       h(
         "div",
         { className: "dt-header-actions" },
-        h("div", { className: "dt-seg", role: "group", "aria-label": "Home mode" }, btnOriginal, btnRss),
+        h("div", { className: "dt-seg", role: "group", "aria-label": "Home mode" }, btnOriginal, btnStudy, btnRss),
         h("div", { className: "dt-seg", role: "group", "aria-label": "Theme" }, ...colorThemeButtons),
+        langSelect,
         pomoWidget,
         refreshBtn,
         channelsBtn
@@ -790,7 +850,7 @@
     );
 
     ribbonRoot = h("section", { id: "dt-ribbon", dataset: { theme: "original" } }, bar, promptBar);
-    ribbonEls = { status, btnOriginal, btnRss, colorThemeButtons, pomoWidget, promptBar };
+    ribbonEls = { status, btnOriginal, btnStudy, btnRss, langSelect, colorThemeButtons, pomoWidget, promptBar };
     return ribbonRoot;
   }
 
@@ -799,7 +859,9 @@
     const colorTheme = getActiveColorTheme();
     ribbonRoot.dataset.theme = colorTheme;
     ribbonEls.btnOriginal.classList.toggle("dt-active", state.settings.homeMode === "filtered");
+    if (ribbonEls.btnStudy) ribbonEls.btnStudy.classList.toggle("dt-active", state.settings.homeMode === "study");
     ribbonEls.btnRss.classList.toggle("dt-active", state.settings.homeMode === "research");
+    if (ribbonEls.langSelect) ribbonEls.langSelect.value = state.settings.languageFilter || "all";
     for (const btn of ribbonEls.colorThemeButtons) {
       btn.classList.toggle("dt-active", btn.dataset.colorTheme === colorTheme);
     }
@@ -1279,7 +1341,9 @@
     document.documentElement.dataset.dtTheme = state.settings.enabled ? colorTheme : "original";
     if (catalogBackdrop) catalogBackdrop.dataset.theme = colorTheme;
     feedEls.btnResearch.classList.toggle("dt-active", state.settings.homeMode === "research");
+    if (feedEls.btnStudyPlan) feedEls.btnStudyPlan.classList.toggle("dt-active", state.settings.homeMode === "study");
     feedEls.btnFiltered.classList.toggle("dt-active", state.settings.homeMode === "filtered");
+    if (feedEls.langSelect) feedEls.langSelect.value = state.settings.languageFilter || "all";
     if (Array.isArray(feedEls.themeButtons)) {
       for (const btn of feedEls.themeButtons) {
         btn.classList.toggle("dt-active", btn.dataset.theme === uiTheme);
@@ -1329,6 +1393,9 @@
     const baseList = state.activeTopic === "Study Queue" ? state.queue : state.videos;
     const filteredRaw = baseList.filter((v) => {
       if (state.activeTopic !== "All" && state.activeTopic !== "Study Queue" && v.topic !== state.activeTopic) {
+        return false;
+      }
+      if (!matchesLanguageFilter(v.title || "", v.channelName || "", state.settings.languageFilter || "all")) {
         return false;
       }
       if (!q) return true;
@@ -1760,6 +1827,7 @@
           isMix: false,
           whitelistedNames: new Set(),
           activeTracks: tracks,
+          languageFilter: state.settings.languageFilter || "all",
           customBlockWords: state.settings.customBlockWords,
           customAllowWords: state.settings.customAllowWords,
         });
@@ -1816,14 +1884,81 @@
     }
   }
 
+  function mountStudyPlan() {
+    if (!window.DevTubeStudyPlan) return;
+    const host =
+      document.querySelector('ytd-browse[page-subtype="home"]') ||
+      document.querySelector("#page-manager");
+    if (!host) return;
+    if (studyRoot && studyRoot.isConnected) studyRoot.remove();
+    const pomo = createPomoWidget();
+    studyPomoEl = pomo;
+    applyTimerToWidget(pomo);
+    studyRoot = window.DevTubeStudyPlan.buildStudyPlanPage({
+      state,
+      h,
+      clearEl,
+      svgIcon,
+      pomoWidget: pomo,
+      onModeChange: (homeMode) => updateSettings({ homeMode }),
+      onThemeChange: (colorTheme) => updateSettings({ colorTheme }),
+      onSavePlans: async (nextPlans) => {
+        state.studyPlans = nextPlans;
+        await storageSet({ devtubeStudyPlans: nextPlans });
+        mountStudyPlan();
+      },
+      onSpeedChange: (autoRate) => {
+        lastSpeedVideoId = "";
+        updateSettings({ studyPlaybackRate: autoRate });
+      },
+      onStartSprint: async () => {
+        state.timer = { mode: "focus", running: true, endAt: Date.now() + FOCUS_SEC * 1000, remainingSec: FOCUS_SEC };
+        await saveTimer();
+        renderTimers();
+      },
+      onImportQueue: async () => {
+        if (!state.queue.length) return;
+        const imported = {
+          id: `course_q_${Date.now().toString(36)}`,
+          title: "Imported Study Queue",
+          deadline: "",
+          topics: state.queue.map((q, i) => ({
+            id: `tq_${i}_${q.id || Date.now()}`,
+            title: q.title || "Lecture",
+            minutes: 30,
+            url: q.url || "",
+            done: false,
+          })),
+        };
+        state.studyPlans = [imported, ...state.studyPlans];
+        await storageSet({ devtubeStudyPlans: state.studyPlans });
+        mountStudyPlan();
+      },
+      onOpenCatalog: () => openCatalogModal("Suggested for You"),
+    });
+    host.prepend(studyRoot);
+    syncTopClearance(studyRoot);
+  }
+
   function syncFeedMount() {
     const on = state.settings.enabled && isHomePage();
     if (!on) {
       if (feedRoot && feedRoot.isConnected) feedRoot.remove();
+      if (studyRoot && studyRoot.isConnected) studyRoot.remove();
       if (ribbonRoot && ribbonRoot.isConnected) ribbonRoot.remove();
       if (discoverRoot && discoverRoot.isConnected) discoverRoot.remove();
       return;
     }
+
+    if (state.settings.homeMode === "study") {
+      if (feedRoot && feedRoot.isConnected) feedRoot.remove();
+      if (ribbonRoot && ribbonRoot.isConnected) ribbonRoot.remove();
+      if (discoverRoot && discoverRoot.isConnected) discoverRoot.remove();
+      mountStudyPlan();
+      return;
+    }
+
+    if (studyRoot && studyRoot.isConnected) studyRoot.remove();
 
     if (state.settings.homeMode === "research") {
       if (ribbonRoot && ribbonRoot.isConnected) ribbonRoot.remove();
@@ -1981,8 +2116,8 @@
     if (!state.settings.enabled || !state.settings.filterSuggestions) return;
     // Never filter explicit user search results (Shorts are still hidden via CSS)
     if (isSearchPage()) return;
-    // In Research Feed mode on Home, YouTube's grid is already hidden
-    if (isHomePage() && state.settings.homeMode === "research") return;
+    // In Research Feed or Study Plan mode on Home, YouTube's grid is already hidden
+    if (isHomePage() && (state.settings.homeMode === "research" || state.settings.homeMode === "study")) return;
 
     const selectors = isWatchPage()
       ? "ytd-compact-video-renderer, yt-lockup-view-model"
@@ -2015,6 +2150,7 @@
         durationSec: info.durationSec,
         whitelistedNames: whitelisted,
         activeTracks: state.settings.tracks,
+        languageFilter: state.settings.languageFilter || "all",
         minDurationMin: state.settings.minDurationMin,
         customBlockWords: state.settings.customBlockWords,
         customAllowWords: state.settings.customAllowWords,
@@ -2058,14 +2194,18 @@
 
   async function updateSettings(patch) {
     const tracksChanged = "tracks" in patch || "major" in patch;
+    const langChanged = "languageFilter" in patch;
     state.settings = { ...state.settings, ...patch };
     await storageSet({ devtubeSettings: state.settings });
-    if (tracksChanged) {
+    if (tracksChanged || langChanged) {
       state.discoverVideos = [];
       state.discoverSeenIds = new Set();
       state.discoverDeck = [];
       state.discoverCursor = 0;
       if (discoverEls.grid) clearEl(discoverEls.grid);
+    }
+    if (langChanged) {
+      clearBlockedMarks();
     }
     applyAll();
   }
@@ -2076,6 +2216,7 @@
     syncFeedMount();
     renderTimers();
     disableWatchAutoplay();
+    applyStudyPlaybackSpeed();
     if (!state.settings.enabled || !state.settings.filterSuggestions) {
       clearBlockedMarks();
     } else {
@@ -2096,6 +2237,7 @@
       "devtubeSettings",
       "devtubeChannels",
       "devtubeQueue",
+      "devtubeStudyPlans",
       "devtubeTimer",
       "devtubeSubscribedIds",
       "devtubeSubPromptDismissed",
@@ -2123,6 +2265,9 @@
     if (Array.isArray(stored.devtubeQueue)) {
       state.queue = stored.devtubeQueue;
     }
+    if (Array.isArray(stored.devtubeStudyPlans)) {
+      state.studyPlans = stored.devtubeStudyPlans;
+    }
     if (stored.devtubeTimer && typeof stored.devtubeTimer === "object") {
       state.timer = { ...state.timer, ...stored.devtubeTimer };
     }
@@ -2149,7 +2294,7 @@
       }
     }, AUTO_REFRESH_MS);
     window.addEventListener("resize", syncTopClearance);
-    LOG("Loaded v1.7.2 (Auto refresh picks toggle, pipelined 2-tab bulk subscribe)");
+    LOG("Loaded v1.8.0 (Language filter, Study Plan syllabus page, auto study speed)");
   }
 
   // --- Live DOM Channel Subscriber (runs inside single background worker tab) ---
@@ -2241,6 +2386,10 @@
         renderRibbonState();
         if (state.catalogOpen) renderCatalogGrid();
       }
+      if (Array.isArray(changes.devtubeStudyPlans?.newValue)) {
+        state.studyPlans = changes.devtubeStudyPlans.newValue;
+        if (isHomePage() && state.settings.homeMode === "study") mountStudyPlan();
+      }
     });
   }
 
@@ -2251,6 +2400,13 @@
       } else if (msg?.type === "OPEN_SUGGESTED_CATALOG") {
         if (isHomePage()) {
           openCatalogModal("Suggested for You");
+          sendResponse({ ok: true });
+        } else {
+          sendResponse({ ok: false, reason: "not_home" });
+        }
+      } else if (msg?.type === "OPEN_STUDY_PLAN") {
+        if (isHomePage()) {
+          updateSettings({ homeMode: "study" });
           sendResponse({ ok: true });
         } else {
           sendResponse({ ok: false, reason: "not_home" });
@@ -2288,6 +2444,8 @@
       handleRouteChange();
     } else if (state.settings.enabled && isHomePage()) {
       if (state.settings.homeMode === "research" && (!feedRoot || !feedRoot.isConnected)) {
+        syncFeedMount();
+      } else if (state.settings.homeMode === "study" && (!studyRoot || !studyRoot.isConnected)) {
         syncFeedMount();
       } else if (state.settings.homeMode === "filtered" && (!ribbonRoot || !ribbonRoot.isConnected)) {
         syncFeedMount();

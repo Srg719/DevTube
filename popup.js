@@ -105,6 +105,10 @@
     }
     const modeEl = document.getElementById("opt-homeMode");
     if (modeEl) modeEl.value = state.settings.homeMode || "filtered";
+    const langEl = document.getElementById("opt-languageFilter");
+    if (langEl) langEl.value = state.settings.languageFilter || "all";
+    const spdEl = document.getElementById("opt-studyPlaybackRate");
+    if (spdEl) spdEl.value = String(state.settings.studyPlaybackRate || 0);
     const uiEl = document.getElementById("opt-uiTheme");
     if (uiEl) uiEl.value = state.settings.uiTheme || "youtube";
     const colorEl = document.getElementById("opt-colorTheme");
@@ -156,6 +160,23 @@
       }
     });
 
+    document.getElementById("open-study-plan")?.addEventListener("click", async () => {
+      state.settings.homeMode = "study";
+      await storageSet({ devtubeSettings: state.settings });
+      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+      if (tab?.id && tab.url?.startsWith("https://www.youtube.com/")) {
+        chrome.tabs.sendMessage(tab.id, { type: "OPEN_STUDY_PLAN" }, (res) => {
+          if (chrome.runtime.lastError || !res?.ok) {
+            chrome.tabs.update(tab.id, { url: "https://www.youtube.com/" });
+          }
+          window.close();
+        });
+      } else {
+        chrome.tabs.create({ url: "https://www.youtube.com/" });
+        window.close();
+      }
+    });
+
     for (const key of TOGGLE_KEYS) {
       const el = document.getElementById(`opt-${key}`);
       if (!el) continue;
@@ -168,6 +189,20 @@
     if (modeEl) {
       modeEl.addEventListener("change", async () => {
         state.settings.homeMode = modeEl.value;
+        await storageSet({ devtubeSettings: state.settings });
+      });
+    }
+    const langEl = document.getElementById("opt-languageFilter");
+    if (langEl) {
+      langEl.addEventListener("change", async () => {
+        state.settings.languageFilter = langEl.value;
+        await storageSet({ devtubeSettings: state.settings });
+      });
+    }
+    const spdEl = document.getElementById("opt-studyPlaybackRate");
+    if (spdEl) {
+      spdEl.addEventListener("change", async () => {
+        state.settings.studyPlaybackRate = Number(spdEl.value) || 0;
         await storageSet({ devtubeSettings: state.settings });
       });
     }
@@ -307,13 +342,14 @@
 
     // Portable Profile Export / Import (strictly excludes devtubeGeminiKey!)
     document.getElementById("prof-export")?.addEventListener("click", async () => {
-      const data = await storageGet(["devtubeSettings", "devtubeChannels", "devtubeQueue"]);
+      const data = await storageGet(["devtubeSettings", "devtubeChannels", "devtubeQueue", "devtubeStudyPlans"]);
       const payload = {
-        schema: "devtube-profile-v1",
+        schema: "devtube-profile-v2",
         exportedAt: new Date().toISOString(),
         settings: data.devtubeSettings || state.settings,
         channels: data.devtubeChannels || state.channels,
         queue: Array.isArray(data.devtubeQueue) ? data.devtubeQueue : [],
+        studyPlans: Array.isArray(data.devtubeStudyPlans) ? data.devtubeStudyPlans : [],
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -347,6 +383,9 @@
         }
         if (Array.isArray(parsed.queue)) {
           patch.devtubeQueue = parsed.queue.filter((q) => q && typeof q.id === "string");
+        }
+        if (Array.isArray(parsed.studyPlans)) {
+          patch.devtubeStudyPlans = parsed.studyPlans.filter((c) => c && typeof c.title === "string");
         }
         // Never allow imported JSON to overwrite devtubeGeminiKey
         await storageSet(patch);

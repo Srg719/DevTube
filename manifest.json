@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "DevTube — CS, AI/ML & Research Focus",
-  "version": "1.7.2",
-  "description": "Original YouTube UI focus filter with zero-leak tech filtering, endless-scroll CS/engineering discovery, and 1-click Subscribe All for 100 curated study channels.",
+  "version": "1.8.0",
+  "description": "Original YouTube UI focus filter with language filter, zero-leak tech filtering, endless-scroll CS discovery, Study Plan syllabus page, and 1-click Subscribe All.",
   "permissions": ["storage", "activeTab"],
   "host_permissions": [
     "https://www.youtube.com/*",
@@ -33,7 +33,7 @@
     },
     {
       "matches": ["https://www.youtube.com/*"],
-      "js": ["filter.js", "content.js"],
+      "js": ["filter.js", "study-plan.js", "content.js"],
       "run_at": "document_idle"
     }
   ]

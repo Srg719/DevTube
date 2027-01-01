@@ -284,7 +284,7 @@
     <div class="brand">
       <div class="mark">&gt;_</div>
       <div>
-        <h1>DevTube v1.7.2</h1>
+        <h1>DevTube v1.8</h1>
         <div class="sub">Original YouTube Focus Filter</div>
       </div>
     </div>
@@ -307,6 +307,7 @@
       <div class="profile-head"><span>Combined tracks</span></div>
       <div class="chips" id="opt-tracks"></div>
       <button class="btn btn-primary" id="suggest-profile" type="button">Browse 100 Study Channels</button>
+      <button class="btn" id="open-study-plan" type="button">Open Study Plan</button>
     </div>
 
     <div class="group">
@@ -315,7 +316,29 @@
         <span>Home mode</span>
         <select id="opt-homeMode">
           <option value="filtered">Original YouTube (Recommended)</option>
+          <option value="study">Study Plan (Syllabus)</option>
           <option value="research">RSS Feed (Custom Grid)</option>
+        </select>
+      </div>
+      <div class="mode-row">
+        <span>Language filter</span>
+        <select id="opt-languageFilter">
+          <option value="all">All languages</option>
+          <option value="en">English only</option>
+          <option value="en+bn">English + Bengali</option>
+          <option value="en+hi">English + Hindi</option>
+          <option value="bn">Bengali only</option>
+          <option value="hi">Hindi only</option>
+        </select>
+      </div>
+      <div class="mode-row">
+        <span>Auto video speed</span>
+        <select id="opt-studyPlaybackRate">
+          <option value="0">Off (YouTube default)</option>
+          <option value="1.25">1.25x</option>
+          <option value="1.5">1.5x</option>
+          <option value="1.75">1.75x</option>
+          <option value="2">2.0x</option>
         </select>
       </div>
       <div class="mode-row">

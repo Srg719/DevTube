@@ -10,6 +10,15 @@
     { id: "focused", label: "Focused" },
   ];
 
+  const LANGUAGE_OPTIONS = [
+    { id: "all", label: "All languages", shortLabel: "Lang: All" },
+    { id: "en", label: "English only", shortLabel: "Lang: EN" },
+    { id: "en+bn", label: "English + Bengali", shortLabel: "Lang: EN+BN" },
+    { id: "en+hi", label: "English + Hindi", shortLabel: "Lang: EN+HI" },
+    { id: "bn", label: "Bengali only", shortLabel: "Lang: BN" },
+    { id: "hi", label: "Hindi only", shortLabel: "Lang: HI" },
+  ];
+
   const TOPICS = [
     "CS & DSA",
     "AI / ML",
@@ -86,10 +95,12 @@
     enabled: true,
     major: "cs",
     tracks: ["CS & DSA", "AI / ML", "CybS"],
-    homeMode: "filtered", // "filtered" (Original YouTube) | "research" (RSS Feed)
+    homeMode: "filtered", // "filtered" (Original YouTube) | "study" (Study Plan) | "research" (RSS Feed)
     uiTheme: "youtube",   // "youtube" | "desk" | "syllabus"
     colorTheme: "original", // "original" | "focused"
     feedOrder: "balanced", // "balanced" | "newest"
+    languageFilter: "all", // "all" | "en" | "en+bn" | "en+hi" | "bn" | "hi"
+    studyPlaybackRate: 0,  // 0 = YouTube default, or 1.25 | 1.5 | 1.75 | 2
     autoRefreshPicks: false,
     hideShorts: true,
     hideMixes: true,
@@ -139,7 +150,7 @@
   ];
 
   // Distracting YouTube Home topic chips hidden in filtered mode
-  const NON_TECH_CHIP_RE = /\b(music|melod(?:y|ies)|soundtracks?|mixes|gaming|chess(?:boards?)?|checkmates?|sitcoms?|chants?|bhajan|raga|comedy|dramedy|news|bollywood|guitar|acoustic|cricket|football|drama|astrology|vlogs?|animated films?|ceremonies|cartoons?|anime|songs?|movies?|trailers?|cooking|recipes?|sports?|fitness|fashion|beauty|horoscope|tarot|pranks?|memes?|live|new year|ilan chester)\b/i;
+  const NON_TECH_CHIP_RE = /\b(music|melod(?:y|ies)|soundtracks?|mixes|gaming|chess(?:boards?)?|checkmates?|sitcoms?|chants?|hymns?|bhajan|raga|comedy|dramedy|news|bollywood|guitar|acoustic|cricket|football|drama|astrology|vlogs?|animated films?|ceremonies|cartoons?|anime|songs?|movies?|trailers?|cooking|recipes?|sports?|fitness|fashion|beauty|horoscope|tarot|pranks?|memes?|live|new year|ilan chester)\b/i;
 
   // 64 unique, genuinely helpful CS/AI/Engineering sub-topics for endless discovery
   const TRACK_DISCOVERY_QUERIES = {
@@ -334,6 +345,30 @@
     return MAJORS.find((m) => m.id === majorId) || MAJORS[0];
   }
 
+  const HINDI_HINT_RE = /\b(in\s+hindi|hindi\s+tutorial|hinglish|urdu|kaise|kya\s+hai|banaye|samjhe|seekhe)\b/i;
+  const BENGALI_HINT_RE = /\b(in\s+bangla|bangla\s+tutorial|bengali|kivabe|kibhabe|shikhun)\b/i;
+
+  function detectVideoLanguage(title = "", channel = "") {
+    const text = `${title} ${channel}`;
+    if (/[\u0980-\u09FF]/.test(text)) return "bn";
+    if (/[\u0900-\u097F]/.test(text)) return "hi";
+    if (/[\u0600-\u06FF\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF\u0400-\u04FF]/.test(text)) return "other";
+    if (BENGALI_HINT_RE.test(text)) return "bn";
+    if (HINDI_HINT_RE.test(text)) return "hi";
+    return "en";
+  }
+
+  function matchesLanguageFilter(title = "", channel = "", languageFilter = "all") {
+    if (!languageFilter || languageFilter === "all") return true;
+    const lang = detectVideoLanguage(title, channel);
+    if (languageFilter === "en") return lang === "en";
+    if (languageFilter === "en+bn") return lang === "en" || lang === "bn";
+    if (languageFilter === "en+hi") return lang === "en" || lang === "hi";
+    if (languageFilter === "bn") return lang === "bn";
+    if (languageFilter === "hi") return lang === "hi";
+    return true;
+  }
+
   function scoreVideoLocal({
     title = "",
     channel = "",
@@ -342,12 +377,18 @@
     durationSec = null,
     whitelistedNames = new Set(),
     activeTracks = null,
+    languageFilter = "all",
     minDurationMin = 0,
     customBlockWords = "",
     customAllowWords = "",
   } = {}) {
     if (isShort) return { decision: "block", reason: "YouTube Short" };
     if (isMix) return { decision: "block", reason: "YouTube Mix / Radio" };
+
+    // Language gate runs before whitelist so language preference always wins
+    if (languageFilter && languageFilter !== "all" && !matchesLanguageFilter(title, channel, languageFilter)) {
+      return { decision: "block", reason: `Language filter (${languageFilter})` };
+    }
 
     const normChannel = channel.trim().toLowerCase();
     const combined = `${title} ${channel}`.trim();
@@ -492,6 +533,7 @@
   window.DevTubeFilter = {
     UI_THEMES,
     COLOR_THEMES,
+    LANGUAGE_OPTIONS,
     TOPICS,
     MAJORS,
     STARTER_CHANNELS,
@@ -500,6 +542,8 @@
     TRACK_DISCOVERY_QUERIES,
     getMajorById,
     parseDurationSeconds,
+    detectVideoLanguage,
+    matchesLanguageFilter,
     scoreVideoLocal,
     getProfileRecommendedChannels,
     interleaveVideos,
