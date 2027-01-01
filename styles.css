@@ -1151,6 +1151,50 @@ html.dt-filter-active ytd-browse[page-subtype="home"] ytd-rich-grid-renderer ytd
   color: var(--dt-positive);
 }
 
+/* --- One-Click Subscribe All Progress Bar --- */
+.dt-btn-danger {
+  border-color: rgba(229, 72, 77, 0.45);
+  color: var(--dt-negative);
+}
+
+.dt-btn-danger:hover:not(:disabled) {
+  background: rgba(229, 72, 77, 0.12);
+  border-color: var(--dt-negative);
+  color: #f87171;
+}
+
+.dt-bulk-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--dt-border);
+  background: var(--dt-surface);
+  flex-shrink: 0;
+}
+
+.dt-bulk-progress-text {
+  font-family: var(--dt-mono);
+  font-size: 12px;
+  color: var(--dt-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.dt-bulk-track {
+  width: 100%;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--dt-raised);
+  overflow: hidden;
+}
+
+.dt-bulk-fill {
+  width: 0%;
+  height: 100%;
+  background: var(--dt-accent);
+  transition: width 180ms var(--dt-ease);
+}
+
 /* --- Native YouTube Home Ribbon (#dt-ribbon) --- */
 #dt-ribbon,
 #dt-ribbon * {

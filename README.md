@@ -6,7 +6,7 @@
 
 **Keep the original YouTube.com UI, block non-tech distractions while discovering new CS/AI/engineering videos across all of YouTube, and optionally subscribe to 100 curated study channels.**
 
-[![Version](https://img.shields.io/badge/version-v1.6.0-38bdf8?style=flat-square)](manifest.json)
+[![Version](https://img.shields.io/badge/version-v1.7.0-38bdf8?style=flat-square)](manifest.json)
 [![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-2563eb?style=flat-square)](manifest.json)
 [![Study Catalog](https://img.shields.io/badge/catalog-100%20Essential%20Channels-22c55e?style=flat-square)](catalog.json)
 [![Trusted Types Safe](https://img.shields.io/badge/CSP-Trusted%20Types%20Safe-0ea5e9?style=flat-square)](#security--privacy)
@@ -31,7 +31,7 @@
 
 ## DevTube vs Other YouTube Focus Extensions
 
-| Feature | **DevTube v1.6** | Unhook | BlockTube | PocketTube | DF Tube | Dehook |
+| Feature | **DevTube v1.7** | Unhook | BlockTube | PocketTube | DF Tube | Dehook |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | Actively maintained (MV3) | **Yes** | Yes | Often lags | Yes | Removed | Yes |
 | **Original YouTube.com UI preserved by default** | **Yes** | Yes | Yes | Yes | Legacy | Yes |
@@ -42,7 +42,7 @@
 | Calm greyscale thumbnails (colour on hover) | **Yes** | No | No | No | No | No |
 | Min-duration & custom allow/block keyword rules | **Yes** | No | Yes | No | No | Partial |
 | Semantic AI filter (clickbait-proof, **isolated key**) | **Yes** | No | No | No | No | Paid |
-| **100 Essential Channels** optional YouTube Subscribe helper | **Yes** | No | No | Manual folders | No | No |
+| **100 Essential Channels** — **1-click Subscribe All** (single worker tab + live verification) | **Yes** | No | No | Manual folders | No | No |
 | Optional zero-quota Custom RSS Feed (`YouTube` / `Desk` / `Syllabus`) | **Yes** | No | No | No | No | No |
 | **Theme option** (`Original` / `Focused` warm low-glare mode) | **Yes** | No | No | No | No | No |
 | Built-in Pomodoro timer + persistent Study Queue | **Yes** | No | No | No | No | No |
@@ -61,7 +61,7 @@
    - **Tech-only strict filtering (`strictMode: true` by default):** Blocks Shorts, Mixes, music, chess, mantras, gaming, vlogs, memes, news, politics, exam clickbait, and fake-AI pranks — while automatically allowing genuine CS/AI/ML/engineering videos from *any* creator across YouTube.
    - **Gap-free native YouTube grid + clean topic chips:** Flattens `ytd-rich-grid-row` so hidden videos never leave empty holes, and hides distracting topic chips (`Music`, `Gaming`, `Chess`, `Chants`, `Comedy`, `News`, etc.).
    - **Endless-scroll Open-YouTube Discovery (`Fresh across YouTube`):** Shuffles **64+ unique CS, AI/ML & engineering sub-topics** (compilers, OS kernels, B-trees, Raft consensus, CP/DP, CPU pipelines, eBPF, ray tracing, BCI/EEG, transformers, RL, Ghidra, ZKP, SLAM, FPGA, etc.) across 3 time waves (**This Month → This Year → All-Time Classics**), interleaves buckets per row, and appends fresh native-styled YouTube cards seamlessly as you scroll.
-   - **100 Essential Study Channels (Optional Subscribe):** Click **100 Study Channels** to browse 100 verified channels across 8 tracks, auto-detect channels you already follow, open YouTube's official `?sub_confirmation=1` page individually or in safe batches of 5 tabs, and optionally toggle any channel into RSS Feed mode.
+   - **100 Essential Study Channels (Optional 1-Click Subscribe All):** Click **100 Study Channels** to browse 100 verified channels across 8 tracks, auto-detect channels you already follow, click **Subscribe All** (or **Subscribe All 100** / single-channel **Subscribe**) to subscribe automatically through **one** reusable background worker tab with live DOM verification, progress bar, safe pacing, and an instant **Stop** button.
    - Optional **RSS Feed mode** remains one click away with **3 layouts** (`YouTube`, `Desk`, `Syllabus`) and **Order: Balanced / Newest**.
    - Switch between **Original** and **Focused** themes anytime: **Focused** shifts surfaces to a warm, low-glare palette, dims YouTube's masthead and sidebar until hovered, hides distracting sidebar sections, and gently softens thumbnail saturation until hover.
 3. **Hybrid Non-Tech Suggestion Blocker (Local Rules + Isolated Gemini AI)**
@@ -85,7 +85,7 @@ flowchart LR
 
 ## Quick Install (Load Unpacked)
 
-1. Download **`devtube-v1.6.0.zip`** from the [latest Release](https://github.com/Srg719/DevTube/releases/latest) (and unzip), **or** clone:
+1. Download **`devtube-v1.7.0.zip`** from the [latest Release](https://github.com/Srg719/DevTube/releases/latest) (and unzip), **or** clone:
    ```bash
    git clone https://github.com/Srg719/DevTube.git
    ```
@@ -109,7 +109,7 @@ flowchart LR
 
 ```text
 devtube/
-├── manifest.json   # Manifest V3 config (v1.6.0)
+├── manifest.json   # Manifest V3 config (v1.7.0)
 ├── background.js   # Service worker: Atom RSS parser, subscribe tab helper, isolated Gemini client
 ├── filter.js       # Open-discovery filter, non-tech blacklist, duration & custom keyword rules
 ├── content.js      # Native YT ribbon, 100-channel Subscribe modal, Pomodoro, optional RSS feed

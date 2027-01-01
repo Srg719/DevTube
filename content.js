@@ -46,6 +46,17 @@
     subscribedIds: new Set(),
     selectedSubIds: new Set(),
     subPromptDismissed: false,
+    bulkSub: {
+      running: false,
+      cancelled: false,
+      total: 0,
+      done: 0,
+      subscribed: 0,
+      already: 0,
+      failed: 0,
+      currentName: "",
+      lastError: "",
+    },
     sessionBlocked: 0,
     blockedIds: new Set(),
     verdictMap: new Map(), // videoId -> { allow, reason }
@@ -832,12 +843,35 @@
       on: { click: () => selectRecommendedChannels(10) },
     });
 
-    const openBatchBtn = h("button", {
+    const subViewBtn = h("button", {
       type: "button",
       className: "dt-btn dt-btn-primary",
-      textContent: "Open selected to subscribe (0)",
-      on: { click: () => openSelectedSubscribeTabs() },
+      textContent: "Subscribe All",
+      on: { click: () => startBulkSubscribeAction("view") },
     });
+
+    const subAll100Btn = h("button", {
+      type: "button",
+      className: "dt-btn",
+      textContent: "Subscribe All 100",
+      on: { click: () => startBulkSubscribeAction("all") },
+    });
+
+    const stopBulkBtn = h("button", {
+      type: "button",
+      className: "dt-btn dt-btn-danger dt-hidden",
+      textContent: "Stop",
+      on: { click: () => sendBg({ type: "STOP_BULK_SUBSCRIBE" }) },
+    });
+
+    const bulkText = h("div", { className: "dt-bulk-progress-text", textContent: "" });
+    const bulkFill = h("div", { className: "dt-bulk-fill" });
+    const bulkBar = h(
+      "div",
+      { className: "dt-bulk-progress dt-hidden" },
+      bulkText,
+      h("div", { className: "dt-bulk-track" }, bulkFill)
+    );
 
     const trackChips = h("div", { className: "dt-track-chips" });
 
@@ -850,7 +884,9 @@
         h("span", { className: "dt-profile-label", textContent: "Major:" }),
         majorSelect,
         selectRecBtn,
-        openBatchBtn
+        subViewBtn,
+        subAll100Btn,
+        stopBulkBtn
       ),
       h(
         "div",
@@ -891,6 +927,7 @@
         closeBtn
       ),
       profileBar,
+      bulkBar,
       h("div", { className: "dt-cat-toolbar" }, pills, search),
       noteBar,
       grid
@@ -905,7 +942,7 @@
       modal
     );
 
-    catalogEls = { subtitle, majorSelect, trackChips, selectRecBtn, openBatchBtn, pills, search, noteBar, grid };
+    catalogEls = { subtitle, majorSelect, trackChips, selectRecBtn, subViewBtn, subAll100Btn, stopBulkBtn, bulkBar, bulkText, bulkFill, pills, search, noteBar, grid };
     document.body.appendChild(catalogBackdrop);
     return catalogBackdrop;
   }
@@ -951,27 +988,69 @@
     }
   }
 
-  async function openSelectedSubscribeTabs() {
-    const batch = [...state.selectedSubIds].filter((id) => !state.subscribedIds.has(id)).slice(0, 5);
-    if (!batch.length) {
-      if (catalogEls.subtitle) catalogEls.subtitle.textContent = "Select one or more channels first";
+  function getVisibleCatalogList() {
+    const q = state.catalogSearch.trim().toLowerCase();
+    const sourceList =
+      state.catalogTopic === "Suggested for You"
+        ? getProfileRecommendedChannels(state.catalog, state.settings.major, state.settings.tracks, 32)
+        : state.catalog.filter((c) => state.catalogTopic === "All" || c.topic === state.catalogTopic);
+    return sourceList.filter((c) => {
+      if (!q) return true;
+      return (
+        (c.name || "").toLowerCase().includes(q) ||
+        (c.handle || "").toLowerCase().includes(q) ||
+        (c.topic || "").toLowerCase().includes(q)
+      );
+    });
+  }
+
+  function renderBulkSubStatus() {
+    if (!catalogEls.bulkBar || !catalogEls.bulkText || !catalogEls.bulkFill) return;
+    const bs = state.bulkSub || {};
+    const show = bs.running || bs.total > 0;
+    catalogEls.bulkBar.classList.toggle("dt-hidden", !show);
+    if (catalogEls.stopBulkBtn) catalogEls.stopBulkBtn.classList.toggle("dt-hidden", !bs.running);
+    if (catalogEls.subViewBtn) catalogEls.subViewBtn.disabled = Boolean(bs.running);
+    if (catalogEls.subAll100Btn) catalogEls.subAll100Btn.disabled = Boolean(bs.running);
+
+    if (!show) return;
+    const pct = bs.total > 0 ? Math.min(100, Math.round((bs.done / bs.total) * 100)) : 0;
+    catalogEls.bulkFill.style.setProperty("width", `${pct}%`);
+    if (bs.running) {
+      catalogEls.bulkText.textContent = `[${bs.done}/${bs.total}] Subscribing to ${bs.currentName || "..."} · ${bs.subscribed} new · ${bs.already} already${bs.failed ? ` · ${bs.failed} failed` : ""}`;
+    } else if (bs.cancelled) {
+      catalogEls.bulkText.textContent = `Stopped at ${bs.done}/${bs.total} · ${bs.subscribed} new · ${bs.already} already${bs.failed ? ` · ${bs.failed} failed` : ""}`;
+    } else {
+      const errSuffix = bs.lastError ? ` · ${bs.lastError}` : "";
+      catalogEls.bulkText.textContent = `Done (${bs.done}/${bs.total}) · ${bs.subscribed} subscribed · ${bs.already} already${bs.failed ? ` · ${bs.failed} failed` : ""}${errSuffix}`;
+    }
+  }
+
+  async function startBulkSubscribeAction(mode) {
+    if (state.bulkSub.running) return;
+    let targets = [];
+    if (mode === "all") {
+      targets = state.catalog.filter((c) => !state.subscribedIds.has(c.id));
+    } else if (state.selectedSubIds.size > 0) {
+      targets = state.catalog.filter((c) => state.selectedSubIds.has(c.id) && !state.subscribedIds.has(c.id));
+    } else {
+      targets = getVisibleCatalogList().filter((c) => !state.subscribedIds.has(c.id));
+    }
+    if (!targets.length) {
+      if (catalogEls.subtitle) catalogEls.subtitle.textContent = "All matching channels are already subscribed";
       return;
     }
-    const res = await sendBg({ type: "OPEN_SUBSCRIBE_TABS", channelIds: batch });
-    if (res?.ok) {
-      for (const id of batch) {
-        state.selectedSubIds.delete(id);
-        state.subscribedIds.add(id);
-      }
-      await storageSet({ devtubeSubscribedIds: [...state.subscribedIds] });
-      renderCatalogGrid();
-      renderRibbonState();
-      if (catalogEls.subtitle) {
-        catalogEls.subtitle.textContent = `Opened ${res.opened} subscribe tab(s) — confirm Subscribe in each tab`;
-      }
-    } else if (catalogEls.subtitle) {
-      catalogEls.subtitle.textContent = res?.error || "Could not open subscribe tabs";
+    state.selectedSubIds.clear();
+    const res = await sendBg({
+      type: "START_BULK_SUBSCRIBE",
+      channels: targets.map((c) => ({ id: c.id, name: c.name })),
+    });
+    if (!res?.ok) {
+      if (catalogEls.subtitle) catalogEls.subtitle.textContent = res?.error || "Could not start bulk subscribe";
+      return;
     }
+    renderCatalogGrid();
+    renderBulkSubStatus();
   }
 
   async function subscribeSingleChannel(ch) {
@@ -983,13 +1062,13 @@
       renderRibbonState();
       return;
     }
-    const res = await sendBg({ type: "OPEN_SUBSCRIBE_TABS", channelIds: [ch.id] });
-    if (res?.ok) {
-      state.subscribedIds.add(ch.id);
-      state.selectedSubIds.delete(ch.id);
-      await storageSet({ devtubeSubscribedIds: [...state.subscribedIds] });
-      renderCatalogGrid();
-      renderRibbonState();
+    if (state.bulkSub.running) return;
+    const res = await sendBg({
+      type: "START_BULK_SUBSCRIBE",
+      channels: [{ id: ch.id, name: ch.name }],
+    });
+    if (!res?.ok && catalogEls.subtitle) {
+      catalogEls.subtitle.textContent = res?.error || "Could not start subscribe";
     }
   }
 
@@ -1041,9 +1120,12 @@
 
     await ensureCatalogLoaded();
     detectGuideSubscriptions();
+    const bsRes = await sendBg({ type: "GET_BULK_SUB_STATE" });
+    if (bsRes?.ok && bsRes.state) state.bulkSub = bsRes.state;
     renderProfileBar();
     renderCatalogPills();
     renderCatalogGrid();
+    renderBulkSubStatus();
   }
 
   function closeCatalogModal() {
@@ -1089,27 +1171,23 @@
     clearEl(catalogEls.grid);
 
     const activeIds = new Set(state.channels.map((c) => c.id));
-    if (catalogEls.openBatchBtn) {
-      const n = state.selectedSubIds.size;
-      catalogEls.openBatchBtn.textContent = n > 0 ? `Open selected (${Math.min(n, 5)}/${n})` : "Open selected (0)";
-      catalogEls.openBatchBtn.disabled = n === 0;
+    const list = getVisibleCatalogList();
+    const unsubInView = list.filter((c) => !state.subscribedIds.has(c.id)).length;
+    const unsubAll = state.catalog.filter((c) => !state.subscribedIds.has(c.id)).length;
+    if (catalogEls.subViewBtn) {
+      const sel = state.selectedSubIds.size;
+      catalogEls.subViewBtn.textContent = sel > 0
+        ? `Subscribe selected (${sel})`
+        : `Subscribe All (${unsubInView})`;
+      catalogEls.subViewBtn.disabled = Boolean(state.bulkSub.running) || (sel === 0 && unsubInView === 0);
+    }
+    if (catalogEls.subAll100Btn) {
+      catalogEls.subAll100Btn.textContent = `Subscribe All ${state.catalog.length || 100}`;
+      catalogEls.subAll100Btn.classList.toggle("dt-hidden", state.catalogTopic === "All" && !state.catalogSearch.trim());
+      catalogEls.subAll100Btn.disabled = Boolean(state.bulkSub.running) || unsubAll === 0;
     }
     catalogEls.subtitle.textContent = `${state.catalog.length} curated channels · ${state.subscribedIds.size} subscribed · ${state.channels.length} RSS`;
-
-    const q = state.catalogSearch.trim().toLowerCase();
-    const sourceList =
-      state.catalogTopic === "Suggested for You"
-        ? getProfileRecommendedChannels(state.catalog, state.settings.major, state.settings.tracks, 32)
-        : state.catalog.filter((c) => state.catalogTopic === "All" || c.topic === state.catalogTopic);
-
-    const list = sourceList.filter((c) => {
-      if (!q) return true;
-      return (
-        (c.name || "").toLowerCase().includes(q) ||
-        (c.handle || "").toLowerCase().includes(q) ||
-        (c.topic || "").toLowerCase().includes(q)
-      );
-    });
+    renderBulkSubStatus();
 
     if (!list.length) {
       catalogEls.grid.appendChild(
@@ -2030,7 +2108,57 @@
     startObserver();
     setInterval(renderTimers, 1000);
     window.addEventListener("resize", syncTopClearance);
-    LOG("Loaded v1.6.0 (Endless scroll across 64+ unique CS/engineering sub-topics, 3 time waves)");
+    LOG("Loaded v1.7.0 (One-click Subscribe All worker, live verification, JEE/Soundtracks filter)");
+  }
+
+  // --- Live DOM Channel Subscriber (runs inside single background worker tab) ---
+  function findChannelSubscribeButton() {
+    const containers = document.querySelectorAll(
+      'ytd-browse[page-subtype="channels"], yt-page-header-view-model, ytd-c4-tabbed-header-renderer, #channel-header, #page-header'
+    );
+    const scope = containers.length ? containers : [document];
+    for (const root of scope) {
+      const btns = root.querySelectorAll(
+        'yt-subscribe-button-view-model button, ytd-subscribe-button-renderer button, button[aria-label*="Subscribe"], button[aria-label*="Unsubscribe"]'
+      );
+      for (const btn of btns) {
+        if (btn.closest && btn.closest("[hidden]")) continue;
+        const aria = (btn.getAttribute("aria-label") || "").trim();
+        const text = (btn.textContent || "").replace(/\s+/g, " ").trim();
+        if (/^unsubscribe\b/i.test(aria) || /^subscribed$/i.test(text)) {
+          return { btn, state: "already_subscribed" };
+        }
+        if (/^subscribe\b/i.test(aria) || /^subscribe$/i.test(text)) {
+          return { btn, state: "can_subscribe" };
+        }
+      }
+    }
+    return null;
+  }
+
+  async function handleDoSubscribeChannel() {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    let found = null;
+    for (let i = 0; i < 32; i++) {
+      found = findChannelSubscribeButton();
+      if (found) break;
+      await wait(250);
+    }
+    if (!found) {
+      return { ok: false, reason: "Subscribe button not found" };
+    }
+    if (found.state === "already_subscribed") {
+      return { ok: true, status: "already_subscribed" };
+    }
+    found.btn.click();
+    for (let i = 0; i < 20; i++) {
+      await wait(250);
+      const after = findChannelSubscribeButton();
+      if (after && after.state === "already_subscribed") {
+        return { ok: true, status: "subscribed" };
+      }
+    }
+    return { ok: false, reason: "Subscribe did not confirm (check YouTube sign-in)" };
   }
 
   if (typeof chrome !== "undefined" && chrome?.storage?.onChanged) {
@@ -2059,6 +2187,11 @@
         state.timer = { ...state.timer, ...changes.devtubeTimer.newValue };
         renderTimers();
       }
+      if (Array.isArray(changes.devtubeSubscribedIds?.newValue)) {
+        state.subscribedIds = new Set(changes.devtubeSubscribedIds.newValue);
+        renderRibbonState();
+        if (state.catalogOpen) renderCatalogGrid();
+      }
     });
   }
 
@@ -2073,6 +2206,16 @@
         } else {
           sendResponse({ ok: false, reason: "not_home" });
         }
+      } else if (msg?.type === "DO_SUBSCRIBE_CHANNEL") {
+        handleDoSubscribeChannel()
+          .then(sendResponse)
+          .catch((err) => sendResponse({ ok: false, reason: err?.message || String(err) }));
+        return true;
+      } else if (msg?.type === "BULK_SUB_PROGRESS" && msg.state) {
+        state.bulkSub = msg.state;
+        renderBulkSubStatus();
+        if (state.catalogOpen) renderCatalogGrid();
+        sendResponse({ ok: true });
       }
     });
   }

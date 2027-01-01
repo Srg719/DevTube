@@ -514,9 +514,216 @@
     return { ok: true, videos: balanced, sp: safeSp, updatedAt, cached: false };
   }
 
+  // --- Single-Worker-Tab Bulk Subscribe Orchestrator ---
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  let bulkSubState = {
+    running: false,
+    cancelled: false,
+    workerTabId: null,
+    originTabId: null,
+    total: 0,
+    done: 0,
+    subscribed: 0,
+    already: 0,
+    failed: 0,
+    currentName: "",
+    lastError: "",
+  };
+
+  function publicBulkSubState() {
+    return {
+      running: bulkSubState.running,
+      cancelled: bulkSubState.cancelled,
+      total: bulkSubState.total,
+      done: bulkSubState.done,
+      subscribed: bulkSubState.subscribed,
+      already: bulkSubState.already,
+      failed: bulkSubState.failed,
+      currentName: bulkSubState.currentName,
+      lastError: bulkSubState.lastError,
+    };
+  }
+
+  function broadcastBulkSubProgress() {
+    if (!bulkSubState.originTabId || !chrome?.tabs?.sendMessage) return;
+    chrome.tabs.sendMessage(
+      bulkSubState.originTabId,
+      { type: "BULK_SUB_PROGRESS", state: publicBulkSubState() },
+      () => { void chrome.runtime.lastError; }
+    );
+  }
+
+  function waitForTabComplete(tabId, timeoutMs = 15000) {
+    return new Promise((resolve) => {
+      let settled = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if (chrome?.tabs?.onUpdated) chrome.tabs.onUpdated.removeListener(onUpdated);
+        resolve();
+      };
+      const onUpdated = (id, changeInfo) => {
+        if (id === tabId && changeInfo.status === "complete") done();
+      };
+      const timer = setTimeout(done, timeoutMs);
+      if (chrome?.tabs?.onUpdated) chrome.tabs.onUpdated.addListener(onUpdated);
+      else done();
+    });
+  }
+
+  async function sendTabMessageWithRetry(tabId, msg, retries = 8, delayMs = 400) {
+    for (let i = 0; i < retries; i++) {
+      if (bulkSubState.cancelled) return { ok: false, reason: "Cancelled" };
+      const res = await new Promise((resolve) => {
+        chrome.tabs.sendMessage(tabId, msg, (r) => {
+          if (chrome.runtime.lastError) resolve(null);
+          else resolve(r || null);
+        });
+      });
+      if (res) return res;
+      await sleep(delayMs);
+    }
+    return { ok: false, reason: "Channel page did not respond" };
+  }
+
+  async function runBulkSubscribe(rawChannels, originTabId) {
+    if (bulkSubState.running) return;
+    const seen = new Set();
+    const list = [];
+    for (const c of Array.isArray(rawChannels) ? rawChannels : []) {
+      if (!c?.id || !/^UC[A-Za-z0-9_-]{22}$/.test(c.id) || seen.has(c.id)) continue;
+      seen.add(c.id);
+      list.push({ id: c.id, name: String(c.name || c.id).slice(0, 80) });
+      if (list.length >= 100) break;
+    }
+    if (list.length === 0) return;
+
+    bulkSubState = {
+      running: true,
+      cancelled: false,
+      workerTabId: null,
+      originTabId: originTabId || null,
+      total: list.length,
+      done: 0,
+      subscribed: 0,
+      already: 0,
+      failed: 0,
+      currentName: list[0].name,
+      lastError: "",
+    };
+    broadcastBulkSubProgress();
+
+    let consecutiveFailures = 0;
+    try {
+      const firstUrl = `https://www.youtube.com/channel/${list[0].id}`;
+      const tab = await chrome.tabs.create({ url: firstUrl, active: false });
+      bulkSubState.workerTabId = tab?.id ?? null;
+      if (!bulkSubState.workerTabId) {
+        throw new Error("Could not open background worker tab");
+      }
+
+      const stored = await storageGet(["devtubeSubscribedIds"]);
+      const subSet = new Set(Array.isArray(stored.devtubeSubscribedIds) ? stored.devtubeSubscribedIds : []);
+
+      for (let i = 0; i < list.length; i++) {
+        if (bulkSubState.cancelled) break;
+        const ch = list[i];
+        bulkSubState.currentName = ch.name;
+        broadcastBulkSubProgress();
+
+        if (i > 0) {
+          try {
+            await chrome.tabs.update(bulkSubState.workerTabId, {
+              url: `https://www.youtube.com/channel/${ch.id}`,
+            });
+          } catch {
+            bulkSubState.lastError = "Worker tab was closed";
+            break;
+          }
+        }
+
+        await waitForTabComplete(bulkSubState.workerTabId, 15000);
+        if (bulkSubState.cancelled) break;
+        await sleep(600);
+
+        const res = await sendTabMessageWithRetry(bulkSubState.workerTabId, {
+          type: "DO_SUBSCRIBE_CHANNEL",
+          channelId: ch.id,
+        });
+
+        if (res?.ok) {
+          consecutiveFailures = 0;
+          if (res.status === "already_subscribed") bulkSubState.already++;
+          else bulkSubState.subscribed++;
+          subSet.add(ch.id);
+          await storageSet({ devtubeSubscribedIds: [...subSet] });
+        } else {
+          bulkSubState.failed++;
+          consecutiveFailures++;
+          bulkSubState.lastError = res?.reason || "Subscribe failed";
+          if (consecutiveFailures >= 3) {
+            bulkSubState.lastError = "Stopped after 3 consecutive failures (check YouTube sign-in)";
+            bulkSubState.done++;
+            broadcastBulkSubProgress();
+            break;
+          }
+        }
+
+        bulkSubState.done++;
+        broadcastBulkSubProgress();
+
+        if (!bulkSubState.cancelled && i < list.length - 1) {
+          await sleep((i + 1) % 15 === 0 ? 5500 : 2200);
+        }
+      }
+    } catch (err) {
+      bulkSubState.lastError = err?.message || String(err);
+    } finally {
+      const tid = bulkSubState.workerTabId;
+      bulkSubState.workerTabId = null;
+      bulkSubState.running = false;
+      bulkSubState.currentName = "";
+      if (tid) {
+        try {
+          await chrome.tabs.remove(tid);
+        } catch {
+          // Tab may already be closed
+        }
+      }
+      broadcastBulkSubProgress();
+    }
+  }
+
   if (typeof chrome !== "undefined" && chrome?.runtime?.onMessage) {
     chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       if (!msg?.type) return false;
+
+      if (msg.type === "START_BULK_SUBSCRIBE") {
+        if (bulkSubState.running) {
+          sendResponse({ ok: false, error: "Bulk subscribe is already running" });
+          return false;
+        }
+        runBulkSubscribe(msg.channels, _sender?.tab?.id);
+        sendResponse({ ok: true, started: true });
+        return false;
+      }
+
+      if (msg.type === "STOP_BULK_SUBSCRIBE") {
+        bulkSubState.cancelled = true;
+        const tid = bulkSubState.workerTabId;
+        if (tid && chrome?.tabs?.remove) {
+          chrome.tabs.remove(tid, () => { void chrome.runtime.lastError; });
+        }
+        broadcastBulkSubProgress();
+        sendResponse({ ok: true });
+        return false;
+      }
+
+      if (msg.type === "GET_BULK_SUB_STATE") {
+        sendResponse({ ok: true, state: publicBulkSubState() });
+        return false;
+      }
 
       if (msg.type === "FETCH_YT_DISCOVERY") {
         handleFetchDiscovery(msg)

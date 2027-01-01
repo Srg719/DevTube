@@ -130,13 +130,14 @@
     /\bquotes\b/i, /\bcooking\b/i, /\brecipe\b/i, /\bmukbang\b/i, /\bfood review\b/i,
     /\bhoroscope\b/i, /\btarot\b/i, /\bastrology\b/i,
     /\bclass\s*(8|9|10|11|12)\b/i, /\bcbse\b/i, /\bncert\b/i, /\bhsc\b/i, /\bssc\b/i,
+    /\bjee\b/i, /\bneet\b/i,
     /\badmission\b/i, /\bissb\b/i, /\bboard exam\b/i, /\bnews\b/i, /\btv stars?\b/i,
     /\bchildhood\b/i, /\btricked\b/i, /\bfake chatgpt\b/i, /\bfunny\b/i,
     /\bpolitics?\b/i, /\belection\b/i, /\bheadline\b/i, /\braga\b/i, /\bguitar\b/i,
   ];
 
   // Distracting YouTube Home topic chips hidden in filtered mode
-  const NON_TECH_CHIP_RE = /\b(music|melod(?:y|ies)|mixes|gaming|chess|checkmates?|chants?|bhajan|raga|comedy|dramedy|news|bollywood|guitar|acoustic|cricket|football|drama|astrology|vlogs?|animated films?|ceremonies|cartoons?|anime|songs?|movies?|trailers?|cooking|recipes?|sports?|fitness|fashion|beauty|horoscope|tarot|pranks?|memes?|live|new year|ilan chester)\b/i;
+  const NON_TECH_CHIP_RE = /\b(music|melod(?:y|ies)|soundtracks?|mixes|gaming|chess|checkmates?|chants?|bhajan|raga|comedy|dramedy|news|bollywood|guitar|acoustic|cricket|football|drama|astrology|vlogs?|animated films?|ceremonies|cartoons?|anime|songs?|movies?|trailers?|cooking|recipes?|sports?|fitness|fashion|beauty|horoscope|tarot|pranks?|memes?|live|new year|ilan chester)\b/i;
 
   // 64 unique, genuinely helpful CS/AI/Engineering sub-topics for endless discovery
   const TRACK_DISCOVERY_QUERIES = {
