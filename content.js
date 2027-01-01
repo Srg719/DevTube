@@ -139,31 +139,105 @@
   const isSearchPage = () => location.pathname === "/results";
   const isWatchPage = () => location.pathname === "/watch";
 
+  const intervalIds = [];
+  let contextDead = false;
+
+  function isExtensionAlive() {
+    if (contextDead) return false;
+    try {
+      return Boolean(typeof chrome !== "undefined" && chrome?.runtime?.id);
+    } catch {
+      return false;
+    }
+  }
+
+  function teardownOrphanedContext() {
+    if (contextDead) return;
+    contextDead = true;
+    while (intervalIds.length > 0) {
+      clearInterval(intervalIds.pop());
+    }
+    if (scanTimer) {
+      clearTimeout(scanTimer);
+      scanTimer = null;
+    }
+    if (aiTimer) {
+      clearTimeout(aiTimer);
+      aiTimer = null;
+    }
+    if (observer && typeof observer.disconnect === "function") {
+      try { observer.disconnect(); } catch {}
+    }
+    if (discoverObserver && typeof discoverObserver.disconnect === "function") {
+      try { discoverObserver.disconnect(); } catch {}
+    }
+  }
+
+  function registerInterval(fn, ms) {
+    const id = setInterval(() => {
+      if (!isExtensionAlive()) {
+        teardownOrphanedContext();
+        return;
+      }
+      fn();
+    }, ms);
+    intervalIds.push(id);
+    return id;
+  }
+
   function storageGet(keys) {
     return new Promise((resolve) => {
-      if (!chrome?.storage?.local) return resolve({});
-      chrome.storage.local.get(keys, resolve);
+      if (!isExtensionAlive() || !chrome?.storage?.local) {
+        teardownOrphanedContext();
+        return resolve({});
+      }
+      try {
+        chrome.storage.local.get(keys, (res) => {
+          if (!isExtensionAlive() || chrome.runtime?.lastError) return resolve({});
+          resolve(res || {});
+        });
+      } catch {
+        teardownOrphanedContext();
+        resolve({});
+      }
     });
   }
 
   function storageSet(obj) {
     return new Promise((resolve) => {
-      if (!chrome?.storage?.local) return resolve();
-      chrome.storage.local.set(obj, resolve);
+      if (!isExtensionAlive() || !chrome?.storage?.local) {
+        teardownOrphanedContext();
+        return resolve();
+      }
+      try {
+        chrome.storage.local.set(obj, () => {
+          // Swallow lastError if extension reloaded mid-write
+          void chrome.runtime?.lastError;
+          resolve();
+        });
+      } catch {
+        teardownOrphanedContext();
+        resolve();
+      }
     });
   }
 
   function sendBg(msg) {
     return new Promise((resolve) => {
+      if (!isExtensionAlive()) {
+        teardownOrphanedContext();
+        return resolve({ ok: false, error: "Extension context invalidated" });
+      }
       try {
         chrome.runtime.sendMessage(msg, (res) => {
-          if (chrome.runtime.lastError) {
-            resolve({ ok: false, error: chrome.runtime.lastError.message });
+          if (!isExtensionAlive() || chrome.runtime?.lastError) {
+            resolve({ ok: false, error: chrome.runtime?.lastError?.message || "Extension context invalidated" });
           } else {
             resolve(res || { ok: false, error: "Empty response" });
           }
         });
       } catch (err) {
+        teardownOrphanedContext();
         resolve({ ok: false, error: err.message || String(err) });
       }
     });
@@ -2911,8 +2985,8 @@
     ensureCatalogLoaded();
     applyAll();
     startObserver();
-    setInterval(renderTimers, 1000);
-    setInterval(tickWatchTime, 5000);
+    registerInterval(renderTimers, 1000);
+    registerInterval(tickWatchTime, 5000);
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         if (state.wellbeingOpen) closeWellbeingModal();
@@ -2928,7 +3002,7 @@
         renderRibbonState();
       }
     });
-    setInterval(() => {
+    registerInterval(() => {
       if (
         isFilteringActive() &&
         state.settings.autoRefreshPicks &&
@@ -3126,7 +3200,7 @@
 
   let lastUrl = location.href;
   window.addEventListener("yt-navigate-finish", handleRouteChange);
-  setInterval(() => {
+  registerInterval(() => {
     if (location.href !== lastUrl) {
       handleRouteChange();
     } else if (state.settings.enabled && isHomePage()) {

@@ -236,6 +236,7 @@ const storageStore = {
 const contentMsgListeners = [];
 const storageChangeListeners = [];
 const contentIntervals = [];
+const clearedIntervals = [];
 
 const sandbox = {
   window: null,
@@ -256,19 +257,21 @@ const sandbox = {
   location: { pathname: "/watch", search: "?v=VMj-3S1tku0", href: "https://www.youtube.com/watch?v=VMj-3S1tku0", replace: () => {} },
   scrollY: 0,
   console: { log: () => {}, info: () => {}, error: console.error },
-  MutationObserver: class { observe() {} },
+  MutationObserver: class { observe() {} disconnect() {} },
   IntersectionObserver: class { observe() {} disconnect() {} },
   Event: class { constructor(t) { this.type = t; } },
   dispatchEvent: () => {},
   setTimeout: () => 0,
   clearTimeout: () => {},
   setInterval: (fn, ms) => { contentIntervals.push({ fn, ms }); return contentIntervals.length; },
+  clearInterval: (id) => { clearedIntervals.push(id); },
   chrome: {
     storage: {
       local: { get: (_, cb) => cb({ ...storageStore }), set: (o, cb) => { Object.assign(storageStore, o); cb && cb(); } },
       onChanged: { addListener: (fn) => storageChangeListeners.push(fn) },
     },
     runtime: {
+      id: "devtube-test-id",
       lastError: null,
       sendMessage: (_m, cb) => cb({ ok: true, catalog: [] }),
       onMessage: { addListener: (fn) => contentMsgListeners.push(fn) },
@@ -455,4 +458,17 @@ assert(storageStore.devtubeBreak?.active === true && !docEl.classList.contains("
 await sendToContent({ type: "END_BREAK" });
 assert(storageStore.devtubeBreak?.active === false && docEl.classList.contains("dt-hide-shorts"), "END_BREAK restores Focus");
 console.log("PASS: Take a Break mode (START_BREAK, filter unlock, pill, auto-expiry, END_BREAK)");
+
+// 8. Extension reload / context invalidation graceful teardown test
+sandbox.chrome.runtime.id = undefined;
+sandbox.chrome.storage.local.set = () => {
+  throw new Error("Extension context invalidated.");
+};
+const watchTick = contentIntervals.find((it) => it.ms === 5000);
+assert(watchTick, "5s watch tick registered");
+watchTick.fn();
+timerTick.fn();
+await new Promise((r) => setImmediate(r));
+assert(clearedIntervals.length >= 4, `Expected >=4 orphaned intervals cleared on reload, got ${clearedIntervals.length}`);
+console.log("PASS: Graceful teardown on extension reload (no context-invalidated errors)");
 console.log("ALL TESTS PASSED");
