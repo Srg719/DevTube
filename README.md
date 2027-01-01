@@ -24,6 +24,14 @@ YouTube's algorithm is designed for watch time, not degree progress. **DevTube**
 ## Previews
 
 <p align="center">
+  <a href="https://github.com/Srg719/DevTube/releases/download/v2.1.0/devtube-promo-1080p.mp4">
+    <img src="assets/promo-poster.png" alt="Watch the DevTube v2.1.0 1080p Promo Video" width="100%" />
+  </a>
+  <br />
+  <sub>Click to watch the 75s DevTube v2.1.0 promo (1080p MP4) — also available at <a href="assets/devtube-promo-1080p.mp4"><code>assets/devtube-promo-1080p.mp4</code></a>.</sub>
+</p>
+
+<p align="center">
   <img src="assets/demo-preview.png" alt="DevTube Original YouTube UI with Slim Ribbon and Endless Discovery" width="100%" />
 </p>
 
