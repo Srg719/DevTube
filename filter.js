@@ -127,7 +127,7 @@
     /\bmeditation\b/i, /\bsermon\b/i, /\bworship\b/i, /\bshiva\b/i, /\bbuddha\b/i,
     /\bjesus\b/i, /\biskcon\b/i, /\bdevotional\b/i, /\bmahamantra\b/i,
     /\bmusic video\b/i, /\bofficial audio\b/i, /\bremix\b/i, /\blyrics?\b/i,
-    /\blo[- ]?fi\b/i, /\bplaylist\b/i, /\bvocal music\b/i, /\bcover song\b/i,
+    /\blo[- ]?fi\b/i, /\b(?:music|songs?|lo[- ]?fi|chill|beats|party|workout|sad|romantic|hindi|bollywood|bengali|sleep\s+music|jazz|piano|guitar)\s+playlist\b/i, /\bvocal music\b/i, /\bcover song\b/i,
     /\bacoustic\b/i, /\bkaraoke\b/i, /\bbollywood\b/i, /\btollywood\b/i,
     /\bnatok\b/i, /\bserial\b/i, /\bepisode\s+\d+\b/i, /\bprank\b/i, /\bvlogs?\b/i,
     /\btravel vlog\b/i, /\bdaily vlog\b/i, /\blifestyle\b/i, /\bhaul\b/i,
@@ -162,6 +162,7 @@
     /\bworship\s+songs?\b/i, /\bchurch\s+(?:music|choir|service|hymn|song)\b/i,
     /\bbible\s+(?:study|verse|audio|reading)\b/i, /\bdevotional\s+songs?\b/i,
     /\bspiritual\s+music\b/i, /\bsacred\s+music\b/i, /\bvespers\b/i,
+    /\bmusic\s+for\s+sleep\b/i, /\bsleep\s+music\b/i, /\brelaxing\s+(?:music|piano|jazz|rain|sounds?)\b/i,
     /\bhallelujah\b/i, /\balleluia\b/i, /\bniggun\b/i,
     /\bsutra\s+chant\b/i, /\btibetan\s+chant\b/i, /\bmonk\s+chant\b/i,
     /\bom\s+mani\b/i,
@@ -263,6 +264,10 @@
     /\bcomputer\b/i, /\bprogramming\b/i, /\balgorithm\w*\b/i,
     /\bsoftware\b/i, /\bhardware\b/i, /\bsilicon\b/i, /\bchip\b/i,
     /\bserver\b/i, /\bterminal\b/i, /\bdeveloper\b/i, /\bcoding\b/i,
+    /\balgebra\b/i, /\bgeometry\b/i, /\bnumber theory\b/i, /\btopology\b/i,
+    /\bquantum\b/i, /\bcomputing\b/i, /\bscience\b/i, /\bastronomy\b/i,
+    /\bcosmology\b/i, /\bcs\s+(?:concepts?|fundamentals?|basics?|iceberg)\b/i,
+    /\bexplained\s+slowly\b/i,
   ];
 
   const TRACK_PATTERNS = {

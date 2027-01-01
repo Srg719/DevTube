@@ -306,6 +306,18 @@ for (const csTitle of [
 ]) {
   assert(f.scoreVideoLocal({ title: csTitle, channel: "MIT OpenCourseWare" }).decision === "allow", `CS/Math lecture allowed: ${csTitle}`);
 }
+for (const [chillTitle, chillChan] of [
+  ["Maths for sleep", "Physics, Philosophy, Religion, and Rationality · Playlist"],
+  ["Every Single Unsolved Math Problem Explained Slowly For Sleep", "Bub Explains"],
+  ["Literally Everything About Algebra Explained Slowly (For Sleep)", "Pillow Academy"],
+  ["Everything About Calculus Explained Slowly For Sleep", "Bub Explains"],
+  ["Every CS Concept Explained Slowly For Sleep", "Pillow Academy"],
+  ["The Entire History of Computing (For Sleep)", "History Lab"],
+]) {
+  assert(f.scoreVideoLocal({ title: chillTitle, channel: chillChan }).decision === "allow", `Chill STEM allowed: ${chillTitle}`);
+}
+assert(f.scoreVideoLocal({ title: "Lo-fi Chill Playlist", channel: "Beats" }).decision === "block", "Lo-fi playlist still blocked");
+assert(f.scoreVideoLocal({ title: "Relaxing Piano Music For Sleep", channel: "Sleep Audio" }).decision === "block", "Sleep piano music still blocked");
 assert(f.NON_TECH_CHIP_RE.test("Hymn") && f.NON_TECH_CHIP_RE.test("Soundtracks") && f.NON_TECH_CHIP_RE.test("Chessboards") && f.NON_TECH_CHIP_RE.test("Nasheed") && f.NON_TECH_CHIP_RE.test("Gospel"), "Non-tech chips hidden");
 console.log("PASS: filter.js (blacklist, channel mute, language filter, chips)");
 
@@ -329,6 +341,8 @@ assert(wb.classifyWatchCategory({ title: "Lo-fi Chill Beats to Relax", channel: 
 assert(wb.classifyWatchCategory({ title: "Mukunda Stotram Chants", channel: "Devotional" }) === "music", "Stotram classified as music");
 assert(wb.classifyWatchCategory({ title: "KHANDANA BHAVA - ARATRIKA - BELUR MATH", channel: "Sourendro Soumyojit" }) === "music", "Belur Math aratrika classified as music");
 assert(wb.classifyWatchCategory({ title: "Peaceful Nasheed & Prayer", channel: "Vocal" }) === "music", "Nasheed classified as music");
+assert(wb.classifyWatchCategory({ title: "The Entire History of Computing (For Sleep)", channel: "History Lab" }) === "edu", "Chill computing sleep video classified as edu");
+assert(wb.classifyWatchCategory({ title: "Literally Everything About Algebra Explained Slowly (For Sleep)", channel: "Pillow Academy" }) === "edu", "Chill algebra sleep video classified as edu");
 assert(wb.classifyWatchCategory({ title: "Fast Fourier Transform Audio DSP in Python", channel: "DSP Lab" }) === "edu", "DSP tutorial exempt from music");
 assert(wb.classifyWatchCategory({ title: "Funny Minecraft Vlog Highlights", channel: "RandomVlog" }) === "non_edu", "Gaming vlog classified as non_edu");
 assert(wb.classifyWatchCategory({ title: "Part 1", channel: "Unknown", videoId: "VMj-3S1tku0", studyPlans: storageStore.devtubeStudyPlans }) === "edu", "Study plan URL classified as edu");

@@ -17,7 +17,7 @@
     /\b(fourier|dsp|signal processing|audio programming|web audio|synthesizer circuit|speech recognition|music generation|transformer|neural|python|c\+\+|rust|algorithm)\b/i;
 
   const GENERAL_EDU_RE =
-    /\b(lecture|tutorial|course|syllabus|university|mit |stanford|harvard|berkeley|cmu |khan academy|explained|proof|theorem|calculus|linear algebra|differential equations|statistics|probability|physics|mechanics|electromagnetism|thermodynamics|chemistry|biology|economics|microeconomics|macroeconomics|ielts|toefl|gre |english grammar|vocabulary|pronunciation|academic|research paper|neuroscience|brain[- ]computer|bci|eeg|programming|coding|algorithm|data structures|operating system|compiler|database|networking|cybersecurity|cryptography|machine learning|deep learning)\b/i;
+    /\b(lecture|tutorial|course|syllabus|university|mit |stanford|harvard|berkeley|cmu |khan academy|explained|explained slowly|proof|theorem|calculus|linear algebra|algebra|geometry|number theory|topology|quantum|computing|science|astronomy|cosmology|differential equations|statistics|probability|physics|mechanics|electromagnetism|thermodynamics|chemistry|biology|economics|microeconomics|macroeconomics|ielts|toefl|gre |english grammar|vocabulary|pronunciation|academic|research paper|neuroscience|brain[- ]computer|bci|eeg|programming|coding|algorithm|data structures|operating system|compiler|database|networking|cybersecurity|cryptography|machine learning|deep learning)\b/i;
 
   const NON_EDU_NOISE_RE =
     /\b(prank|meme|roast|reaction|funny|comedy|vlog|drama|gossip|shorts|highlights|gameplay|chess|minecraft|valorant|pubg|bgmi)\b/i;
