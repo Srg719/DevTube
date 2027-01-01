@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "DevTube — CS, AI/ML & Research Focus",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Distraction-free YouTube debloater with a custom CS/AI/ML/Research RSS feed and hybrid local + optional Gemini filtering.",
   "permissions": ["storage", "activeTab"],
   "host_permissions": [

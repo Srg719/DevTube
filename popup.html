@@ -21,6 +21,27 @@
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
       --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
+    html[data-theme="focused"] {
+      --bg: #12110f;
+      --surface: #181614;
+      --raised: #24211d;
+      --hover: #2f2b26;
+      --border: rgba(239, 233, 222, 0.08);
+      --border-strong: rgba(239, 233, 222, 0.16);
+      --text: #efe9de;
+      --text-secondary: #aaa398;
+      --text-muted: #8a847a;
+      --accent: #e5a93c;
+    }
+    html[data-theme="focused"] .btn-primary {
+      background: #efe9de;
+      border-color: #efe9de;
+      color: #12110f;
+    }
+    html[data-theme="focused"] .btn-primary:hover:not(:disabled) {
+      background: #e1d9ca;
+      border-color: #e1d9ca;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       width: 360px;
@@ -263,7 +284,7 @@
     <div class="brand">
       <div class="mark">&gt;_</div>
       <div>
-        <h1>DevTube v1.3</h1>
+        <h1>DevTube v1.3.1</h1>
         <div class="sub">CS &amp; Engineering Focus</div>
       </div>
     </div>
@@ -303,6 +324,13 @@
           <option value="youtube">Normal YouTube</option>
           <option value="desk">Research Desk</option>
           <option value="syllabus">Syllabus List</option>
+        </select>
+      </div>
+      <div class="mode-row">
+        <span>Theme</span>
+        <select id="opt-colorTheme">
+          <option value="original">Original</option>
+          <option value="focused">Focused</option>
         </select>
       </div>
       <div class="mode-row">

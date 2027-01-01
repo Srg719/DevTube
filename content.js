@@ -5,6 +5,7 @@
   const LOG = (...args) => console.log("[DevTube]", ...args);
   const {
     UI_THEMES,
+    COLOR_THEMES,
     TOPICS,
     MAJORS,
     STARTER_CHANNELS,
@@ -136,12 +137,17 @@
     return new Set(state.channels.map((c) => (c.name || "").trim().toLowerCase()).filter(Boolean));
   }
 
+  function getActiveColorTheme() {
+    return state.settings.colorTheme === "focused" ? "focused" : "original";
+  }
+
   function applyHtmlClasses() {
     const root = document.documentElement;
     if (!root) return;
     const on = Boolean(state.settings.enabled);
     const researchActive = on && isHomePage() && state.settings.homeMode === "research";
 
+    root.dataset.dtTheme = on ? getActiveColorTheme() : "original";
     root.classList.toggle("dt-hide-shorts", on && state.settings.hideShorts);
     root.classList.toggle("dt-hide-mixes", on && state.settings.hideMixes);
     root.classList.toggle("dt-hide-sidebar", on && state.settings.hideWatchSidebar);
@@ -352,6 +358,7 @@
         watchPomoEl = createPomoWidget("dt-watch-pomo");
         document.body.appendChild(watchPomoEl);
       }
+      watchPomoEl.dataset.theme = getActiveColorTheme();
       applyTimerToWidget(watchPomoEl);
     } else if (watchPomoEl && watchPomoEl.isConnected) {
       watchPomoEl.remove();
@@ -440,6 +447,19 @@
         textContent: t.shortLabel,
         on: {
           click: () => updateSettings({ uiTheme: t.id }),
+        },
+      })
+    );
+
+    const colorThemeButtons = COLOR_THEMES.map((c) =>
+      h("button", {
+        type: "button",
+        className: "dt-seg-btn",
+        dataset: { colorTheme: c.id },
+        title: `${c.label} theme`,
+        textContent: c.label,
+        on: {
+          click: () => updateSettings({ colorTheme: c.id }),
         },
       })
     );
@@ -554,6 +574,7 @@
           { className: "dt-header-actions" },
           h("div", { className: "dt-seg", role: "group", "aria-label": "Home mode" }, btnResearch, btnFiltered),
           h("div", { className: "dt-seg", role: "group", "aria-label": "UI layout" }, ...themeButtons),
+          h("div", { className: "dt-seg", role: "group", "aria-label": "Theme" }, ...colorThemeButtons),
           pomoWidget,
           catalogBtn,
           refreshBtn,
@@ -571,13 +592,14 @@
       grid
     );
 
-    feedRoot = h("section", { id: "dt-feed-root", dataset: { ui: "youtube" } }, shell);
+    feedRoot = h("section", { id: "dt-feed-root", dataset: { ui: "youtube", theme: "original" } }, shell);
 
     feedEls = {
       subtitle,
       btnResearch,
       btnFiltered,
       themeButtons,
+      colorThemeButtons,
       refreshBtn,
       pomoWidget,
       orderBtn,
@@ -799,6 +821,7 @@
 
   async function openCatalogModal(defaultTab) {
     const modal = buildCatalogModal();
+    modal.dataset.theme = getActiveColorTheme();
     state.catalogOpen = true;
     if (defaultTab) state.catalogTopic = defaultTab;
     modal.classList.remove("dt-hidden");
@@ -945,13 +968,22 @@
   function renderFeedHeaderState() {
     if (!feedRoot || !feedEls.btnResearch) return;
     const uiTheme = getActiveUiTheme();
+    const colorTheme = getActiveColorTheme();
     feedRoot.dataset.ui = uiTheme;
+    feedRoot.dataset.theme = colorTheme;
     document.documentElement.dataset.dtUi = uiTheme;
+    document.documentElement.dataset.dtTheme = state.settings.enabled ? colorTheme : "original";
+    if (catalogBackdrop) catalogBackdrop.dataset.theme = colorTheme;
     feedEls.btnResearch.classList.toggle("dt-active", state.settings.homeMode === "research");
     feedEls.btnFiltered.classList.toggle("dt-active", state.settings.homeMode === "filtered");
     if (Array.isArray(feedEls.themeButtons)) {
       for (const btn of feedEls.themeButtons) {
         btn.classList.toggle("dt-active", btn.dataset.theme === uiTheme);
+      }
+    }
+    if (Array.isArray(feedEls.colorThemeButtons)) {
+      for (const btn of feedEls.colorThemeButtons) {
+        btn.classList.toggle("dt-active", btn.dataset.colorTheme === colorTheme);
       }
     }
     if (feedEls.orderBtn) {
@@ -1355,7 +1387,7 @@
     startObserver();
     setInterval(renderTimers, 1000);
     window.addEventListener("resize", syncTopClearance);
-    LOG("Loaded v1.3.0 (3 UI modes, balanced interleaving, masthead clearance fix, Trusted-Types-safe)");
+    LOG("Loaded v1.3.1 (Original/Focused themes, 3 UI modes, balanced interleaving, Trusted-Types-safe)");
   }
 
   if (typeof chrome !== "undefined" && chrome?.storage?.onChanged) {

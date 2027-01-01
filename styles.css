@@ -1124,3 +1124,101 @@ html.dt-research-active ytd-app #frosted-glass {
   background: transparent;
   color: var(--dt-positive);
 }
+
+/* --- Theme: Focused (Warm Low-Glare Deep Study Mode) --- */
+#dt-feed-root[data-theme="focused"],
+.dt-modal-backdrop[data-theme="focused"],
+#dt-watch-pomo[data-theme="focused"] {
+  --dt-bg: #12110f;
+  --dt-surface: #181614;
+  --dt-raised: #24211d;
+  --dt-hover: #2f2b26;
+  --dt-border: rgba(239, 233, 222, 0.08);
+  --dt-border-strong: rgba(239, 233, 222, 0.16);
+  --dt-text: #efe9de;
+  --dt-text-secondary: #aaa398;
+  --dt-text-muted: #8a847a;
+  --dt-accent: #e5a93c;
+}
+
+#dt-feed-root[data-theme="focused"] .dt-btn-primary,
+#dt-feed-root[data-theme="focused"] .dt-pill.dt-active,
+.dt-modal-backdrop[data-theme="focused"] .dt-btn-primary {
+  background: #efe9de;
+  border-color: #efe9de;
+  color: #12110f;
+}
+
+#dt-feed-root[data-theme="focused"] .dt-btn-primary:hover:not(:disabled),
+.dt-modal-backdrop[data-theme="focused"] .dt-btn-primary:hover:not(:disabled) {
+  background: #e1d9ca;
+  border-color: #e1d9ca;
+  color: #12110f;
+}
+
+#dt-feed-root[data-ui="youtube"][data-theme="focused"] .dt-pill {
+  background: #24211d;
+  color: #efe9de;
+}
+
+#dt-feed-root[data-ui="youtube"][data-theme="focused"] .dt-pill:hover {
+  background: #2f2b26;
+}
+
+#dt-feed-root[data-ui="youtube"][data-theme="focused"] .dt-pill.dt-active {
+  background: #efe9de;
+  color: #12110f;
+}
+
+#dt-feed-root[data-ui="desk"][data-theme="focused"] .dt-card:hover {
+  background: #1d1a17;
+}
+
+#dt-watch-pomo[data-theme="focused"] {
+  background: #181614;
+  border-color: rgba(239, 233, 222, 0.14);
+}
+
+/* Distraction-free YouTube chrome when Focused theme is active */
+html[data-dt-theme="focused"] #masthead-container {
+  opacity: 0.42;
+  transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-dt-theme="focused"] #masthead-container:hover,
+html[data-dt-theme="focused"] #masthead-container:focus-within {
+  opacity: 1;
+}
+
+html[data-dt-theme="focused"] ytd-guide-renderer #sections ytd-guide-section-renderer:nth-of-type(n+3),
+html[data-dt-theme="focused"] ytd-guide-renderer #footer {
+  display: none !important;
+}
+
+html[data-dt-theme="focused"] ytd-guide-renderer,
+html[data-dt-theme="focused"] ytd-mini-guide-renderer {
+  opacity: 0.55;
+  transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-dt-theme="focused"] ytd-guide-renderer:hover,
+html[data-dt-theme="focused"] ytd-mini-guide-renderer:hover {
+  opacity: 1;
+}
+
+html[data-dt-theme="focused"].dt-research-active ytd-app,
+html[data-dt-theme="focused"].dt-research-active #page-manager,
+html[data-dt-theme="focused"].dt-research-active #frosted-glass {
+  background: #12110f !important;
+}
+
+html[data-dt-theme="focused"]:not(.dt-calm-thumbs) #dt-feed-root .dt-thumb,
+html[data-dt-theme="focused"]:not(.dt-calm-thumbs) ytd-thumbnail img {
+  filter: saturate(0.35) brightness(0.92);
+  transition: filter 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-dt-theme="focused"]:not(.dt-calm-thumbs) #dt-feed-root .dt-card:hover .dt-thumb,
+html[data-dt-theme="focused"]:not(.dt-calm-thumbs) ytd-thumbnail:hover img {
+  filter: none;
+}

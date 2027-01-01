@@ -5,6 +5,11 @@
     { id: "syllabus", label: "Syllabus List", shortLabel: "Syllabus" },
   ];
 
+  const COLOR_THEMES = [
+    { id: "original", label: "Original" },
+    { id: "focused", label: "Focused" },
+  ];
+
   const TOPICS = [
     "CS & DSA",
     "AI / ML",
@@ -82,6 +87,7 @@
     tracks: ["CS & DSA", "AI / ML", "CybS"],
     homeMode: "research", // "research" | "filtered"
     uiTheme: "youtube",   // "youtube" | "desk" | "syllabus"
+    colorTheme: "original", // "original" | "focused"
     feedOrder: "balanced", // "balanced" | "newest"
     hideShorts: true,
     hideMixes: true,
@@ -379,6 +385,7 @@
 
   window.DevTubeFilter = {
     UI_THEMES,
+    COLOR_THEMES,
     TOPICS,
     MAJORS,
     STARTER_CHANNELS,

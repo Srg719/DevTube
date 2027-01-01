@@ -106,6 +106,10 @@
     if (modeEl) modeEl.value = state.settings.homeMode || "research";
     const uiEl = document.getElementById("opt-uiTheme");
     if (uiEl) uiEl.value = state.settings.uiTheme || "youtube";
+    const colorEl = document.getElementById("opt-colorTheme");
+    const colorVal = state.settings.colorTheme === "focused" ? "focused" : "original";
+    if (colorEl) colorEl.value = colorVal;
+    document.documentElement.dataset.theme = colorVal;
     const orderEl = document.getElementById("opt-feedOrder");
     if (orderEl) orderEl.value = state.settings.feedOrder || "balanced";
     const durEl = document.getElementById("opt-minDurationMin");
@@ -170,6 +174,14 @@
     if (uiEl) {
       uiEl.addEventListener("change", async () => {
         state.settings.uiTheme = uiEl.value;
+        await storageSet({ devtubeSettings: state.settings });
+      });
+    }
+    const colorEl = document.getElementById("opt-colorTheme");
+    if (colorEl) {
+      colorEl.addEventListener("change", async () => {
+        state.settings.colorTheme = colorEl.value === "focused" ? "focused" : "original";
+        document.documentElement.dataset.theme = state.settings.colorTheme;
         await storageSet({ devtubeSettings: state.settings });
       });
     }
