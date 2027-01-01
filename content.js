@@ -2108,7 +2108,7 @@
     startObserver();
     setInterval(renderTimers, 1000);
     window.addEventListener("resize", syncTopClearance);
-    LOG("Loaded v1.7.0 (One-click Subscribe All worker, live verification, JEE/Soundtracks filter)");
+    LOG("Loaded v1.7.1 (Pipelined 2-tab /search bulk subscribe, adaptive safe pacing)");
   }
 
   // --- Live DOM Channel Subscriber (runs inside single background worker tab) ---
@@ -2136,13 +2136,21 @@
     return null;
   }
 
-  async function handleDoSubscribeChannel() {
+  async function handleDoSubscribeChannel(expectedChannelId) {
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     let found = null;
-    for (let i = 0; i < 32; i++) {
+    for (let i = 0; i < 70; i++) {
+      // Guard against stale-tab race during pipelined navigation
+      if (expectedChannelId && !location.pathname.includes(expectedChannelId)) {
+        await wait(120);
+        continue;
+      }
       found = findChannelSubscribeButton();
       if (found) break;
-      await wait(250);
+      await wait(120);
+    }
+    if (expectedChannelId && !location.pathname.includes(expectedChannelId)) {
+      return { ok: false, reason: "Channel URL did not finish navigating" };
     }
     if (!found) {
       return { ok: false, reason: "Subscribe button not found" };
@@ -2151,8 +2159,8 @@
       return { ok: true, status: "already_subscribed" };
     }
     found.btn.click();
-    for (let i = 0; i < 20; i++) {
-      await wait(250);
+    for (let i = 0; i < 30; i++) {
+      await wait(150);
       const after = findChannelSubscribeButton();
       if (after && after.state === "already_subscribed") {
         return { ok: true, status: "subscribed" };
@@ -2207,7 +2215,7 @@
           sendResponse({ ok: false, reason: "not_home" });
         }
       } else if (msg?.type === "DO_SUBSCRIBE_CHANNEL") {
-        handleDoSubscribeChannel()
+        handleDoSubscribeChannel(msg.channelId)
           .then(sendResponse)
           .catch((err) => sendResponse({ ok: false, reason: err?.message || String(err) }));
         return true;

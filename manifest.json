@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "DevTube — CS, AI/ML & Research Focus",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "Original YouTube UI focus filter with zero-leak tech filtering, endless-scroll CS/engineering discovery, and 1-click Subscribe All for 100 curated study channels.",
   "permissions": ["storage", "activeTab"],
   "host_permissions": [

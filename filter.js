@@ -134,10 +134,11 @@
     /\badmission\b/i, /\bissb\b/i, /\bboard exam\b/i, /\bnews\b/i, /\btv stars?\b/i,
     /\bchildhood\b/i, /\btricked\b/i, /\bfake chatgpt\b/i, /\bfunny\b/i,
     /\bpolitics?\b/i, /\belection\b/i, /\bheadline\b/i, /\braga\b/i, /\bguitar\b/i,
+    /\bdark souls\b/i, /\bstalker\b/i, /\brtx\s*50\d0\b/i,
   ];
 
   // Distracting YouTube Home topic chips hidden in filtered mode
-  const NON_TECH_CHIP_RE = /\b(music|melod(?:y|ies)|soundtracks?|mixes|gaming|chess|checkmates?|chants?|bhajan|raga|comedy|dramedy|news|bollywood|guitar|acoustic|cricket|football|drama|astrology|vlogs?|animated films?|ceremonies|cartoons?|anime|songs?|movies?|trailers?|cooking|recipes?|sports?|fitness|fashion|beauty|horoscope|tarot|pranks?|memes?|live|new year|ilan chester)\b/i;
+  const NON_TECH_CHIP_RE = /\b(music|melod(?:y|ies)|soundtracks?|mixes|gaming|chess(?:boards?)?|checkmates?|sitcoms?|chants?|bhajan|raga|comedy|dramedy|news|bollywood|guitar|acoustic|cricket|football|drama|astrology|vlogs?|animated films?|ceremonies|cartoons?|anime|songs?|movies?|trailers?|cooking|recipes?|sports?|fitness|fashion|beauty|horoscope|tarot|pranks?|memes?|live|new year|ilan chester)\b/i;
 
   // 64 unique, genuinely helpful CS/AI/Engineering sub-topics for endless discovery
   const TRACK_DISCOVERY_QUERIES = {
@@ -149,7 +150,7 @@
       "competitive programming dynamic programming graphs",
       "cpu architecture cache pipelining branch prediction",
       "tcp ip dns git internals how it works",
-      "gpu shaders ray tracing from scratch c++",
+      "opengl vulkan graphics programming tutorial c++",
       "linux ebpf systems performance engineering",
       "algorithm visualization sorting shortest path",
       "game engine physics simulation c++ rust",

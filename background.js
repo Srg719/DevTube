@@ -514,12 +514,12 @@
     return { ok: true, videos: balanced, sp: safeSp, updatedAt, cached: false };
   }
 
-  // --- Single-Worker-Tab Bulk Subscribe Orchestrator ---
+  // --- Pipelined 2-Tab /search Bulk Subscribe Orchestrator ---
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   let bulkSubState = {
     running: false,
     cancelled: false,
-    workerTabId: null,
+    workerTabIds: [],
     originTabId: null,
     total: 0,
     done: 0,
@@ -553,26 +553,19 @@
     );
   }
 
-  function waitForTabComplete(tabId, timeoutMs = 15000) {
-    return new Promise((resolve) => {
-      let settled = false;
-      const done = () => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        if (chrome?.tabs?.onUpdated) chrome.tabs.onUpdated.removeListener(onUpdated);
-        resolve();
-      };
-      const onUpdated = (id, changeInfo) => {
-        if (id === tabId && changeInfo.status === "complete") done();
-      };
-      const timer = setTimeout(done, timeoutMs);
-      if (chrome?.tabs?.onUpdated) chrome.tabs.onUpdated.addListener(onUpdated);
-      else done();
-    });
+  async function closeWorkerTabs() {
+    const ids = [...(bulkSubState.workerTabIds || [])];
+    bulkSubState.workerTabIds = [];
+    for (const tid of ids) {
+      try {
+        await chrome.tabs.remove(tid);
+      } catch {
+        // Tab may already be closed
+      }
+    }
   }
 
-  async function sendTabMessageWithRetry(tabId, msg, retries = 8, delayMs = 400) {
+  async function sendTabMessageWithRetry(tabId, msg, retries = 25, delayMs = 220) {
     for (let i = 0; i < retries; i++) {
       if (bulkSubState.cancelled) return { ok: false, reason: "Cancelled" };
       const res = await new Promise((resolve) => {
@@ -602,7 +595,7 @@
     bulkSubState = {
       running: true,
       cancelled: false,
-      workerTabId: null,
+      workerTabIds: [],
       originTabId: originTabId || null,
       total: list.length,
       done: 0,
@@ -614,56 +607,71 @@
     };
     broadcastBulkSubProgress();
 
+    const channelUrl = (id) => `https://www.youtube.com/channel/${id}/search`;
+    const workerCount = Math.min(2, list.length);
     let consecutiveFailures = 0;
+    let adaptiveExtraMs = 0;
+    let newSubCount = 0;
+
     try {
-      const firstUrl = `https://www.youtube.com/channel/${list[0].id}`;
-      const tab = await chrome.tabs.create({ url: firstUrl, active: false });
-      bulkSubState.workerTabId = tab?.id ?? null;
-      if (!bulkSubState.workerTabId) {
+      // Open up to 2 lightweight background worker tabs and pre-warm first 2 channels
+      for (let w = 0; w < workerCount; w++) {
+        const tab = await chrome.tabs.create({ url: channelUrl(list[w].id), active: false });
+        if (tab?.id) bulkSubState.workerTabIds.push(tab.id);
+      }
+      if (bulkSubState.workerTabIds.length === 0) {
         throw new Error("Could not open background worker tab");
       }
 
       const stored = await storageGet(["devtubeSubscribedIds"]);
       const subSet = new Set(Array.isArray(stored.devtubeSubscribedIds) ? stored.devtubeSubscribedIds : []);
 
+      // Brief head-start so tab 0's document begins loading before first poll
+      await sleep(350);
+
       for (let i = 0; i < list.length; i++) {
         if (bulkSubState.cancelled) break;
         const ch = list[i];
+        const tabId = bulkSubState.workerTabIds[i % bulkSubState.workerTabIds.length];
         bulkSubState.currentName = ch.name;
         broadcastBulkSubProgress();
 
-        if (i > 0) {
-          try {
-            await chrome.tabs.update(bulkSubState.workerTabId, {
-              url: `https://www.youtube.com/channel/${ch.id}`,
-            });
-          } catch {
-            bulkSubState.lastError = "Worker tab was closed";
-            break;
-          }
-        }
-
-        await waitForTabComplete(bulkSubState.workerTabId, 15000);
-        if (bulkSubState.cancelled) break;
-        await sleep(600);
-
-        const res = await sendTabMessageWithRetry(bulkSubState.workerTabId, {
+        const res = await sendTabMessageWithRetry(tabId, {
           type: "DO_SUBSCRIBE_CHANNEL",
           channelId: ch.id,
         });
 
+        // Pipeline: immediately prefetch next channel in this tab while pacing cooldown runs
+        const prefetchIdx = i + bulkSubState.workerTabIds.length;
+        if (!bulkSubState.cancelled && prefetchIdx < list.length) {
+          try {
+            chrome.tabs.update(tabId, { url: channelUrl(list[prefetchIdx].id) }, () => {
+              void chrome.runtime.lastError;
+            });
+          } catch {
+            // Worker tab closed mid-run
+          }
+        }
+
+        let didSubscribeNew = false;
         if (res?.ok) {
           consecutiveFailures = 0;
-          if (res.status === "already_subscribed") bulkSubState.already++;
-          else bulkSubState.subscribed++;
+          if (res.status === "already_subscribed") {
+            bulkSubState.already++;
+          } else {
+            bulkSubState.subscribed++;
+            newSubCount++;
+            didSubscribeNew = true;
+          }
           subSet.add(ch.id);
           await storageSet({ devtubeSubscribedIds: [...subSet] });
         } else {
           bulkSubState.failed++;
           consecutiveFailures++;
+          adaptiveExtraMs = Math.min(6000, adaptiveExtraMs + 1500);
           bulkSubState.lastError = res?.reason || "Subscribe failed";
           if (consecutiveFailures >= 3) {
-            bulkSubState.lastError = "Stopped after 3 consecutive failures (check YouTube sign-in)";
+            bulkSubState.lastError = "Stopped after 3 consecutive failures (YouTube daily limit or sign-in required)";
             bulkSubState.done++;
             broadcastBulkSubProgress();
             break;
@@ -673,24 +681,18 @@
         bulkSubState.done++;
         broadcastBulkSubProgress();
 
-        if (!bulkSubState.cancelled && i < list.length - 1) {
-          await sleep((i + 1) % 15 === 0 ? 5500 : 2200);
+        // Adaptive safe pacing ONLY after real new subscribe clicks (already_subscribed is instant!)
+        if (!bulkSubState.cancelled && i < list.length - 1 && didSubscribeNew) {
+          const delayMs = newSubCount % 20 === 0 ? 4500 : 1200 + adaptiveExtraMs;
+          await sleep(delayMs);
         }
       }
     } catch (err) {
       bulkSubState.lastError = err?.message || String(err);
     } finally {
-      const tid = bulkSubState.workerTabId;
-      bulkSubState.workerTabId = null;
       bulkSubState.running = false;
       bulkSubState.currentName = "";
-      if (tid) {
-        try {
-          await chrome.tabs.remove(tid);
-        } catch {
-          // Tab may already be closed
-        }
-      }
+      await closeWorkerTabs();
       broadcastBulkSubProgress();
     }
   }
@@ -711,10 +713,7 @@
 
       if (msg.type === "STOP_BULK_SUBSCRIBE") {
         bulkSubState.cancelled = true;
-        const tid = bulkSubState.workerTabId;
-        if (tid && chrome?.tabs?.remove) {
-          chrome.tabs.remove(tid, () => { void chrome.runtime.lastError; });
-        }
+        closeWorkerTabs();
         broadcastBulkSubProgress();
         sendResponse({ ok: true });
         return false;
