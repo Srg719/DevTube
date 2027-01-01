@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "DevTube — CS, AI/ML & Research Focus",
-  "version": "2.1.0",
-  "description": "Original YouTube UI focus filter with watch-time wellbeing ring, playlist-to-study-plan importer, watch-page timestamp notes, language filter, endless CS discovery, and 1-click Subscribe All.",
+  "version": "2.2.0",
+  "description": "Original YouTube UI focus filter with Take a Break timer (5/10/25m), watch-time wellbeing ring, playlist-to-study-plan importer, watch-page timestamp notes, language filter, endless CS discovery, and 1-click Subscribe All.",
   "permissions": ["storage", "activeTab"],
   "host_permissions": [
     "https://www.youtube.com/*",

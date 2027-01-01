@@ -46,6 +46,8 @@
     watchedDiscoveryIds: new Set(),
     watchStudyDismissedFor: "",
     timer: { mode: "focus", running: false, endAt: 0, remainingSec: FOCUS_SEC },
+    breakMode: { active: false, endAt: 0, durationMin: 0 },
+    breakMenuOpen: false,
     updatedAt: 0,
     activeTopic: "All",
     search: "",
@@ -87,6 +89,9 @@
   let discoverEls = {};
   let discoverObserver = null;
   let watchPomoEl = null;
+  let breakPillEl = null;
+  let breakToastEl = null;
+  let breakToastTimer = null;
   let catalogBackdrop = null;
   let catalogEls = {};
   let wellbeingBackdrop = null;
@@ -194,10 +199,73 @@
     return state.settings.colorTheme === "focused" ? "focused" : "original";
   }
 
+  const BREAK_PRESETS = [5, 10, 25];
+
+  function isBreakActive(brk = state.breakMode, now = Date.now()) {
+    return Boolean(brk && brk.active && Number(brk.endAt) > now);
+  }
+
+  function getBreakRemainingSec(brk = state.breakMode, now = Date.now()) {
+    if (!isBreakActive(brk, now)) return 0;
+    return Math.max(0, Math.ceil((Number(brk.endAt) - now) / 1000));
+  }
+
+  function isFilteringActive() {
+    return Boolean(state.settings.enabled) && !isBreakActive();
+  }
+
+  function showBreakToast(message) {
+    if (!document.body) return;
+    if (breakToastEl && breakToastEl.isConnected) breakToastEl.remove();
+    if (breakToastTimer) clearTimeout(breakToastTimer);
+    breakToastEl = h(
+      "div",
+      { id: "dt-break-toast", role: "status", "aria-live": "polite" },
+      h("span", { className: "dt-break-toast-dot" }),
+      h("span", { textContent: message })
+    );
+    document.body.appendChild(breakToastEl);
+    breakToastTimer = setTimeout(() => {
+      if (breakToastEl && breakToastEl.isConnected) breakToastEl.remove();
+      breakToastEl = null;
+    }, 4000);
+  }
+
+  async function startBreak(minutes) {
+    const mins = Number(minutes) || 5;
+    state.breakMode = {
+      active: true,
+      endAt: Date.now() + mins * 60 * 1000,
+      durationMin: mins,
+    };
+    state.breakMenuOpen = false;
+    await storageSet({ devtubeBreak: state.breakMode });
+    clearBlockedMarks();
+    applyAll();
+    renderTimers();
+  }
+
+  async function endBreak(autoExpired = false) {
+    state.breakMode = { active: false, endAt: 0, durationMin: 0 };
+    state.breakMenuOpen = false;
+    await storageSet({ devtubeBreak: state.breakMode });
+    applyAll();
+    renderTimers();
+    if (autoExpired) {
+      showBreakToast("Break finished — DevTube Focus is back on");
+    }
+  }
+
+  function checkBreakExpiry() {
+    if (state.breakMode?.active && Number(state.breakMode.endAt) <= Date.now()) {
+      endBreak(true);
+    }
+  }
+
   function applyHtmlClasses() {
     const root = document.documentElement;
     if (!root) return;
-    const on = Boolean(state.settings.enabled);
+    const on = isFilteringActive();
     const customPageActive = on && isHomePage() && (state.settings.homeMode === "research" || state.settings.homeMode === "study");
 
     root.dataset.dtTheme = on ? getActiveColorTheme() : "original";
@@ -218,7 +286,7 @@
 
   function guardShortsUrl() {
     if (
-      state.settings.enabled &&
+      isFilteringActive() &&
       state.settings.hideShorts &&
       state.settings.blockShortsUrl &&
       location.pathname.startsWith("/shorts/")
@@ -228,7 +296,7 @@
   }
 
   function disableWatchAutoplay() {
-    if (!state.settings.enabled || !state.settings.disableAutoplay || !isWatchPage()) return;
+    if (!isFilteringActive() || !state.settings.disableAutoplay || !isWatchPage()) return;
     const toggle = document.querySelector('.ytp-autonav-toggle-button[aria-checked="true"]');
     if (toggle && typeof toggle.click === "function") {
       toggle.click();
@@ -391,6 +459,8 @@
   }
 
   function renderTimers() {
+    checkBreakExpiry();
+
     if (state.timer.running && getTimerRemainingSec() === 0) {
       const doneFocus = state.timer.mode === "focus";
       state.timer = {
@@ -411,7 +481,40 @@
     if (ribbonEls.pomoWidget) applyTimerToWidget(ribbonEls.pomoWidget);
     if (studyPomoEl) applyTimerToWidget(studyPomoEl);
 
-    const showWatchPomo = state.settings.enabled && isWatchPage() && state.timer.running;
+    const onBreak = isBreakActive();
+    if (ribbonEls.breakTime) {
+      ribbonEls.breakTime.textContent = `${formatTimer(getBreakRemainingSec())} left`;
+    }
+
+    const showBreakPill = state.settings.enabled && onBreak && !isHomePage();
+    if (showBreakPill && document.body) {
+      if (!breakPillEl || !breakPillEl.isConnected) {
+        const pillTime = h("span", { className: "dt-break-pill-time", textContent: "" });
+        const endBtn = h("button", {
+          type: "button",
+          className: "dt-break-pill-end",
+          textContent: "End",
+          on: { click: () => endBreak(false) },
+        });
+        breakPillEl = h(
+          "div",
+          { id: "dt-break-pill", role: "status", "aria-label": "Break mode active" },
+          h("span", { className: "dt-break-dot" }),
+          h("span", { className: "dt-break-pill-label", textContent: "Break" }),
+          pillTime,
+          endBtn
+        );
+        breakPillEl._timeEl = pillTime;
+        document.body.appendChild(breakPillEl);
+      }
+      if (breakPillEl._timeEl) {
+        breakPillEl._timeEl.textContent = formatTimer(getBreakRemainingSec());
+      }
+    } else if (breakPillEl && breakPillEl.isConnected) {
+      breakPillEl.remove();
+    }
+
+    const showWatchPomo = isFilteringActive() && isWatchPage() && state.timer.running;
     if (showWatchPomo && document.body) {
       if (!watchPomoEl || !watchPomoEl.isConnected) {
         watchPomoEl = createPomoWidget("dt-watch-pomo");
@@ -464,7 +567,7 @@
 
   // --- Custom Research Feed (Home page) ---
   function applyStudyPlaybackSpeed() {
-    if (!state.settings.enabled || !isWatchPage()) return;
+    if (!isFilteringActive() || !isWatchPage()) return;
     const rate = Number(state.settings.studyPlaybackRate) || 0;
     if (rate < 1.25) return;
     const vidMatch = location.search.match(/[?&]v=([A-Za-z0-9_-]{6,20})/);
@@ -809,12 +912,70 @@
       "aria-label": "Watch Wellbeing",
       on: { click: () => openWellbeingModal() },
     });
+    const breakWellbeingBtn = h("button", {
+      type: "button",
+      className: "dt-btn dt-ribbon-wb-btn",
+      title: "Open Watch Wellbeing ring",
+      "aria-label": "Watch Wellbeing",
+      on: { click: () => openWellbeingModal() },
+    });
+
+    const breakMenu = h(
+      "div",
+      { className: "dt-break-menu dt-hidden", role: "menu", "aria-label": "Take a break duration" },
+      ...BREAK_PRESETS.map((mins) =>
+        h("button", {
+          type: "button",
+          className: "dt-break-opt",
+          role: "menuitem",
+          textContent: `${mins} min`,
+          on: { click: () => startBreak(mins) },
+        })
+      )
+    );
+    const breakToggleBtn = h("button", {
+      type: "button",
+      className: "dt-btn dt-break-trigger",
+      "aria-haspopup": "menu",
+      "aria-expanded": "false",
+      textContent: "Break",
+      on: {
+        click: (e) => {
+          e.stopPropagation();
+          state.breakMenuOpen = !state.breakMenuOpen;
+          renderRibbonState();
+        },
+      },
+    });
+    const breakWrap = h("div", { className: "dt-break-wrap" }, breakToggleBtn, breakMenu);
+
     const channelsBtn = h("button", {
       type: "button",
       className: "dt-btn",
       textContent: "100 Study Channels",
       on: { click: () => openCatalogModal("Suggested for You") },
     });
+
+    const breakTime = h("span", { className: "dt-break-time", textContent: "05:00 left" });
+    const breakEndBtn = h("button", {
+      type: "button",
+      className: "dt-btn dt-btn-primary",
+      textContent: "End break",
+      on: { click: () => endBreak(false) },
+    });
+    const breakBar = h(
+      "div",
+      { className: "dt-break-bar dt-hidden", role: "status" },
+      h(
+        "div",
+        { className: "dt-break-bar-info" },
+        h("span", { className: "dt-break-dot" }),
+        h("span", { className: "dt-break-bar-title", textContent: "Break mode" }),
+        breakTime,
+        h("span", { className: "dt-break-bar-sub", textContent: "All YouTube videos, music & suggestions unlocked" })
+      ),
+      h("div", { className: "dt-header-actions" }, breakWellbeingBtn, breakEndBtn)
+    );
 
     const promptText = h("span", {
       className: "dt-ribbon-prompt-text",
@@ -863,20 +1024,49 @@
         pomoWidget,
         refreshBtn,
         wellbeingBtn,
+        breakWrap,
         channelsBtn
       )
     );
 
-    ribbonRoot = h("section", { id: "dt-ribbon", dataset: { theme: "original" } }, bar, promptBar);
-    ribbonEls = { status, btnOriginal, btnStudy, btnRss, langSelect, colorThemeButtons, pomoWidget, wellbeingBtn, promptBar };
+    ribbonRoot = h("section", { id: "dt-ribbon", dataset: { theme: "original" } }, bar, breakBar, promptBar);
+    ribbonEls = {
+      bar,
+      breakBar,
+      breakTime,
+      breakMenu,
+      breakToggleBtn,
+      breakWellbeingBtn,
+      status,
+      btnOriginal,
+      btnStudy,
+      btnRss,
+      langSelect,
+      colorThemeButtons,
+      pomoWidget,
+      wellbeingBtn,
+      promptBar,
+    };
     return ribbonRoot;
   }
 
   function renderRibbonState() {
     if (!ribbonRoot || !ribbonEls.btnOriginal) return;
-    const colorTheme = getActiveColorTheme();
+    const onBreak = isBreakActive();
+    const colorTheme = onBreak ? "original" : getActiveColorTheme();
     ribbonRoot.dataset.theme = colorTheme;
     if (wellbeingBackdrop) wellbeingBackdrop.dataset.theme = colorTheme;
+    if (ribbonEls.bar) ribbonEls.bar.classList.toggle("dt-hidden", onBreak);
+    if (ribbonEls.breakBar) ribbonEls.breakBar.classList.toggle("dt-hidden", !onBreak);
+    if (ribbonEls.breakTime && onBreak) {
+      ribbonEls.breakTime.textContent = `${formatTimer(getBreakRemainingSec())} left`;
+    }
+    if (ribbonEls.breakMenu) {
+      ribbonEls.breakMenu.classList.toggle("dt-hidden", !state.breakMenuOpen || onBreak);
+    }
+    if (ribbonEls.breakToggleBtn) {
+      ribbonEls.breakToggleBtn.setAttribute("aria-expanded", String(Boolean(state.breakMenuOpen && !onBreak)));
+    }
     ribbonEls.btnOriginal.classList.toggle("dt-active", state.settings.homeMode === "filtered");
     if (ribbonEls.btnStudy) ribbonEls.btnStudy.classList.toggle("dt-active", state.settings.homeMode === "study");
     ribbonEls.btnRss.classList.toggle("dt-active", state.settings.homeMode === "research");
@@ -884,19 +1074,22 @@
     for (const btn of ribbonEls.colorThemeButtons) {
       btn.classList.toggle("dt-active", btn.dataset.colorTheme === colorTheme);
     }
-    if (ribbonEls.wellbeingBtn && window.DevTubeWellbeing) {
-      clearEl(ribbonEls.wellbeingBtn);
+    if (window.DevTubeWellbeing) {
       const summary = window.DevTubeWellbeing.aggregateWatchStats(state.watchStats, "today");
-      ribbonEls.wellbeingBtn.appendChild(window.DevTubeWellbeing.buildMiniRingSvg(summary, 16));
       const label =
         summary.totalSec > 0
           ? `${window.DevTubeWellbeing.formatRingCenterDuration(summary.totalSec)} · ${summary.focusPct}%`
           : "Wellbeing";
-      ribbonEls.wellbeingBtn.appendChild(h("span", { textContent: label }));
+      for (const wbBtn of [ribbonEls.wellbeingBtn, ribbonEls.breakWellbeingBtn]) {
+        if (!wbBtn) continue;
+        clearEl(wbBtn);
+        wbBtn.appendChild(window.DevTubeWellbeing.buildMiniRingSvg(summary, 16));
+        wbBtn.appendChild(h("span", { textContent: label }));
+      }
     }
     const modeLabel = state.settings.strictMode ? "Tech-only" : "Open";
     ribbonEls.status.textContent = `${state.sessionBlocked} blocked · ${modeLabel}`;
-    const showPrompt = !state.subPromptDismissed && state.subscribedIds.size === 0;
+    const showPrompt = !onBreak && !state.subPromptDismissed && state.subscribedIds.size === 0;
     ribbonEls.promptBar.classList.toggle("dt-hidden", !showPrompt);
     applyTimerToWidget(ribbonEls.pomoWidget);
   }
@@ -2179,6 +2372,29 @@
       return;
     }
 
+    if (isBreakActive()) {
+      if (feedRoot && feedRoot.isConnected) feedRoot.remove();
+      if (studyRoot && studyRoot.isConnected) studyRoot.remove();
+      if (discoverRoot && discoverRoot.isConnected) discoverRoot.remove();
+      const grid = document.querySelector('ytd-browse[page-subtype="home"] ytd-rich-grid-renderer');
+      const contents = grid ? grid.querySelector("#contents") : null;
+      const ribbon = buildRibbonRoot();
+      if (contents && contents.parentNode) {
+        if (!ribbon.isConnected || ribbon.parentNode !== contents.parentNode) {
+          contents.parentNode.insertBefore(ribbon, contents);
+        }
+      } else {
+        const host =
+          document.querySelector('ytd-browse[page-subtype="home"]') ||
+          document.querySelector("#page-manager");
+        if (host && (!ribbon.isConnected || ribbon.parentNode !== host)) {
+          host.prepend(ribbon);
+        }
+      }
+      renderRibbonState();
+      return;
+    }
+
     if (state.settings.homeMode === "study") {
       if (feedRoot && feedRoot.isConnected) feedRoot.remove();
       if (ribbonRoot && ribbonRoot.isConnected) ribbonRoot.remove();
@@ -2342,7 +2558,7 @@
   }
 
   function scanSuggestions() {
-    if (!state.settings.enabled || !state.settings.filterSuggestions) return;
+    if (!isFilteringActive() || !state.settings.filterSuggestions) return;
     // Never filter explicit user search results (Shorts are still hidden via CSS)
     if (isSearchPage()) return;
     // In Research Feed or Study Plan mode on Home, YouTube's grid is already hidden
@@ -2471,7 +2687,7 @@
 
   function syncWatchStudyCompanion() {
     const vid = getCurrentWatchVideoId();
-    const match = state.settings.enabled && vid && state.watchStudyDismissedFor !== vid
+    const match = isFilteringActive() && vid && state.watchStudyDismissedFor !== vid
       ? findMatchedStudyTopic(vid)
       : null;
 
@@ -2605,7 +2821,7 @@
     disableWatchAutoplay();
     applyStudyPlaybackSpeed();
     syncWatchStudyCompanion();
-    if (!state.settings.enabled || !state.settings.filterSuggestions) {
+    if (!isFilteringActive() || !state.settings.filterSuggestions) {
       clearBlockedMarks();
     } else {
       scheduleScan();
@@ -2630,6 +2846,7 @@
       "devtubeBlockedChannels",
       "devtubeWatchedDiscoveryIds",
       "devtubeTimer",
+      "devtubeBreak",
       "devtubeSubscribedIds",
       "devtubeSubPromptDismissed",
     ]);
@@ -2671,6 +2888,16 @@
     if (stored.devtubeTimer && typeof stored.devtubeTimer === "object") {
       state.timer = { ...state.timer, ...stored.devtubeTimer };
     }
+    if (stored.devtubeBreak && typeof stored.devtubeBreak === "object") {
+      if (isBreakActive(stored.devtubeBreak)) {
+        state.breakMode = stored.devtubeBreak;
+      } else {
+        state.breakMode = { active: false, endAt: 0, durationMin: 0 };
+        if (stored.devtubeBreak.active) {
+          await storageSet({ devtubeBreak: state.breakMode });
+        }
+      }
+    }
     if (Array.isArray(stored.devtubeSubscribedIds)) {
       state.subscribedIds = new Set(stored.devtubeSubscribedIds);
     }
@@ -2682,11 +2909,23 @@
     setInterval(renderTimers, 1000);
     setInterval(tickWatchTime, 5000);
     window.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && state.wellbeingOpen) closeWellbeingModal();
+      if (e.key === "Escape") {
+        if (state.wellbeingOpen) closeWellbeingModal();
+        if (state.breakMenuOpen) {
+          state.breakMenuOpen = false;
+          renderRibbonState();
+        }
+      }
+    });
+    document.addEventListener("click", (e) => {
+      if (state.breakMenuOpen && ribbonRoot && !ribbonRoot.contains(e.target)) {
+        state.breakMenuOpen = false;
+        renderRibbonState();
+      }
     });
     setInterval(() => {
       if (
-        state.settings.enabled &&
+        isFilteringActive() &&
         state.settings.autoRefreshPicks &&
         isHomePage() &&
         state.settings.homeMode === "filtered" &&
@@ -2698,7 +2937,7 @@
       }
     }, AUTO_REFRESH_MS);
     window.addEventListener("resize", syncTopClearance);
-    LOG("Loaded v2.1.0 (Watch Wellbeing ring, playlist importer, timestamp notes, channel mute)");
+    LOG("Loaded v2.2.0 (Take a Break 5/10/25m, Watch Wellbeing ring, playlist importer, timestamp notes)");
   }
 
   // --- Live DOM Channel Subscriber (runs inside single background worker tab) ---
@@ -2785,6 +3024,21 @@
         state.timer = { ...state.timer, ...changes.devtubeTimer.newValue };
         renderTimers();
       }
+      if (changes.devtubeBreak?.newValue) {
+        const nextBrk = changes.devtubeBreak.newValue;
+        if (isBreakActive(nextBrk)) {
+          state.breakMode = nextBrk;
+          clearBlockedMarks();
+          applyAll();
+          renderTimers();
+        } else if (nextBrk.active) {
+          endBreak(true);
+        } else {
+          state.breakMode = { active: false, endAt: 0, durationMin: 0 };
+          applyAll();
+          renderTimers();
+        }
+      }
       if (Array.isArray(changes.devtubeSubscribedIds?.newValue)) {
         state.subscribedIds = new Set(changes.devtubeSubscribedIds.newValue);
         renderRibbonState();
@@ -2815,7 +3069,13 @@
   if (typeof chrome !== "undefined" && chrome?.runtime?.onMessage) {
     chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       if (msg?.type === "GET_STATS") {
-        sendResponse({ ok: true, blocked: state.sessionBlocked, channels: state.channels.length });
+        sendResponse({ ok: true, blocked: state.sessionBlocked, channels: state.channels.length, breakMode: state.breakMode });
+      } else if (msg?.type === "START_BREAK") {
+        startBreak(msg.minutes).then(() => sendResponse({ ok: true, breakMode: state.breakMode }));
+        return true;
+      } else if (msg?.type === "END_BREAK") {
+        endBreak(false).then(() => sendResponse({ ok: true, breakMode: state.breakMode }));
+        return true;
       } else if (msg?.type === "OPEN_SUGGESTED_CATALOG") {
         if (isHomePage()) {
           openCatalogModal("Suggested for You");
@@ -2849,7 +3109,7 @@
 
   function handleRouteChange() {
     lastUrl = location.href;
-    if (state.settings.enabled && state.settings.autoRefreshPicks && isHomePage() && state.settings.homeMode === "filtered") {
+    if (isFilteringActive() && state.settings.autoRefreshPicks && isHomePage() && state.settings.homeMode === "filtered") {
       applyAll();
       if (state.discoverVideos.length > 0 && !state.loadingDiscover) {
         resetDiscovery();
@@ -2865,7 +3125,9 @@
     if (location.href !== lastUrl) {
       handleRouteChange();
     } else if (state.settings.enabled && isHomePage()) {
-      if (state.settings.homeMode === "research" && (!feedRoot || !feedRoot.isConnected)) {
+      if (isBreakActive()) {
+        if (!ribbonRoot || !ribbonRoot.isConnected) syncFeedMount();
+      } else if (state.settings.homeMode === "research" && (!feedRoot || !feedRoot.isConnected)) {
         syncFeedMount();
       } else if (state.settings.homeMode === "study" && (!studyRoot || !studyRoot.isConnected)) {
         syncFeedMount();

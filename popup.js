@@ -7,7 +7,60 @@
     watchStats: window.DevTubeWellbeing ? window.DevTubeWellbeing.createEmptyStats() : { version: 1, days: {}, overrides: {}, lastWatched: null },
     wellbeingRange: "today",
     tabBlocked: 0,
+    breakMode: { active: false, endAt: 0, durationMin: 0 },
   };
+
+  function isBreakActive(brk = state.breakMode) {
+    return Boolean(brk && brk.active && Number(brk.endAt) > Date.now());
+  }
+
+  function formatCountdown(sec) {
+    const s = Math.max(0, Math.ceil(sec || 0));
+    const m = Math.floor(s / 60);
+    const rem = s % 60;
+    return `${String(m).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
+  }
+
+  function renderBreakBox() {
+    const box = document.getElementById("break-box");
+    const status = document.getElementById("break-status");
+    const presets = document.getElementById("break-presets");
+    const activeWrap = document.getElementById("break-active");
+    if (!box || !status || !presets || !activeWrap) return;
+
+    const active = isBreakActive();
+    box.classList.toggle("active", active);
+    presets.classList.toggle("hidden", active);
+    activeWrap.classList.toggle("hidden", !active);
+
+    if (active) {
+      const rem = Math.max(0, Math.ceil((Number(state.breakMode.endAt) - Date.now()) / 1000));
+      status.textContent = `${formatCountdown(rem)} left`;
+    } else {
+      status.textContent = "Off";
+    }
+  }
+
+  function bindBreakControls() {
+    document.querySelectorAll("[data-break-min]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const mins = Number(btn.dataset.breakMin) || 5;
+        state.breakMode = {
+          active: true,
+          endAt: Date.now() + mins * 60 * 1000,
+          durationMin: mins,
+        };
+        await storageSet({ devtubeBreak: state.breakMode });
+        renderBreakBox();
+      });
+    });
+
+    document.getElementById("break-end")?.addEventListener("click", async () => {
+      state.breakMode = { active: false, endAt: 0, durationMin: 0 };
+      await storageSet({ devtubeBreak: state.breakMode });
+      renderBreakBox();
+    });
+  }
 
   function renderWellbeing() {
     const root = document.getElementById("wb-root");
@@ -463,13 +516,16 @@
 
   async function init() {
     renderTabs();
-    const stored = await storageGet(["devtubeSettings", "devtubeChannels", "devtubeGeminiKey", "devtubeBlockedChannels", "devtubeWatchStats"]);
+    const stored = await storageGet(["devtubeSettings", "devtubeChannels", "devtubeGeminiKey", "devtubeBlockedChannels", "devtubeWatchStats", "devtubeBreak"]);
     if (stored.devtubeSettings) state.settings = { ...DEFAULT_SETTINGS, ...stored.devtubeSettings };
     if (Array.isArray(stored.devtubeChannels) && stored.devtubeChannels.length) {
       state.channels = stored.devtubeChannels;
     }
     if (stored.devtubeWatchStats && typeof stored.devtubeWatchStats === "object") {
       state.watchStats = stored.devtubeWatchStats;
+    }
+    if (stored.devtubeBreak && typeof stored.devtubeBreak === "object" && isBreakActive(stored.devtubeBreak)) {
+      state.breakMode = stored.devtubeBreak;
     }
     const hiddenEl = document.getElementById("hidden-ch-count");
     const hiddenList = Array.isArray(stored.devtubeBlockedChannels) ? stored.devtubeBlockedChannels : [];
@@ -486,10 +542,20 @@
     renderSettings();
     renderChannels();
     renderWellbeing();
+    renderBreakBox();
     bindSettings();
     bindChannels();
     bindAi();
+    bindBreakControls();
     refreshTabStats();
+
+    setInterval(async () => {
+      if (state.breakMode?.active && Number(state.breakMode.endAt) <= Date.now()) {
+        state.breakMode = { active: false, endAt: 0, durationMin: 0 };
+        await storageSet({ devtubeBreak: state.breakMode });
+      }
+      renderBreakBox();
+    }, 1000);
 
     if (typeof chrome !== "undefined" && chrome?.storage?.onChanged) {
       chrome.storage.onChanged.addListener((changes, area) => {
@@ -497,6 +563,12 @@
         if (changes.devtubeWatchStats?.newValue) {
           state.watchStats = changes.devtubeWatchStats.newValue;
           renderWellbeing();
+        }
+        if (changes.devtubeBreak?.newValue) {
+          state.breakMode = isBreakActive(changes.devtubeBreak.newValue)
+            ? changes.devtubeBreak.newValue
+            : { active: false, endAt: 0, durationMin: 0 };
+          renderBreakBox();
         }
       });
     }

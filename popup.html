@@ -518,6 +518,57 @@
     }
     .dt-wb-reclass-seg { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); }
     .dt-wb-reclass-btn { text-align: center; }
+    /* Take a Break card */
+    .break-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .break-box.active {
+      border-color: rgba(229, 169, 60, 0.36);
+    }
+    .break-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .break-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .break-status {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .break-box.active .break-status {
+      color: #e5a93c;
+    }
+    .break-presets {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .break-presets.hidden,
+    .break-active.hidden {
+      display: none;
+    }
+    .break-active {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .break-active-text {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
     @media (prefers-reduced-motion: reduce) {
       .dt-wb-seg, .dt-wb-bar-fill, .dt-wb-row, .dt-seg-btn { transition: none; }
     }
@@ -528,7 +579,7 @@
     <div class="brand">
       <div class="mark">&gt;_</div>
       <div>
-        <h1>DevTube v2.1</h1>
+        <h1>DevTube v2.2</h1>
         <div class="sub">Original YouTube Focus Filter</div>
       </div>
     </div>
@@ -547,6 +598,22 @@
   </section>
 
   <section class="panel active" id="panel-focus">
+    <div class="break-box" id="break-box">
+      <div class="break-head">
+        <span class="break-title">Take a break</span>
+        <span class="break-status" id="break-status">Off</span>
+      </div>
+      <div class="break-presets" id="break-presets">
+        <button class="btn" type="button" data-break-min="5">5 min</button>
+        <button class="btn" type="button" data-break-min="10">10 min</button>
+        <button class="btn" type="button" data-break-min="25">25 min</button>
+      </div>
+      <div class="break-active hidden" id="break-active">
+        <div class="break-active-text">All videos, music &amp; suggestions unlocked</div>
+        <button class="btn btn-primary" type="button" id="break-end">End break now</button>
+      </div>
+    </div>
+
     <div class="profile-box">
       <div class="profile-head">
         <span>Major</span>

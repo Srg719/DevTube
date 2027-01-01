@@ -20,7 +20,7 @@ console.log("PASS: Syntax check (6 JS files)");
 // 2. Validate manifest.json & catalog.json
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "manifest.json"), "utf8"));
 assert(manifest.manifest_version === 3, "Must be MV3");
-assert(manifest.version === "2.1.0", `Expected version 2.1.0, got ${manifest.version}`);
+assert(manifest.version === "2.2.0", `Expected version 2.2.0, got ${manifest.version}`);
 assert(Array.isArray(manifest.permissions) && manifest.permissions.length <= 3, "Keep permissions minimal");
 assert(manifest.content_scripts[1].js.includes("study-plan.js"), "study-plan.js must load in content scripts");
 assert(manifest.content_scripts[1].js.includes("wellbeing.js"), "wellbeing.js must load in content scripts");
@@ -36,7 +36,7 @@ for (const c of catalog) {
   topics.add(c.topic);
 }
 assert(topics.size === 8, `Expected 8 tracks, got ${topics.size}`);
-console.log("PASS: manifest.json (v2.1.0) & catalog.json (100 unique channels, 8 tracks)");
+console.log("PASS: manifest.json (v2.2.0) & catalog.json (100 unique channels, 8 tracks)");
 
 // 3. Static security & Trusted Types lint
 const forbiddenCode = [
@@ -233,6 +233,10 @@ const storageStore = {
   ],
 };
 
+const contentMsgListeners = [];
+const storageChangeListeners = [];
+const contentIntervals = [];
+
 const sandbox = {
   window: null,
   URL,
@@ -241,6 +245,7 @@ const sandbox = {
     documentElement: docEl,
     body,
     visibilityState: "visible",
+    addEventListener: () => {},
     createElement: makeNode,
     createElementNS: (_ns, t) => makeNode(t),
     createTextNode: (t) => ({ nodeType: 3, textContent: String(t), parentNode: null }),
@@ -257,10 +262,17 @@ const sandbox = {
   dispatchEvent: () => {},
   setTimeout: () => 0,
   clearTimeout: () => {},
-  setInterval: () => 0,
+  setInterval: (fn, ms) => { contentIntervals.push({ fn, ms }); return contentIntervals.length; },
   chrome: {
-    storage: { local: { get: (_, cb) => cb({ ...storageStore }), set: (o, cb) => { Object.assign(storageStore, o); cb && cb(); } }, onChanged: { addListener: () => {} } },
-    runtime: { lastError: null, sendMessage: (_m, cb) => cb({ ok: true, catalog: [] }), onMessage: { addListener: () => {} } },
+    storage: {
+      local: { get: (_, cb) => cb({ ...storageStore }), set: (o, cb) => { Object.assign(storageStore, o); cb && cb(); } },
+      onChanged: { addListener: (fn) => storageChangeListeners.push(fn) },
+    },
+    runtime: {
+      lastError: null,
+      sendMessage: (_m, cb) => cb({ ok: true, catalog: [] }),
+      onMessage: { addListener: (fn) => contentMsgListeners.push(fn) },
+    },
   },
 };
 sandbox.window = sandbox;
@@ -372,4 +384,38 @@ doneBtn.click();
 await new Promise((r) => setImmediate(r));
 assert(storageStore.devtubeStudyPlans[0].topics[0].done === true, "Topic marked done from watch companion");
 console.log("PASS: Watch-Page Study Companion (timestamp note @ 14:22 & mark done)");
+
+// 7. Take a Break (5m / 10m / 25m) lifecycle test under strict Trusted Types
+assert(docEl.classList.contains("dt-hide-shorts"), "dt-hide-shorts active before break");
+const sendToContent = (msg) =>
+  new Promise((resolve) => {
+    for (const fn of contentMsgListeners) fn(msg, {}, resolve);
+  });
+
+const brkRes = await sendToContent({ type: "START_BREAK", minutes: 10 });
+assert(brkRes?.ok && storageStore.devtubeBreak?.active === true, "START_BREAK activates breakMode");
+assert(storageStore.devtubeBreak.endAt - Date.now() > 9 * 60 * 1000, "Break endAt is ~10m ahead");
+assert(!docEl.classList.contains("dt-hide-shorts"), "dt-hide-shorts paused during break");
+assert(!docEl.classList.contains("dt-filter-active"), "dt-filter-active paused during break");
+assert(body.children.some((n) => n._id === "dt-break-pill"), "#dt-break-pill mounts on /watch during break");
+assert(!body.children.some((n) => n._id === "dt-watch-study"), "Watch Study Companion hidden during break");
+
+// Simulate break auto-expiry via storage change + 1s timer tick
+const expired = { active: true, endAt: Date.now() - 1000, durationMin: 10 };
+for (const fn of storageChangeListeners) fn({ devtubeBreak: { newValue: expired } }, "local");
+const timerTick = contentIntervals.find((it) => it.ms === 1000);
+assert(timerTick, "1s timer interval registered");
+timerTick.fn();
+await new Promise((r) => setImmediate(r));
+
+assert(storageStore.devtubeBreak?.active === false, "Expired break automatically ends");
+assert(docEl.classList.contains("dt-hide-shorts"), "dt-hide-shorts restored after break ends");
+assert(!body.children.some((n) => n._id === "dt-break-pill"), "#dt-break-pill removed after break ends");
+
+// Explicit END_BREAK test
+await sendToContent({ type: "START_BREAK", minutes: 5 });
+assert(storageStore.devtubeBreak?.active === true && !docEl.classList.contains("dt-hide-shorts"), "5m break activates");
+await sendToContent({ type: "END_BREAK" });
+assert(storageStore.devtubeBreak?.active === false && docEl.classList.contains("dt-hide-shorts"), "END_BREAK restores Focus");
+console.log("PASS: Take a Break mode (START_BREAK, filter unlock, pill, auto-expiry, END_BREAK)");
 console.log("ALL TESTS PASSED");
