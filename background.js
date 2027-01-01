@@ -363,6 +363,19 @@
         return true;
       }
 
+      if (msg.type === "OPEN_SUBSCRIBE_TABS") {
+        const rawIds = Array.isArray(msg.channelIds) ? msg.channelIds : [];
+        const validIds = [...new Set(rawIds.filter((id) => typeof id === "string" && /^UC[A-Za-z0-9_-]{22}$/.test(id)))].slice(0, 5);
+        for (const id of validIds) {
+          chrome.tabs.create({
+            url: `https://www.youtube.com/channel/${id}?sub_confirmation=1`,
+            active: false,
+          });
+        }
+        sendResponse({ ok: true, opened: validIds.length, ids: validIds });
+        return false;
+      }
+
       if (msg.type === "CLEAR_CACHES") {
         const keys = [];
         if (msg.rss !== false) keys.push("devtubeRssCache");

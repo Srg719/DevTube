@@ -82,17 +82,18 @@
   ];
 
   const DEFAULT_SETTINGS = {
+    schemaVersion: 2,
     enabled: true,
     major: "cs",
     tracks: ["CS & DSA", "AI / ML", "CybS"],
-    homeMode: "research", // "research" | "filtered"
+    homeMode: "filtered", // "filtered" (Original YouTube) | "research" (RSS Feed)
     uiTheme: "youtube",   // "youtube" | "desk" | "syllabus"
     colorTheme: "original", // "original" | "focused"
     feedOrder: "balanced", // "balanced" | "newest"
     hideShorts: true,
     hideMixes: true,
     filterSuggestions: true,
-    strictMode: true,
+    strictMode: false,    // Open discovery by default
     hideWatchSidebar: false,
     hideComments: false,
     hideEndScreens: true,
@@ -115,19 +116,31 @@
     /\bjesus\b/i, /\biskcon\b/i, /\bdevotional\b/i, /\bmahamantra\b/i,
     /\bmusic video\b/i, /\bofficial audio\b/i, /\bremix\b/i, /\blyrics?\b/i,
     /\blo[- ]?fi\b/i, /\bplaylist\b/i, /\bvocal music\b/i, /\bcover song\b/i,
-    /\bprank\b/i, /\bvlogs?\b/i, /\bgossip\b/i, /\bwedding\b/i, /\bmemes?\b/i,
-    /\bcompilation\b/i, /\bsports?\b/i, /\bcricket\b/i, /\bfootball\b/i,
-    /\bgameplay\b/i, /\bwalkthrough\b/i, /\besports\b/i, /\bmovie trailer\b/i,
-    /\breaction\b/i, /\bcelebrity\b/i, /\bdrama\b/i, /\bcomedy\b/i, /\broast\b/i,
-    /\bhoroscope\b/i, /\bastrology\b/i,
+    /\bacoustic\b/i, /\bkaraoke\b/i, /\bbollywood\b/i, /\btollywood\b/i,
+    /\bnatok\b/i, /\bserial\b/i, /\bepisode\s+\d+\b/i, /\bprank\b/i, /\bvlogs?\b/i,
+    /\btravel vlog\b/i, /\bdaily vlog\b/i, /\blifestyle\b/i, /\bhaul\b/i,
+    /\bgossip\b/i, /\bwedding\b/i, /\bmemes?\b/i, /\bcompilation\b/i,
+    /\bsports?\b/i, /\bcricket\b/i, /\bfootball\b/i, /\bipl\b/i, /\bnba\b/i,
+    /\bpremier league\b/i, /\bufc\b/i, /\bwwe\b/i, /\bgameplay\b/i,
+    /\bwalkthrough\b/i, /\besports\b/i, /\bminecraft\b/i, /\bvalorant\b/i,
+    /\bgta\b/i, /\bpubg\b/i, /\bfortnite\b/i, /\bfree fire\b/i, /\bfifa\b/i,
+    /\bgaming\b/i, /\bstream highlights\b/i, /\bmovie trailer\b/i, /\breaction\b/i,
+    /\bcelebrity\b/i, /\bdrama\b/i, /\bcomedy\b/i, /\broast\b/i,
+    /\bexposed\b/i, /\bbeef\b/i, /\bcontroversy\b/i, /\bmotivational speech\b/i,
+    /\bquotes\b/i, /\bcooking\b/i, /\brecipe\b/i, /\bmukbang\b/i, /\bfood review\b/i,
+    /\bhoroscope\b/i, /\btarot\b/i, /\bastrology\b/i,
   ];
 
-  // Universal STEM / academic core patterns allowed across all majors
+  // Universal STEM / academic / tech discovery patterns allowed across all majors
   const CORE_RESEARCH_PATTERNS = [
     /\blecture\b/i, /\buniversity\b/i, /\bresearch paper\b/i, /\barxiv\b/i,
     /\bmit\b/i, /\bstanford\b/i, /\blinear algebra\b/i, /\bcalculus\b/i,
     /\bprobability\b/i, /\bstatistics\b/i, /\bmathematics\b/i, /\bmaths?\b/i,
     /\bphysics\b/i, /\bphd\b/i, /\bengineering\b/i, /\bscientific\b/i,
+    /\btutorial\b/i, /\bexplained\b/i, /\bhow .+ works\b/i, /\btech\b/i,
+    /\bhardware\b/i, /\bsoftware\b/i, /\bsilicon\b/i, /\bchip\b/i,
+    /\bserver\b/i, /\bterminal\b/i, /\bdeveloper\b/i, /\bcode\b/i,
+    /\bscience\b/i, /\bexperiment\b/i,
   ];
 
   const TRACK_PATTERNS = {

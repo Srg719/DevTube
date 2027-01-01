@@ -74,6 +74,7 @@ html.dt-research-active ytd-app #frosted-glass {
 
 /* --- Design Tokens (Neutral Graphite Ramp) --- */
 #dt-feed-root,
+#dt-ribbon,
 .dt-modal-backdrop,
 #dt-watch-pomo {
   --dt-bg: #141415;
@@ -1050,7 +1051,7 @@ html.dt-research-active ytd-app #frosted-glass {
   overflow-y: auto;
   padding: 16px 20px;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
   gap: 12px;
   align-content: start;
 }
@@ -1125,8 +1126,120 @@ html.dt-research-active ytd-app #frosted-glass {
   color: var(--dt-positive);
 }
 
+/* --- Native YouTube Home Ribbon (#dt-ribbon) --- */
+#dt-ribbon,
+#dt-ribbon * {
+  box-sizing: border-box;
+  font-family: var(--dt-sans);
+}
+
+#dt-ribbon {
+  --dt-bg: #0f0f0f;
+  --dt-surface: #181818;
+  --dt-raised: #272727;
+  --dt-hover: #3a3a3a;
+  --dt-border: rgba(255, 255, 255, 0.08);
+  --dt-border-strong: rgba(255, 255, 255, 0.16);
+  --dt-text: #f1f1f1;
+  --dt-text-secondary: #aaaaaa;
+  --dt-text-muted: #8e8e93;
+  width: 100%;
+  padding: 0 24px 12px;
+  color: var(--dt-text);
+  position: relative;
+  z-index: 2;
+}
+
+#dt-ribbon button:focus-visible {
+  outline: 2px solid var(--dt-accent);
+  outline-offset: 2px;
+}
+
+.dt-ribbon-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--dt-surface);
+  border: 1px solid var(--dt-border);
+}
+
+.dt-ribbon-prompt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--dt-surface);
+  border: 1px solid var(--dt-border);
+}
+
+.dt-ribbon-prompt-text {
+  font-size: 13px;
+  color: var(--dt-text-secondary);
+}
+
+.dt-ribbon-prompt-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Modal card checkbox + dual actions (Subscribe + optional RSS) */
+.dt-cat-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.dt-cat-check {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--dt-accent);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.dt-cat-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.dt-cat-btn-sub {
+  background: #ededed;
+  border-color: #ededed;
+  color: #141415;
+}
+
+.dt-cat-btn-sub:hover {
+  background: #dcdce0;
+  border-color: #dcdce0;
+  color: #141415;
+}
+
+.dt-cat-btn-rss {
+  padding: 0 8px;
+  font-family: var(--dt-mono);
+  font-size: 11px;
+  background: transparent;
+  color: var(--dt-text-secondary);
+}
+
 /* --- Theme: Focused (Warm Low-Glare Deep Study Mode) --- */
 #dt-feed-root[data-theme="focused"],
+#dt-ribbon[data-theme="focused"],
 .dt-modal-backdrop[data-theme="focused"],
 #dt-watch-pomo[data-theme="focused"] {
   --dt-bg: #12110f;
@@ -1142,15 +1255,19 @@ html.dt-research-active ytd-app #frosted-glass {
 }
 
 #dt-feed-root[data-theme="focused"] .dt-btn-primary,
+#dt-ribbon[data-theme="focused"] .dt-btn-primary,
 #dt-feed-root[data-theme="focused"] .dt-pill.dt-active,
-.dt-modal-backdrop[data-theme="focused"] .dt-btn-primary {
+.dt-modal-backdrop[data-theme="focused"] .dt-btn-primary,
+.dt-modal-backdrop[data-theme="focused"] .dt-cat-btn-sub {
   background: #efe9de;
   border-color: #efe9de;
   color: #12110f;
 }
 
 #dt-feed-root[data-theme="focused"] .dt-btn-primary:hover:not(:disabled),
-.dt-modal-backdrop[data-theme="focused"] .dt-btn-primary:hover:not(:disabled) {
+#dt-ribbon[data-theme="focused"] .dt-btn-primary:hover:not(:disabled),
+.dt-modal-backdrop[data-theme="focused"] .dt-btn-primary:hover:not(:disabled),
+.dt-modal-backdrop[data-theme="focused"] .dt-cat-btn-sub:hover {
   background: #e1d9ca;
   border-color: #e1d9ca;
   color: #12110f;
@@ -1206,9 +1323,9 @@ html[data-dt-theme="focused"] ytd-mini-guide-renderer:hover {
   opacity: 1;
 }
 
-html[data-dt-theme="focused"].dt-research-active ytd-app,
-html[data-dt-theme="focused"].dt-research-active #page-manager,
-html[data-dt-theme="focused"].dt-research-active #frosted-glass {
+html[data-dt-theme="focused"] ytd-app,
+html[data-dt-theme="focused"] #page-manager,
+html[data-dt-theme="focused"] #frosted-glass {
   background: #12110f !important;
 }
 

@@ -103,7 +103,7 @@
       if (el) el.checked = Boolean(state.settings[key]);
     }
     const modeEl = document.getElementById("opt-homeMode");
-    if (modeEl) modeEl.value = state.settings.homeMode || "research";
+    if (modeEl) modeEl.value = state.settings.homeMode || "filtered";
     const uiEl = document.getElementById("opt-uiTheme");
     if (uiEl) uiEl.value = state.settings.uiTheme || "youtube";
     const colorEl = document.getElementById("opt-colorTheme");

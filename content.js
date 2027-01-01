@@ -35,6 +35,9 @@
     catalogOpen: false,
     catalogTopic: "Suggested for You",
     catalogSearch: "",
+    subscribedIds: new Set(),
+    selectedSubIds: new Set(),
+    subPromptDismissed: false,
     sessionBlocked: 0,
     blockedIds: new Set(),
     verdictMap: new Map(), // videoId -> { allow, reason }
@@ -43,6 +46,8 @@
 
   let feedRoot = null;
   let feedEls = {};
+  let ribbonRoot = null;
+  let ribbonEls = {};
   let watchPomoEl = null;
   let catalogBackdrop = null;
   let catalogEls = {};
@@ -134,7 +139,16 @@
   }
 
   function getWhitelistedNames() {
-    return new Set(state.channels.map((c) => (c.name || "").trim().toLowerCase()).filter(Boolean));
+    const names = new Set();
+    for (const c of state.channels) {
+      const n = (c?.name || "").trim().toLowerCase();
+      if (n) names.add(n);
+    }
+    for (const c of state.catalog) {
+      const n = (c?.name || "").trim().toLowerCase();
+      if (n) names.add(n);
+    }
+    return names;
   }
 
   function getActiveColorTheme() {
@@ -351,6 +365,7 @@
     }
 
     if (feedEls.pomoWidget) applyTimerToWidget(feedEls.pomoWidget);
+    if (ribbonEls.pomoWidget) applyTimerToWidget(ribbonEls.pomoWidget);
 
     const showWatchPomo = state.settings.enabled && isWatchPage() && state.timer.running;
     if (showWatchPomo && document.body) {
@@ -424,7 +439,7 @@
     const btnResearch = h("button", {
       type: "button",
       className: "dt-seg-btn",
-      textContent: "Feed",
+      textContent: "RSS Feed",
       on: {
         click: () => updateSettings({ homeMode: "research" }),
       },
@@ -432,7 +447,7 @@
     const btnFiltered = h("button", {
       type: "button",
       className: "dt-seg-btn",
-      textContent: "Filtered YT",
+      textContent: "Original YT",
       on: {
         click: () => updateSettings({ homeMode: "filtered" }),
       },
@@ -479,7 +494,7 @@
     const catalogBtn = h("button", {
       type: "button",
       className: "dt-btn",
-      textContent: "Catalog (361)",
+      textContent: "100 Channels",
       on: { click: () => openCatalogModal() },
     });
 
@@ -646,22 +661,120 @@
     await loadFeed(true);
   }
 
-  const STUDY_PACKS = [
-    { id: "ai-research", label: "AI / ML" },
-    { id: "cs-core", label: "CS Core" },
-    { id: "dsa-cp", label: "DSA & CP" },
-    { id: "fullstack-devops", label: "WebDev" },
-    { id: "cyber-lab", label: "CybS Lab" },
-    { id: "robotics", label: "Robotics" },
-    { id: "eee", label: "EEE" },
-    { id: "mechanics", label: "Mechanics" },
-    { id: "other-eng", label: "Other Eng" },
-  ];
+  // --- Native YouTube Home Ribbon (Default: Original YouTube UI) ---
+  function buildRibbonRoot() {
+    if (ribbonRoot && ribbonRoot.isConnected) return ribbonRoot;
+
+    const status = h("div", {
+      className: "dt-subtitle",
+      textContent: "0 blocked · Open discovery",
+    });
+
+    const btnOriginal = h("button", {
+      type: "button",
+      className: "dt-seg-btn",
+      textContent: "Original YT",
+      on: { click: () => updateSettings({ homeMode: "filtered" }) },
+    });
+    const btnRss = h("button", {
+      type: "button",
+      className: "dt-seg-btn",
+      textContent: "RSS Feed",
+      on: { click: () => updateSettings({ homeMode: "research" }) },
+    });
+
+    const colorThemeButtons = COLOR_THEMES.map((c) =>
+      h("button", {
+        type: "button",
+        className: "dt-seg-btn",
+        dataset: { colorTheme: c.id },
+        title: `${c.label} theme`,
+        textContent: c.label,
+        on: { click: () => updateSettings({ colorTheme: c.id }) },
+      })
+    );
+
+    const pomoWidget = createPomoWidget();
+    const channelsBtn = h("button", {
+      type: "button",
+      className: "dt-btn",
+      textContent: "100 Study Channels",
+      on: { click: () => openCatalogModal("Suggested for You") },
+    });
+
+    const promptText = h("span", {
+      className: "dt-ribbon-prompt-text",
+      textContent: "Optional: Subscribe to curated CS, AI & engineering channels to train your YouTube feed",
+    });
+    const promptBrowse = h("button", {
+      type: "button",
+      className: "dt-btn dt-btn-primary",
+      textContent: "Browse 100",
+      on: { click: () => openCatalogModal("Suggested for You") },
+    });
+    const promptDismiss = h("button", {
+      type: "button",
+      className: "dt-btn",
+      textContent: "Dismiss",
+      on: {
+        click: async () => {
+          state.subPromptDismissed = true;
+          await storageSet({ devtubeSubPromptDismissed: true });
+          renderRibbonState();
+        },
+      },
+    });
+    const promptBar = h(
+      "div",
+      { className: "dt-ribbon-prompt dt-hidden" },
+      promptText,
+      h("div", { className: "dt-ribbon-prompt-actions" }, promptBrowse, promptDismiss)
+    );
+
+    const bar = h(
+      "div",
+      { className: "dt-ribbon-bar" },
+      h(
+        "div",
+        { className: "dt-brand" },
+        h("div", { className: "dt-brand-badge", textContent: ">_" }),
+        h("div", { className: "dt-brand-text" }, h("div", { className: "dt-title", textContent: "DevTube" }), status)
+      ),
+      h(
+        "div",
+        { className: "dt-header-actions" },
+        h("div", { className: "dt-seg", role: "group", "aria-label": "Home mode" }, btnOriginal, btnRss),
+        h("div", { className: "dt-seg", role: "group", "aria-label": "Theme" }, ...colorThemeButtons),
+        pomoWidget,
+        channelsBtn
+      )
+    );
+
+    ribbonRoot = h("section", { id: "dt-ribbon", dataset: { theme: "original" } }, bar, promptBar);
+    ribbonEls = { status, btnOriginal, btnRss, colorThemeButtons, pomoWidget, promptBar };
+    return ribbonRoot;
+  }
+
+  function renderRibbonState() {
+    if (!ribbonRoot || !ribbonEls.btnOriginal) return;
+    const colorTheme = getActiveColorTheme();
+    ribbonRoot.dataset.theme = colorTheme;
+    ribbonEls.btnOriginal.classList.toggle("dt-active", state.settings.homeMode === "filtered");
+    ribbonEls.btnRss.classList.toggle("dt-active", state.settings.homeMode === "research");
+    for (const btn of ribbonEls.colorThemeButtons) {
+      btn.classList.toggle("dt-active", btn.dataset.colorTheme === colorTheme);
+    }
+    const modeLabel = state.settings.strictMode ? "Strict profile" : "Open discovery";
+    ribbonEls.status.textContent = `${state.sessionBlocked} blocked · ${modeLabel}`;
+    const showPrompt = !state.subPromptDismissed && state.subscribedIds.size === 0;
+    ribbonEls.promptBar.classList.toggle("dt-hidden", !showPrompt);
+    applyTimerToWidget(ribbonEls.pomoWidget);
+  }
 
   function buildCatalogModal() {
     if (catalogBackdrop && catalogBackdrop.isConnected) return catalogBackdrop;
 
-    const subtitle = h("div", { className: "dt-modal-sub", textContent: "Loading verified channels..." });
+    const subtitle = h("div", { className: "dt-modal-sub", textContent: "Loading 100 curated channels..." });
     const closeBtn = h("button", {
       type: "button",
       className: "dt-modal-close",
@@ -685,11 +798,18 @@
       ...MAJORS.map((m) => h("option", { value: m.id, textContent: m.label }))
     );
 
-    const applyRecBtn = h("button", {
+    const selectRecBtn = h("button", {
+      type: "button",
+      className: "dt-btn",
+      textContent: "Select suggested (10)",
+      on: { click: () => selectRecommendedChannels(10) },
+    });
+
+    const openBatchBtn = h("button", {
       type: "button",
       className: "dt-btn dt-btn-primary",
-      textContent: "Apply suggested (24)",
-      on: { click: () => applyRecommendedForProfile() },
+      textContent: "Open selected to subscribe (0)",
+      on: { click: () => openSelectedSubscribeTabs() },
     });
 
     const trackChips = h("div", { className: "dt-track-chips" });
@@ -702,27 +822,14 @@
         { className: "dt-profile-row" },
         h("span", { className: "dt-profile-label", textContent: "Major:" }),
         majorSelect,
-        applyRecBtn
+        selectRecBtn,
+        openBatchBtn
       ),
       h(
         "div",
         { className: "dt-profile-row" },
-        h("span", { className: "dt-profile-label", textContent: "Combined Tracks:" }),
+        h("span", { className: "dt-profile-label", textContent: "Tracks:" }),
         trackChips
-      )
-    );
-
-    const packBar = h(
-      "div",
-      { className: "dt-pack-bar" },
-      h("span", { className: "dt-pack-label", textContent: "1-Click Packs:" }),
-      ...STUDY_PACKS.map((pk) =>
-        h("button", {
-          type: "button",
-          className: "dt-pack-btn",
-          textContent: `+ ${pk.label}`,
-          on: { click: () => addStudyPack(pk.id, pk.label) },
-        })
       )
     );
 
@@ -738,9 +845,9 @@
         },
       },
     });
-    const warnBar = h("div", {
-      className: "dt-cat-warn dt-hidden",
-      textContent: "Tip: Keeping 40 or fewer active feeds keeps RSS refreshes fast on low-RAM PCs",
+    const noteBar = h("div", {
+      className: "dt-cat-warn",
+      textContent: "Optional: Subscribing teaches YouTube your interests — Home still recommends new channels across all of YouTube",
     });
     const grid = h("div", { className: "dt-cat-grid" });
 
@@ -753,13 +860,12 @@
       h(
         "div",
         { className: "dt-modal-header" },
-        h("div", null, h("div", { className: "dt-modal-title", textContent: "DevTube Study Catalog" }), subtitle),
+        h("div", null, h("div", { className: "dt-modal-title", textContent: "100 Study Channels (Optional)" }), subtitle),
         closeBtn
       ),
       profileBar,
-      packBar,
       h("div", { className: "dt-cat-toolbar" }, pills, search),
-      warnBar,
+      noteBar,
       grid
     );
 
@@ -772,9 +878,92 @@
       modal
     );
 
-    catalogEls = { subtitle, majorSelect, trackChips, applyRecBtn, pills, search, warnBar, grid };
+    catalogEls = { subtitle, majorSelect, trackChips, selectRecBtn, openBatchBtn, pills, search, noteBar, grid };
     document.body.appendChild(catalogBackdrop);
     return catalogBackdrop;
+  }
+
+  function detectGuideSubscriptions() {
+    if (!state.catalog.length) return;
+    const links = document.querySelectorAll('ytd-guide-renderer a[href*="/@"], ytd-guide-renderer a[href*="/channel/"]');
+    if (!links.length) return;
+    const handles = new Set();
+    const ids = new Set();
+    for (const a of links) {
+      const href = a.getAttribute("href") || "";
+      const hm = href.match(/\/(@[A-Za-z0-9._-]+)/);
+      if (hm) handles.add(hm[1].toLowerCase());
+      const cm = href.match(/\/channel\/(UC[A-Za-z0-9_-]{22})/);
+      if (cm) ids.add(cm[1]);
+    }
+    let changed = false;
+    for (const ch of state.catalog) {
+      if (state.subscribedIds.has(ch.id)) continue;
+      if (ids.has(ch.id) || (ch.handle && handles.has(ch.handle.toLowerCase()))) {
+        state.subscribedIds.add(ch.id);
+        changed = true;
+      }
+    }
+    if (changed) {
+      storageSet({ devtubeSubscribedIds: [...state.subscribedIds] });
+    }
+  }
+
+  function selectRecommendedChannels(limit = 10) {
+    const recs = getProfileRecommendedChannels(state.catalog, state.settings.major, state.settings.tracks, 30);
+    let added = 0;
+    for (const ch of recs) {
+      if (state.subscribedIds.has(ch.id) || state.selectedSubIds.has(ch.id)) continue;
+      state.selectedSubIds.add(ch.id);
+      added++;
+      if (added >= limit) break;
+    }
+    renderCatalogGrid();
+    if (catalogEls.subtitle) {
+      catalogEls.subtitle.textContent = `Selected ${state.selectedSubIds.size} channel(s) — opens up to 5 tabs per click`;
+    }
+  }
+
+  async function openSelectedSubscribeTabs() {
+    const batch = [...state.selectedSubIds].filter((id) => !state.subscribedIds.has(id)).slice(0, 5);
+    if (!batch.length) {
+      if (catalogEls.subtitle) catalogEls.subtitle.textContent = "Select one or more channels first";
+      return;
+    }
+    const res = await sendBg({ type: "OPEN_SUBSCRIBE_TABS", channelIds: batch });
+    if (res?.ok) {
+      for (const id of batch) {
+        state.selectedSubIds.delete(id);
+        state.subscribedIds.add(id);
+      }
+      await storageSet({ devtubeSubscribedIds: [...state.subscribedIds] });
+      renderCatalogGrid();
+      renderRibbonState();
+      if (catalogEls.subtitle) {
+        catalogEls.subtitle.textContent = `Opened ${res.opened} subscribe tab(s) — confirm Subscribe in each tab`;
+      }
+    } else if (catalogEls.subtitle) {
+      catalogEls.subtitle.textContent = res?.error || "Could not open subscribe tabs";
+    }
+  }
+
+  async function subscribeSingleChannel(ch) {
+    if (!ch?.id || !/^UC[A-Za-z0-9_-]{22}$/.test(ch.id)) return;
+    if (state.subscribedIds.has(ch.id)) {
+      state.subscribedIds.delete(ch.id);
+      await storageSet({ devtubeSubscribedIds: [...state.subscribedIds] });
+      renderCatalogGrid();
+      renderRibbonState();
+      return;
+    }
+    const res = await sendBg({ type: "OPEN_SUBSCRIBE_TABS", channelIds: [ch.id] });
+    if (res?.ok) {
+      state.subscribedIds.add(ch.id);
+      state.selectedSubIds.delete(ch.id);
+      await storageSet({ devtubeSubscribedIds: [...state.subscribedIds] });
+      renderCatalogGrid();
+      renderRibbonState();
+    }
   }
 
   function renderProfileBar() {
@@ -808,15 +997,12 @@
     }
   }
 
-  async function applyRecommendedForProfile() {
-    const recs = getProfileRecommendedChannels(state.catalog, state.settings.major, state.settings.tracks, 24);
-    if (!recs.length) return;
-    state.channels = recs.map((c) => ({ id: c.id, name: c.name, topic: c.topic }));
-    await storageSet({ devtubeChannels: state.channels });
-    renderFeedHeaderState();
-    renderCatalogGrid();
-    catalogEls.subtitle.textContent = `Applied ${state.channels.length} suggested channels for your profile`;
-    if (isHomePage() && state.settings.homeMode === "research") loadFeed(true);
+  async function ensureCatalogLoaded() {
+    if (state.catalog.length > 0) return;
+    const res = await sendBg({ type: "GET_CATALOG" });
+    if (res?.ok && Array.isArray(res.catalog)) {
+      state.catalog = res.catalog;
+    }
   }
 
   async function openCatalogModal(defaultTab) {
@@ -826,12 +1012,8 @@
     if (defaultTab) state.catalogTopic = defaultTab;
     modal.classList.remove("dt-hidden");
 
-    if (state.catalog.length === 0) {
-      const res = await sendBg({ type: "GET_CATALOG" });
-      if (res?.ok && Array.isArray(res.catalog)) {
-        state.catalog = res.catalog;
-      }
-    }
+    await ensureCatalogLoaded();
+    detectGuideSubscriptions();
     renderProfileBar();
     renderCatalogPills();
     renderCatalogGrid();
@@ -840,26 +1022,6 @@
   function closeCatalogModal() {
     state.catalogOpen = false;
     if (catalogBackdrop) catalogBackdrop.classList.add("dt-hidden");
-  }
-
-  async function addStudyPack(packId, label) {
-    const items = state.catalog.filter((c) => c.pack === packId);
-    if (!items.length) return;
-    const existingIds = new Set(state.channels.map((c) => c.id));
-    let added = 0;
-    for (const c of items) {
-      if (existingIds.has(c.id)) continue;
-      state.channels.push({ id: c.id, name: c.name, topic: c.topic });
-      existingIds.add(c.id);
-      added++;
-    }
-    if (added > 0) {
-      await storageSet({ devtubeChannels: state.channels });
-      renderFeedHeaderState();
-      if (isHomePage() && state.settings.homeMode === "research") loadFeed(true);
-    }
-    catalogEls.subtitle.textContent = `${label}: added ${added} new channel(s) · ${state.channels.length} active`;
-    renderCatalogGrid();
   }
 
   async function toggleCatalogChannel(ch) {
@@ -900,13 +1062,17 @@
     clearEl(catalogEls.grid);
 
     const activeIds = new Set(state.channels.map((c) => c.id));
-    catalogEls.subtitle.textContent = `${state.catalog.length} verified channels · ${state.channels.length} active in your feed`;
-    catalogEls.warnBar.classList.toggle("dt-hidden", state.channels.length <= 40);
+    if (catalogEls.openBatchBtn) {
+      const n = state.selectedSubIds.size;
+      catalogEls.openBatchBtn.textContent = n > 0 ? `Open selected (${Math.min(n, 5)}/${n})` : "Open selected (0)";
+      catalogEls.openBatchBtn.disabled = n === 0;
+    }
+    catalogEls.subtitle.textContent = `${state.catalog.length} curated channels · ${state.subscribedIds.size} subscribed · ${state.channels.length} RSS`;
 
     const q = state.catalogSearch.trim().toLowerCase();
     const sourceList =
       state.catalogTopic === "Suggested for You"
-        ? getProfileRecommendedChannels(state.catalog, state.settings.major, state.settings.tracks, 48)
+        ? getProfileRecommendedChannels(state.catalog, state.settings.major, state.settings.tracks, 32)
         : state.catalog.filter((c) => state.catalogTopic === "All" || c.topic === state.catalogTopic);
 
     const list = sourceList.filter((c) => {
@@ -927,33 +1093,65 @@
 
     const frag = document.createDocumentFragment();
     for (const ch of list) {
-      const isAdded = activeIds.has(ch.id);
+      const isSub = state.subscribedIds.has(ch.id);
+      const isSel = state.selectedSubIds.has(ch.id);
+      const isRss = activeIds.has(ch.id);
       const safeHref = /^UC[A-Za-z0-9_-]{22}$/.test(ch.id)
         ? `https://www.youtube.com/channel/${ch.id}`
         : "https://www.youtube.com/";
-      const btn = h("button", {
+
+      const check = h("input", {
+        type: "checkbox",
+        className: "dt-cat-check",
+        checked: isSel,
+        "aria-label": `Select ${ch.name}`,
+        on: {
+          change: () => {
+            if (check.checked) state.selectedSubIds.add(ch.id);
+            else state.selectedSubIds.delete(ch.id);
+            renderCatalogGrid();
+          },
+        },
+      });
+
+      const subBtn = h("button", {
         type: "button",
-        className: `dt-cat-btn${isAdded ? " dt-added" : ""}`,
-        textContent: isAdded ? "Added \u2713" : "+ Add",
+        className: `dt-cat-btn${isSub ? " dt-added" : " dt-cat-btn-sub"}`,
+        textContent: isSub ? "Subscribed" : "Subscribe",
+        title: isSub ? "Click to mark unsubscribed" : "Open YouTube subscribe confirmation in background tab",
+        on: { click: () => subscribeSingleChannel(ch) },
+      });
+
+      const rssBtn = h("button", {
+        type: "button",
+        className: `dt-cat-btn dt-cat-btn-rss${isRss ? " dt-added" : ""}`,
+        textContent: isRss ? "RSS ✓" : "+ RSS",
+        title: "Optionally add to RSS Feed mode",
         on: { click: () => toggleCatalogChannel(ch) },
       });
+
       frag.appendChild(
         h(
           "div",
-          { className: `dt-cat-card${isAdded ? " dt-added" : ""}` },
+          { className: `dt-cat-card${isSub ? " dt-added" : ""}` },
           h(
             "div",
-            { className: "dt-cat-info" },
-            h("a", {
-              className: "dt-cat-name",
-              href: safeHref,
-              target: "_blank",
-              rel: "noopener noreferrer",
-              textContent: ch.name,
-            }),
-            h("div", { className: "dt-cat-meta", textContent: `${ch.topic} · ${ch.handle || ch.id}` })
+            { className: "dt-cat-left" },
+            check,
+            h(
+              "div",
+              { className: "dt-cat-info" },
+              h("a", {
+                className: "dt-cat-name",
+                href: safeHref,
+                target: "_blank",
+                rel: "noopener noreferrer",
+                textContent: ch.name,
+              }),
+              h("div", { className: "dt-cat-meta", textContent: `${ch.topic} · ${ch.handle || ch.id}` })
+            )
           ),
-          btn
+          h("div", { className: "dt-cat-actions" }, subBtn, rssBtn)
         )
       );
     }
@@ -1150,29 +1348,53 @@
   }
 
   function syncFeedMount() {
-    const shouldShow = state.settings.enabled && isHomePage() && state.settings.homeMode === "research";
-    if (!shouldShow) {
+    const on = state.settings.enabled && isHomePage();
+    if (!on) {
       if (feedRoot && feedRoot.isConnected) feedRoot.remove();
+      if (ribbonRoot && ribbonRoot.isConnected) ribbonRoot.remove();
       return;
     }
 
-    const host =
-      document.querySelector('ytd-browse[page-subtype="home"]') ||
-      document.querySelector("#page-manager");
-    if (!host) return;
+    if (state.settings.homeMode === "research") {
+      if (ribbonRoot && ribbonRoot.isConnected) ribbonRoot.remove();
+      const host =
+        document.querySelector('ytd-browse[page-subtype="home"]') ||
+        document.querySelector("#page-manager");
+      if (!host) return;
+      const root = buildFeedRoot();
+      if (!root.isConnected || root.parentNode !== host) {
+        host.prepend(root);
+      }
+      syncTopClearance();
+      renderFeedHeaderState();
+      renderFeedPills();
+      if (state.videos.length === 0 && !state.loadingFeed) {
+        loadFeed(false);
+      } else {
+        renderFeedGrid();
+      }
+      return;
+    }
 
-    const root = buildFeedRoot();
-    if (!root.isConnected || root.parentNode !== host) {
-      host.prepend(root);
-    }
-    syncTopClearance();
-    renderFeedHeaderState();
-    renderFeedPills();
-    if (state.videos.length === 0 && !state.loadingFeed) {
-      loadFeed(false);
+    // Default: Original YouTube UI with slim native-matching #dt-ribbon
+    if (feedRoot && feedRoot.isConnected) feedRoot.remove();
+    const grid = document.querySelector('ytd-browse[page-subtype="home"] ytd-rich-grid-renderer');
+    const contents = grid ? grid.querySelector("#contents") : null;
+    const ribbon = buildRibbonRoot();
+    if (contents && contents.parentNode) {
+      if (!ribbon.isConnected || ribbon.parentNode !== contents.parentNode) {
+        contents.parentNode.insertBefore(ribbon, contents);
+      }
     } else {
-      renderFeedGrid();
+      const host =
+        document.querySelector('ytd-browse[page-subtype="home"]') ||
+        document.querySelector("#page-manager");
+      if (!host) return;
+      if (!ribbon.isConnected || ribbon.parentNode !== host) {
+        host.prepend(ribbon);
+      }
     }
+    renderRibbonState();
   }
 
   // --- Real-Time Suggestion Blocker ---
@@ -1214,6 +1436,7 @@
       state.blockedIds.add(key);
       state.sessionBlocked = state.blockedIds.size;
       renderFeedHeaderState();
+      renderRibbonState();
     }
   }
 
@@ -1285,7 +1508,7 @@
     const whitelisted = getWhitelistedNames();
 
     for (const card of cards) {
-      if (card.closest("#dt-feed-root")) continue;
+      if (card.closest("#dt-feed-root") || card.closest("#dt-ribbon")) continue;
       const info = extractVideoInfo(card);
       if (!info.title && !info.isShort && !info.isMix) continue;
 
@@ -1319,6 +1542,16 @@
         markBlocked(card, info.id);
       } else {
         markAllowed(card);
+      }
+    }
+
+    // Gentle empty-grid guard on Original YouTube Home so new videos keep loading
+    if (isHomePage() && state.settings.homeMode === "filtered") {
+      const visible = [...cards].filter((c) => !c.classList.contains("dt-blocked-card")).length;
+      if (cards.length > 0 && visible < 6 && typeof window.dispatchEvent === "function") {
+        try {
+          window.dispatchEvent(new Event("scroll"));
+        } catch {}
       }
     }
   }
@@ -1362,9 +1595,23 @@
   }
 
   async function init() {
-    const stored = await storageGet(["devtubeSettings", "devtubeChannels", "devtubeQueue", "devtubeTimer"]);
+    const stored = await storageGet([
+      "devtubeSettings",
+      "devtubeChannels",
+      "devtubeQueue",
+      "devtubeTimer",
+      "devtubeSubscribedIds",
+      "devtubeSubPromptDismissed",
+    ]);
     if (stored.devtubeSettings && typeof stored.devtubeSettings === "object") {
       state.settings = { ...DEFAULT_SETTINGS, ...stored.devtubeSettings };
+      // One-time v1.4.0 migration: Original YouTube UI + Open Discovery defaults
+      if ((stored.devtubeSettings.schemaVersion || 1) < 2) {
+        state.settings.schemaVersion = 2;
+        state.settings.homeMode = "filtered";
+        state.settings.strictMode = false;
+        await storageSet({ devtubeSettings: state.settings });
+      }
     } else {
       await storageSet({ devtubeSettings: state.settings });
     }
@@ -1382,12 +1629,17 @@
     if (stored.devtubeTimer && typeof stored.devtubeTimer === "object") {
       state.timer = { ...state.timer, ...stored.devtubeTimer };
     }
+    if (Array.isArray(stored.devtubeSubscribedIds)) {
+      state.subscribedIds = new Set(stored.devtubeSubscribedIds);
+    }
+    state.subPromptDismissed = Boolean(stored.devtubeSubPromptDismissed);
 
+    ensureCatalogLoaded();
     applyAll();
     startObserver();
     setInterval(renderTimers, 1000);
     window.addEventListener("resize", syncTopClearance);
-    LOG("Loaded v1.3.1 (Original/Focused themes, 3 UI modes, balanced interleaving, Trusted-Types-safe)");
+    LOG("Loaded v1.4.0 (Original YouTube UI default, open discovery filter, 100 optional subscribe channels)");
   }
 
   if (typeof chrome !== "undefined" && chrome?.storage?.onChanged) {
@@ -1443,8 +1695,12 @@
     if (location.href !== lastUrl) {
       lastUrl = location.href;
       applyAll();
-    } else if (state.settings.enabled && isHomePage() && state.settings.homeMode === "research" && (!feedRoot || !feedRoot.isConnected)) {
-      syncFeedMount();
+    } else if (state.settings.enabled && isHomePage()) {
+      if (state.settings.homeMode === "research" && (!feedRoot || !feedRoot.isConnected)) {
+        syncFeedMount();
+      } else if (state.settings.homeMode === "filtered" && (!ribbonRoot || !ribbonRoot.isConnected)) {
+        syncFeedMount();
+      }
     }
   }, 800);
 
