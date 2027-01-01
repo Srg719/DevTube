@@ -4,10 +4,10 @@
 
 # DevTube
 
-**Keep the original YouTube.com UI, block non-tech distractions, import full playlists into a Study Plan with timestamped notes, filter by language, and discover endless CS/AI/engineering videos.**
+**Keep the original YouTube.com UI, track your Watch Time Wellbeing ring (Educational / Music / Non-Educational), block non-tech distractions, import full playlists into a Study Plan with timestamped notes, filter by language, and discover endless CS/AI/engineering videos.**
 
 [![CI](https://github.com/Srg719/DevTube/actions/workflows/ci.yml/badge.svg)](https://github.com/Srg719/DevTube/actions)
-[![Version](https://img.shields.io/badge/version-v2.0.0-38bdf8?style=flat-square)](manifest.json)
+[![Version](https://img.shields.io/badge/version-v2.1.0-38bdf8?style=flat-square)](manifest.json)
 [![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-2563eb?style=flat-square)](manifest.json)
 [![Study Catalog](https://img.shields.io/badge/catalog-100%20Essential%20Channels-22c55e?style=flat-square)](catalog.json)
 [![Trusted Types Safe](https://img.shields.io/badge/CSP-Trusted%20Types%20Safe-0ea5e9?style=flat-square)](#security--privacy)
@@ -28,6 +28,11 @@ YouTube's algorithm is designed for watch time, not degree progress. **DevTube**
 </p>
 
 <p align="center">
+  <img src="assets/wellbeing-preview.png" alt="DevTube Watch Time Wellbeing Ring — Educational, Music and Non-Educational Breakdown" width="71%" />
+  <img src="assets/wellbeing-popup-preview.png" alt="DevTube Popup Wellbeing Tab with Live Segmented Donut Ring" width="27%" />
+</p>
+
+<p align="center">
   <img src="assets/study-plan-preview.png" alt="DevTube Custom Study Plan Syllabus Page with Playlist Import and Pace Calculator" width="49%" />
   <img src="assets/focused-preview.png" alt="DevTube Warm Low-Glare Focused Theme" width="49%" />
 </p>
@@ -40,10 +45,11 @@ YouTube's algorithm is designed for watch time, not degree progress. **DevTube**
 
 ## DevTube vs Other YouTube Focus Extensions
 
-| Feature | **DevTube v2.0** | Unhook | BlockTube | PocketTube | DF Tube | Dehook |
+| Feature | **DevTube v2.1** | Unhook | BlockTube | PocketTube | DF Tube | Dehook |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | Actively maintained (MV3) + automated CI tests | **Yes** | Yes | Often lags | Yes | Removed | Yes |
 | **Original YouTube.com UI preserved by default** | **Yes** | Yes | Yes | Yes | Legacy | Yes |
+| **Watch Time Wellbeing Ring** (`Edu` / `Music` / `Non-Edu` + `7 Days`) | **Yes** | No | No | No | No | No |
 | **Endless-scroll Open-YouTube Discovery** (64+ unique CS sub-topics) | **Yes** | No | No | No | No | No |
 | **1-click Playlist → Study Plan importer** (exact durations & URLs) | **Yes** | No | No | No | No | No |
 | **Watch-page Companion** (`Mark done` + timestamped notes → `.md`) | **Yes** | No | No | No | No | No |
@@ -70,11 +76,15 @@ YouTube's algorithm is designed for watch time, not degree progress. **DevTube**
    - Tracks remaining workload at `1.0x`, finish time & savings at **`1.25x`–`2.0x`** (with optional auto-apply on `/watch`), exam-deadline daily pace, and an **Up Next** focus card with **`Start 25m sprint`**.
    - While watching any lecture in your Study Plan, a compact **Watch Companion** lets you click **`Mark done`** and save timestamped notes (`@ 14:22`, clickable to seek) — exportable as clean **Markdown (`.md`)** per course.
 
+4. **Watch Time Wellbeing Ring (Digital Wellbeing Cycle)**
+   - Automatically tracks active playback time on `/watch` (only while visible & playing) and classifies every video into **Educational**, **Music**, or **Non-Educational**.
+   - Renders a crisp segmented SVG donut ring in **Study Plan**, the **Ribbon modal**, and the **Popup `Wellbeing` tab** — with **`Today` / `7 Days`** toggle, hover/focus slice inspection, **`Focus score`**, **1-click `Last watched` reclassification**, inline two-click `Reset today`, and 30-day local retention.
+
 ---
 
 ## Quick Install (Load Unpacked)
 
-1. Download **`devtube-v2.0.0.zip`** from the [latest Release](https://github.com/Srg719/DevTube/releases/latest) (and unzip), **or** clone:
+1. Download **`devtube-v2.1.0.zip`** from the [latest Release](https://github.com/Srg719/DevTube/releases/latest) (and unzip), **or** clone:
    ```bash
    git clone https://github.com/Srg719/DevTube.git
    ```
@@ -108,13 +118,14 @@ Runs syntax checks, `manifest.json`/`catalog.json` validation, static security &
 
 ```text
 devtube/
-├── manifest.json             # Manifest V3 config (v2.0.0)
+├── manifest.json             # Manifest V3 config (v2.1.0)
 ├── background.js             # Service worker: RSS, discovery, playlist importer, 2-tab subscribe, Gemini
 ├── filter.js                 # Language filter, channel mute, non-tech blacklist & 64-topic deck
 ├── study-plan.js             # Custom Study Plan page, playlist import UI, templates & .md export
+├── wellbeing.js              # Watch-time classifier, 30-day bucketing & SVG Digital Wellbeing ring
 ├── content.js                # Native YT ribbon, discovery scroll, Watch Companion, modal & RSS
-├── styles.css                # Instant debloat CSS, Original/Focused themes & Study Plan styles
-├── popup.html / popup.js     # 3-tab control centre, rules, hidden channels & profile backup
+├── styles.css                # Instant debloat CSS, Original/Focused themes, Study Plan & Wellbeing
+├── popup.html / popup.js     # 4-tab control centre (Focus, Wellbeing, Channels, AI Filter)
 ├── catalog.json              # 100 curated live-verified channels across 8 engineering tracks
 ├── tests/run-tests.mjs       # Zero-dependency unit, security & Trusted Types test suite
 ├── .github/workflows/ci.yml  # Hardened GitHub Actions CI workflow

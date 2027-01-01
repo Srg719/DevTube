@@ -227,6 +227,12 @@
       onImportQueue,
       onImportPlaylist,
       onOpenCatalog,
+      watchStats,
+      wellbeingRange = "today",
+      blockedToday = 0,
+      onWellbeingRangeChange,
+      onResetWatchToday,
+      onReclassifyVideo,
     } = ctx;
 
     const plans = Array.isArray(state.studyPlans) ? state.studyPlans : [];
@@ -324,6 +330,7 @@
         h("option", { value: String(sp), selected: activeSpeed === sp, textContent: `${sp.toFixed(sp % 1 === 0 ? 1 : 2).replace(/0$/, "")}x` })
       )
     );
+    speedSel.value = String(activeSpeed);
 
     const autoSpeedCheck = h("input", {
       type: "checkbox",
@@ -420,11 +427,12 @@
     });
     const minSel = h(
       "select",
-      { className: "dt-select", value: "35" },
-      ...[20, 30, 45, 60].map((m) =>
+      { className: "dt-select", "aria-label": "Default minutes per topic" },
+      ...[20, 30, 35, 45, 60].map((m) =>
         h("option", { value: String(m), selected: m === 35, textContent: `${m}m / topic` })
       )
     );
+    minSel.value = "35";
     const topicsArea = h("textarea", {
       className: "dt-input dt-study-textarea",
       placeholder: "Paste syllabus topics, one per line",
@@ -761,7 +769,20 @@
       }
     }
 
-    const shell = h("div", { className: "dt-shell" }, header, summary, composer, courseGrid);
+    const wellbeingWidget =
+      typeof window !== "undefined" && window.DevTubeWellbeing
+        ? window.DevTubeWellbeing.buildWellbeingWidget({
+            stats: watchStats,
+            blockedToday,
+            range: wellbeingRange,
+            compact: false,
+            onRangeChange: onWellbeingRangeChange,
+            onResetToday: onResetWatchToday,
+            onReclassify: onReclassifyVideo,
+          })
+        : null;
+
+    const shell = h("div", { className: "dt-shell" }, header, summary, wellbeingWidget, composer, courseGrid);
     const root = h("section", { id: "dt-study-root", dataset: { theme: colorTheme } }, shell);
     return root;
   }

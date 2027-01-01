@@ -4,7 +4,37 @@
   const state = {
     settings: { ...DEFAULT_SETTINGS },
     channels: [...STARTER_CHANNELS],
+    watchStats: window.DevTubeWellbeing ? window.DevTubeWellbeing.createEmptyStats() : { version: 1, days: {}, overrides: {}, lastWatched: null },
+    wellbeingRange: "today",
+    tabBlocked: 0,
   };
+
+  function renderWellbeing() {
+    const root = document.getElementById("wb-root");
+    if (!root || !window.DevTubeWellbeing) return;
+    clearEl(root);
+    const widget = window.DevTubeWellbeing.buildWellbeingWidget({
+      stats: state.watchStats,
+      blockedToday: state.tabBlocked,
+      range: state.wellbeingRange,
+      compact: true,
+      onRangeChange: (nextRange) => {
+        state.wellbeingRange = nextRange;
+        renderWellbeing();
+      },
+      onResetToday: async () => {
+        state.watchStats = window.DevTubeWellbeing.resetDayStats(state.watchStats);
+        await storageSet({ devtubeWatchStats: state.watchStats });
+        renderWellbeing();
+      },
+      onReclassify: async (videoId, newCat) => {
+        state.watchStats = window.DevTubeWellbeing.reclassifyVideo(state.watchStats, videoId, newCat);
+        await storageSet({ devtubeWatchStats: state.watchStats });
+        renderWellbeing();
+      },
+    });
+    root.appendChild(widget);
+  }
 
   function clearEl(node) {
     while (node.firstChild) node.removeChild(node.firstChild);
@@ -425,16 +455,21 @@
     if (!tab?.id || !tab.url?.startsWith("https://www.youtube.com/")) return;
     chrome.tabs.sendMessage(tab.id, { type: "GET_STATS" }, (res) => {
       if (chrome.runtime.lastError || !res?.ok) return;
-      statEl.textContent = `${res.blocked || 0} blocked`;
+      state.tabBlocked = res.blocked || 0;
+      statEl.textContent = `${state.tabBlocked} blocked`;
+      renderWellbeing();
     });
   }
 
   async function init() {
     renderTabs();
-    const stored = await storageGet(["devtubeSettings", "devtubeChannels", "devtubeGeminiKey", "devtubeBlockedChannels"]);
+    const stored = await storageGet(["devtubeSettings", "devtubeChannels", "devtubeGeminiKey", "devtubeBlockedChannels", "devtubeWatchStats"]);
     if (stored.devtubeSettings) state.settings = { ...DEFAULT_SETTINGS, ...stored.devtubeSettings };
     if (Array.isArray(stored.devtubeChannels) && stored.devtubeChannels.length) {
       state.channels = stored.devtubeChannels;
+    }
+    if (stored.devtubeWatchStats && typeof stored.devtubeWatchStats === "object") {
+      state.watchStats = stored.devtubeWatchStats;
     }
     const hiddenEl = document.getElementById("hidden-ch-count");
     const hiddenList = Array.isArray(stored.devtubeBlockedChannels) ? stored.devtubeBlockedChannels : [];
@@ -450,10 +485,21 @@
 
     renderSettings();
     renderChannels();
+    renderWellbeing();
     bindSettings();
     bindChannels();
     bindAi();
     refreshTabStats();
+
+    if (typeof chrome !== "undefined" && chrome?.storage?.onChanged) {
+      chrome.storage.onChanged.addListener((changes, area) => {
+        if (area !== "local") return;
+        if (changes.devtubeWatchStats?.newValue) {
+          state.watchStats = changes.devtubeWatchStats.newValue;
+          renderWellbeing();
+        }
+      });
+    }
   }
 
   init();

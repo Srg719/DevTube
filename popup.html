@@ -93,7 +93,7 @@
     }
     .tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 2px;
       margin-bottom: 12px;
       background: var(--surface);
@@ -277,6 +277,250 @@
     }
     .note code { font-family: var(--mono); color: var(--text); }
     .msg { font-family: var(--mono); font-size: 12px; color: var(--text-secondary); min-height: 16px; }
+    /* Compact Digital Wellbeing Ring (popup) */
+    .dt-wb-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .dt-wb-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+    .dt-wb-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .dt-wb-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .dt-wb-reset-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .dt-wb-reset-btn:hover { color: var(--text); background: var(--raised); }
+    .dt-wb-reset-btn.dt-wb-reset-confirm { color: var(--negative); }
+    .dt-seg {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .dt-seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease);
+    }
+    .dt-seg-btn:hover { color: var(--text); }
+    .dt-seg-btn.dt-active {
+      background: var(--raised);
+      color: var(--text);
+    }
+    .dt-wb-body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .dt-wb-ring-wrap {
+      position: relative;
+      width: 156px;
+      height: 156px;
+      display: grid;
+      place-items: center;
+    }
+    .dt-wb-svg { display: block; overflow: visible; }
+    .dt-wb-track { stroke: var(--raised); }
+    .dt-wb-seg {
+      cursor: pointer;
+      outline: none;
+      transition: stroke-dashoffset 280ms var(--ease), opacity 160ms var(--ease), stroke-width 160ms var(--ease);
+    }
+    .dt-wb-seg.dt-wb-seg-active,
+    .dt-wb-seg:focus-visible { stroke-width: 19; opacity: 1; }
+    .dt-wb-seg.dt-wb-seg-dim { opacity: 0.3; }
+    .dt-wb-center {
+      position: absolute;
+      inset: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+      gap: 2px;
+    }
+    .dt-wb-center-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 14px;
+    }
+    .dt-wb-center-val {
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 26px;
+      font-variant-numeric: tabular-nums;
+    }
+    .dt-wb-center-sub {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-secondary);
+      line-height: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+    .dt-wb-details {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .dt-wb-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .dt-wb-row {
+      display: grid;
+      grid-template-columns: 8px minmax(0, 1fr) 48px 46px 34px;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease), opacity 140ms var(--ease);
+    }
+    .dt-wb-row:hover,
+    .dt-wb-row.dt-wb-row-active,
+    .dt-wb-row:focus-visible { background: var(--raised); outline: none; }
+    .dt-wb-row.dt-wb-row-dim { opacity: 0.45; }
+    .dt-wb-dot { width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; }
+    .dt-wb-label {
+      font-size: 12px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dt-wb-bar-track {
+      height: 3px;
+      border-radius: 999px;
+      background: var(--raised);
+      overflow: hidden;
+      display: block;
+    }
+    .dt-wb-bar-fill {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      transition: width 280ms var(--ease);
+    }
+    .dt-wb-dur {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .dt-wb-pct {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .dt-wb-empty {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 2px 4px;
+    }
+    .dt-wb-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .dt-wb-metric {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .dt-wb-metric-val {
+      font-family: var(--mono);
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 20px;
+      font-variant-numeric: tabular-nums;
+    }
+    .dt-wb-metric-label {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .dt-wb-last {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .dt-wb-last-info {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .dt-wb-last-tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .dt-wb-last-title {
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dt-wb-reclass-seg { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); }
+    .dt-wb-reclass-btn { text-align: center; }
+    @media (prefers-reduced-motion: reduce) {
+      .dt-wb-seg, .dt-wb-bar-fill, .dt-wb-row, .dt-seg-btn { transition: none; }
+    }
   </style>
 </head>
 <body>
@@ -284,7 +528,7 @@
     <div class="brand">
       <div class="mark">&gt;_</div>
       <div>
-        <h1>DevTube v2.0</h1>
+        <h1>DevTube v2.1</h1>
         <div class="sub">Original YouTube Focus Filter</div>
       </div>
     </div>
@@ -293,9 +537,14 @@
 
   <div class="tabs">
     <button class="tab active" data-tab="focus">Focus</button>
+    <button class="tab" data-tab="wellbeing">Wellbeing</button>
     <button class="tab" data-tab="channels">Channels</button>
     <button class="tab" data-tab="ai">AI Filter</button>
   </div>
+
+  <section class="panel" id="panel-wellbeing">
+    <div id="wb-root"></div>
+  </section>
 
   <section class="panel active" id="panel-focus">
     <div class="profile-box">
@@ -438,6 +687,7 @@
   </section>
 
   <script src="filter.js"></script>
+  <script src="wellbeing.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

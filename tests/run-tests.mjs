@@ -9,20 +9,21 @@ function assert(cond, msg) {
   if (!cond) throw new Error(`FAIL: ${msg}`);
 }
 
-const JS_FILES = ["background.js", "content.js", "filter.js", "popup.js", "study-plan.js"];
+const JS_FILES = ["background.js", "content.js", "filter.js", "popup.js", "study-plan.js", "wellbeing.js"];
 
 // 1. Syntax check all extension JS files
 for (const f of JS_FILES) {
   execFileSync(process.execPath, ["--check", path.join(ROOT, f)], { stdio: "pipe" });
 }
-console.log("PASS: Syntax check (5 JS files)");
+console.log("PASS: Syntax check (6 JS files)");
 
 // 2. Validate manifest.json & catalog.json
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "manifest.json"), "utf8"));
 assert(manifest.manifest_version === 3, "Must be MV3");
-assert(manifest.version === "2.0.0", `Expected version 2.0.0, got ${manifest.version}`);
+assert(manifest.version === "2.1.0", `Expected version 2.1.0, got ${manifest.version}`);
 assert(Array.isArray(manifest.permissions) && manifest.permissions.length <= 3, "Keep permissions minimal");
 assert(manifest.content_scripts[1].js.includes("study-plan.js"), "study-plan.js must load in content scripts");
+assert(manifest.content_scripts[1].js.includes("wellbeing.js"), "wellbeing.js must load in content scripts");
 
 const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, "catalog.json"), "utf8"));
 assert(Array.isArray(catalog) && catalog.length === 100, `Expected 100 catalog channels, got ${catalog.length}`);
@@ -35,7 +36,7 @@ for (const c of catalog) {
   topics.add(c.topic);
 }
 assert(topics.size === 8, `Expected 8 tracks, got ${topics.size}`);
-console.log("PASS: manifest.json (v2.0.0) & catalog.json (100 unique channels, 8 tracks)");
+console.log("PASS: manifest.json (v2.1.0) & catalog.json (100 unique channels, 8 tracks)");
 
 // 3. Static security & Trusted Types lint
 const forbiddenCode = [
@@ -115,6 +116,7 @@ console.log("PASS: background.js parsers (RSS, discovery, modern+legacy playlist
 // 5. Unit test filter.js
 const filterCode = fs.readFileSync(path.join(ROOT, "filter.js"), "utf8");
 const studyCode = fs.readFileSync(path.join(ROOT, "study-plan.js"), "utf8");
+const wellbeingCode = fs.readFileSync(path.join(ROOT, "wellbeing.js"), "utf8");
 const contentCode = fs.readFileSync(path.join(ROOT, "content.js"), "utf8");
 
 function makeNode(tag) {
@@ -233,6 +235,8 @@ const storageStore = {
 
 const sandbox = {
   window: null,
+  URL,
+  URLSearchParams,
   document: {
     documentElement: docEl,
     body,
@@ -282,6 +286,65 @@ const md = sp.exportCourseMarkdown({
 assert(md.includes("[x] [Micrograd]") && md.includes("t=862s") && md.includes("Chain rule intuition"), "Markdown export accurate");
 assert(sp.computePlanStats(storageStore.devtubeStudyPlans, 1.5).savedMin === 49, "Speed savings math exact");
 console.log("PASS: study-plan.js (stats, Markdown export, templates)");
+
+// 5b. Unit test wellbeing.js (classification, bucketing, rollup, reclassify, SVG donut ring)
+vm.runInContext(wellbeingCode, ctx);
+const wb = sandbox.DevTubeWellbeing;
+assert(wb.classifyWatchCategory({ title: "Stanford CS229 Machine Learning Lecture 1", channel: "Stanford Online" }) === "edu", "CS lecture classified as edu");
+assert(wb.classifyWatchCategory({ title: "IELTS Speaking Band 8 Vocabulary", channel: "BBC Learning English" }) === "edu", "IELTS classified as edu");
+assert(wb.classifyWatchCategory({ title: "Lo-fi Chill Beats to Relax", channel: "Lofi Girl" }) === "music", "Lo-fi classified as music");
+assert(wb.classifyWatchCategory({ title: "Mukunda Stotram Chants", channel: "Devotional" }) === "music", "Stotram classified as music");
+assert(wb.classifyWatchCategory({ title: "Fast Fourier Transform Audio DSP in Python", channel: "DSP Lab" }) === "edu", "DSP tutorial exempt from music");
+assert(wb.classifyWatchCategory({ title: "Funny Minecraft Vlog Highlights", channel: "RandomVlog" }) === "non_edu", "Gaming vlog classified as non_edu");
+assert(wb.classifyWatchCategory({ title: "Part 1", channel: "Unknown", videoId: "VMj-3S1tku0", studyPlans: storageStore.devtubeStudyPlans }) === "edu", "Study plan URL classified as edu");
+
+const dayNow = new Date(2027, 0, 15, 14, 0, 0);
+const dayPrev = new Date(2027, 0, 12, 10, 0, 0);
+const dayOld = new Date(2026, 10, 1, 10, 0, 0);
+let wsStats = wb.createEmptyStats();
+wsStats = wb.recordWatchTick(wsStats, { videoId: "vEdu", title: "MIT 6.006", channel: "MIT OCW", category: "edu", deltaSec: 4440, date: dayNow });
+wsStats = wb.recordWatchTick(wsStats, { videoId: "vMus", title: "Acoustic Song", channel: "Music", category: "music", deltaSec: 960, date: dayNow });
+wsStats = wb.recordWatchTick(wsStats, { videoId: "vNon", title: "Chess Blitz", channel: "Chess", category: "non_edu", deltaSec: 600, date: dayNow });
+wsStats = wb.recordWatchTick(wsStats, { videoId: "vPrev", title: "Old Lecture", channel: "OCW", category: "edu", deltaSec: 1200, date: dayPrev });
+wsStats = wb.recordWatchTick(wsStats, { videoId: "vStale", title: "Ancient Video", channel: "X", category: "non_edu", deltaSec: 900, date: dayOld });
+wsStats = wb.pruneWatchStats(wsStats, 30, dayNow);
+assert(!wsStats.days[wb.getDateKey(dayOld)], "Entries older than 30 days pruned");
+
+const aggToday = wb.aggregateWatchStats(wsStats, "today", dayNow);
+assert(aggToday.totalSec === 6000 && aggToday.focusPct === 74 && aggToday.videoCount === 3, "Today aggregation exact (1h 40m, 74%, 3 videos)");
+assert(aggToday.slices.reduce((s, x) => s + x.pct, 0) === 100, "Percentages sum to 100");
+const aggWeek = wb.aggregateWatchStats(wsStats, "7d", dayNow);
+assert(aggWeek.totalSec === 7200 && aggWeek.videoCount === 4, "7-day rollup exact");
+
+wsStats = wb.reclassifyVideo(wsStats, "vNon", "edu");
+const aggAfter = wb.aggregateWatchStats(wsStats, "today", dayNow);
+assert(aggAfter.eduSec === 5040 && aggAfter.nonEduSec === 0, "Reclassify moved seconds accurately");
+
+wsStats = wb.resetDayStats(wsStats, dayNow);
+assert(wb.aggregateWatchStats(wsStats, "today", dayNow).totalSec === 0, "Reset today clears only today");
+
+const widgetNode = wb.buildWellbeingWidget({
+  stats: wb.recordWatchTick(
+    wb.recordWatchTick(
+      wb.recordWatchTick(wb.createEmptyStats(), { videoId: "a", title: "OS Lecture", category: "edu", deltaSec: 3600 }),
+      { videoId: "b", title: "Lo-fi Beats", category: "music", deltaSec: 1200 }
+    ),
+    { videoId: "c", title: "Game Stream", category: "non_edu", deltaSec: 600 }
+  ),
+  blockedToday: 42,
+  range: "today",
+  onRangeChange: () => {},
+  onResetToday: () => {},
+  onReclassify: () => {},
+});
+function findAllNodes(node, pred, acc = []) {
+  for (const c of node.children || []) { if (pred(c)) acc.push(c); findAllNodes(c, pred, acc); }
+  return acc;
+}
+const svgs = findAllNodes(widgetNode, (n) => n.tagName === "SVG");
+const segs = findAllNodes(widgetNode, (n) => n.tagName === "CIRCLE" && n.getAttribute("class") === "dt-wb-seg");
+assert(svgs.length === 1 && segs.length === 3, `Expected 1 SVG with 3 semantic circle slices, got ${svgs.length} / ${segs.length}`);
+console.log("PASS: wellbeing.js (classification, 30d prune, 7d rollup, reclassify, SVG ring under Trusted Types)");
 
 // 6. Strict Trusted Types Watch-Page Study Companion test (Mark Done + Timestamp Note @ 14:22)
 vm.runInContext(contentCode, ctx);

@@ -37,6 +37,11 @@
     discoverRetries: 0,
     queue: [],
     studyPlans: [],
+    watchStats: window.DevTubeWellbeing
+      ? window.DevTubeWellbeing.createEmptyStats()
+      : { version: 1, days: {}, overrides: {}, lastWatched: null },
+    wellbeingRange: "today",
+    wellbeingOpen: false,
     blockedChannels: new Set(),
     watchedDiscoveryIds: new Set(),
     watchStudyDismissedFor: "",
@@ -84,6 +89,7 @@
   let watchPomoEl = null;
   let catalogBackdrop = null;
   let catalogEls = {};
+  let wellbeingBackdrop = null;
   let observer = null;
   let scanTimer = null;
   let aiTimer = null;
@@ -796,6 +802,13 @@
       },
       svgIcon("refresh")
     );
+    const wellbeingBtn = h("button", {
+      type: "button",
+      className: "dt-btn dt-ribbon-wb-btn",
+      title: "Open Watch Wellbeing ring",
+      "aria-label": "Watch Wellbeing",
+      on: { click: () => openWellbeingModal() },
+    });
     const channelsBtn = h("button", {
       type: "button",
       className: "dt-btn",
@@ -849,12 +862,13 @@
         langSelect,
         pomoWidget,
         refreshBtn,
+        wellbeingBtn,
         channelsBtn
       )
     );
 
     ribbonRoot = h("section", { id: "dt-ribbon", dataset: { theme: "original" } }, bar, promptBar);
-    ribbonEls = { status, btnOriginal, btnStudy, btnRss, langSelect, colorThemeButtons, pomoWidget, promptBar };
+    ribbonEls = { status, btnOriginal, btnStudy, btnRss, langSelect, colorThemeButtons, pomoWidget, wellbeingBtn, promptBar };
     return ribbonRoot;
   }
 
@@ -862,12 +876,23 @@
     if (!ribbonRoot || !ribbonEls.btnOriginal) return;
     const colorTheme = getActiveColorTheme();
     ribbonRoot.dataset.theme = colorTheme;
+    if (wellbeingBackdrop) wellbeingBackdrop.dataset.theme = colorTheme;
     ribbonEls.btnOriginal.classList.toggle("dt-active", state.settings.homeMode === "filtered");
     if (ribbonEls.btnStudy) ribbonEls.btnStudy.classList.toggle("dt-active", state.settings.homeMode === "study");
     ribbonEls.btnRss.classList.toggle("dt-active", state.settings.homeMode === "research");
     if (ribbonEls.langSelect) ribbonEls.langSelect.value = state.settings.languageFilter || "all";
     for (const btn of ribbonEls.colorThemeButtons) {
       btn.classList.toggle("dt-active", btn.dataset.colorTheme === colorTheme);
+    }
+    if (ribbonEls.wellbeingBtn && window.DevTubeWellbeing) {
+      clearEl(ribbonEls.wellbeingBtn);
+      const summary = window.DevTubeWellbeing.aggregateWatchStats(state.watchStats, "today");
+      ribbonEls.wellbeingBtn.appendChild(window.DevTubeWellbeing.buildMiniRingSvg(summary, 16));
+      const label =
+        summary.totalSec > 0
+          ? `${window.DevTubeWellbeing.formatRingCenterDuration(summary.totalSec)} · ${summary.focusPct}%`
+          : "Wellbeing";
+      ribbonEls.wellbeingBtn.appendChild(h("span", { textContent: label }));
     }
     const modeLabel = state.settings.strictMode ? "Tech-only" : "Open";
     ribbonEls.status.textContent = `${state.sessionBlocked} blocked · ${modeLabel}`;
@@ -1198,6 +1223,128 @@
   function closeCatalogModal() {
     state.catalogOpen = false;
     if (catalogBackdrop) catalogBackdrop.classList.add("dt-hidden");
+  }
+
+  function ensureWellbeingBackdrop() {
+    if (wellbeingBackdrop && wellbeingBackdrop.isConnected) return wellbeingBackdrop;
+    wellbeingBackdrop = h("div", {
+      className: "dt-modal-backdrop dt-hidden",
+      dataset: { theme: getActiveColorTheme() },
+      on: { click: () => closeWellbeingModal() },
+    });
+    document.body.appendChild(wellbeingBackdrop);
+    return wellbeingBackdrop;
+  }
+
+  function renderWellbeingModal() {
+    if (!window.DevTubeWellbeing || !wellbeingBackdrop) return;
+    wellbeingBackdrop.dataset.theme = getActiveColorTheme();
+    clearEl(wellbeingBackdrop);
+    const closeBtn = h("button", {
+      type: "button",
+      className: "dt-modal-close",
+      "aria-label": "Close Watch Wellbeing",
+      textContent: "\u00d7",
+      on: { click: () => closeWellbeingModal() },
+    });
+    const widget = window.DevTubeWellbeing.buildWellbeingWidget({
+      stats: state.watchStats,
+      blockedToday: state.sessionBlocked,
+      range: state.wellbeingRange,
+      compact: false,
+      onRangeChange: (nextRange) => {
+        state.wellbeingRange = nextRange;
+        renderWellbeingModal();
+      },
+      onResetToday: async () => {
+        state.watchStats = window.DevTubeWellbeing.resetDayStats(state.watchStats);
+        await storageSet({ devtubeWatchStats: state.watchStats });
+        renderRibbonState();
+        renderWellbeingModal();
+        if (isHomePage() && state.settings.homeMode === "study") mountStudyPlan();
+      },
+      onReclassify: async (videoId, newCat) => {
+        state.watchStats = window.DevTubeWellbeing.reclassifyVideo(state.watchStats, videoId, newCat);
+        await storageSet({ devtubeWatchStats: state.watchStats });
+        renderRibbonState();
+        renderWellbeingModal();
+        if (isHomePage() && state.settings.homeMode === "study") mountStudyPlan();
+      },
+    });
+    const modal = h(
+      "div",
+      {
+        className: "dt-modal dt-wb-modal",
+        on: { click: (e) => e.stopPropagation() },
+      },
+      h(
+        "div",
+        { className: "dt-modal-header" },
+        h("div", { className: "dt-modal-title", textContent: "Watch Time Cycle" }),
+        closeBtn
+      ),
+      widget
+    );
+    wellbeingBackdrop.appendChild(modal);
+  }
+
+  function openWellbeingModal() {
+    if (!window.DevTubeWellbeing) return;
+    const backdrop = ensureWellbeingBackdrop();
+    state.wellbeingOpen = true;
+    renderWellbeingModal();
+    backdrop.classList.remove("dt-hidden");
+  }
+
+  function closeWellbeingModal() {
+    state.wellbeingOpen = false;
+    if (wellbeingBackdrop) wellbeingBackdrop.classList.add("dt-hidden");
+  }
+
+  function getWhitelistedChannelNames() {
+    const names = new Set();
+    for (const ch of state.channels || []) {
+      if (ch?.name) names.add(String(ch.name).trim().toLowerCase());
+    }
+    for (const ch of state.catalog || []) {
+      if (ch?.name) names.add(String(ch.name).trim().toLowerCase());
+    }
+    return names;
+  }
+
+  function tickWatchTime() {
+    if (!window.DevTubeWellbeing || !state.settings.enabled || !isWatchPage()) return;
+    if (document.visibilityState !== "visible") return;
+    const video = document.querySelector("video.html5-main-video");
+    if (!video || video.paused || video.ended || video.readyState < 2) return;
+
+    const params = new URLSearchParams(location.search);
+    const videoId = params.get("v") || "";
+    const titleEl = document.querySelector(
+      "ytd-watch-metadata h1 yt-formatted-string, h1.ytd-watch-metadata, h1.ytd-video-primary-info-renderer"
+    );
+    const rawTitle = (titleEl?.textContent || document.title || "").replace(/\s*-\s*YouTube\s*$/i, "").trim();
+    const channelEl = document.querySelector("ytd-watch-metadata ytd-channel-name a, #owner #channel-name a");
+    const channel = (channelEl?.textContent || "").trim();
+
+    const category = window.DevTubeWellbeing.classifyWatchCategory({
+      title: rawTitle,
+      channel,
+      videoId,
+      whitelistedNames: getWhitelistedChannelNames(),
+      studyPlans: state.studyPlans,
+      overrides: state.watchStats?.overrides || {},
+    });
+
+    state.watchStats = window.DevTubeWellbeing.recordWatchTick(state.watchStats, {
+      videoId,
+      title: rawTitle,
+      channel,
+      category,
+      deltaSec: 5,
+    });
+    storageSet({ devtubeWatchStats: state.watchStats });
+    renderRibbonState();
   }
 
   async function toggleCatalogChannel(ch) {
@@ -1996,6 +2143,27 @@
         return { ok: true, count: res.topics.length };
       },
       onOpenCatalog: () => openCatalogModal("Suggested for You"),
+      watchStats: state.watchStats,
+      wellbeingRange: state.wellbeingRange,
+      blockedToday: state.sessionBlocked,
+      onWellbeingRangeChange: (nextRange) => {
+        state.wellbeingRange = nextRange;
+        mountStudyPlan();
+      },
+      onResetWatchToday: async () => {
+        if (!window.DevTubeWellbeing) return;
+        state.watchStats = window.DevTubeWellbeing.resetDayStats(state.watchStats);
+        await storageSet({ devtubeWatchStats: state.watchStats });
+        renderRibbonState();
+        mountStudyPlan();
+      },
+      onReclassifyVideo: async (videoId, newCat) => {
+        if (!window.DevTubeWellbeing) return;
+        state.watchStats = window.DevTubeWellbeing.reclassifyVideo(state.watchStats, videoId, newCat);
+        await storageSet({ devtubeWatchStats: state.watchStats });
+        renderRibbonState();
+        mountStudyPlan();
+      },
     });
     host.prepend(studyRoot);
     syncTopClearance(studyRoot);
@@ -2458,6 +2626,7 @@
       "devtubeChannels",
       "devtubeQueue",
       "devtubeStudyPlans",
+      "devtubeWatchStats",
       "devtubeBlockedChannels",
       "devtubeWatchedDiscoveryIds",
       "devtubeTimer",
@@ -2490,6 +2659,9 @@
     if (Array.isArray(stored.devtubeStudyPlans)) {
       state.studyPlans = stored.devtubeStudyPlans;
     }
+    if (stored.devtubeWatchStats && typeof stored.devtubeWatchStats === "object") {
+      state.watchStats = stored.devtubeWatchStats;
+    }
     if (Array.isArray(stored.devtubeBlockedChannels)) {
       state.blockedChannels = new Set(stored.devtubeBlockedChannels);
     }
@@ -2508,6 +2680,10 @@
     applyAll();
     startObserver();
     setInterval(renderTimers, 1000);
+    setInterval(tickWatchTime, 5000);
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && state.wellbeingOpen) closeWellbeingModal();
+    });
     setInterval(() => {
       if (
         state.settings.enabled &&
@@ -2522,7 +2698,7 @@
       }
     }, AUTO_REFRESH_MS);
     window.addEventListener("resize", syncTopClearance);
-    LOG("Loaded v2.0.0 (Playlist importer, watch timestamp notes, channel mute, watched memory)");
+    LOG("Loaded v2.1.0 (Watch Wellbeing ring, playlist importer, timestamp notes, channel mute)");
   }
 
   // --- Live DOM Channel Subscriber (runs inside single background worker tab) ---
@@ -2619,6 +2795,12 @@
         if (isHomePage() && state.settings.homeMode === "study") mountStudyPlan();
         if (isWatchPage()) syncWatchStudyCompanion();
       }
+      if (changes.devtubeWatchStats?.newValue) {
+        state.watchStats = changes.devtubeWatchStats.newValue;
+        renderRibbonState();
+        if (state.wellbeingOpen) renderWellbeingModal();
+        if (isHomePage() && state.settings.homeMode === "study") mountStudyPlan();
+      }
       if (Array.isArray(changes.devtubeBlockedChannels?.newValue)) {
         state.blockedChannels = new Set(changes.devtubeBlockedChannels.newValue);
         clearBlockedMarks();
@@ -2648,6 +2830,9 @@
         } else {
           sendResponse({ ok: false, reason: "not_home" });
         }
+      } else if (msg?.type === "OPEN_WELLBEING") {
+        openWellbeingModal();
+        sendResponse({ ok: true });
       } else if (msg?.type === "DO_SUBSCRIBE_CHANNEL") {
         handleDoSubscribeChannel(msg.channelId)
           .then(sendResponse)
